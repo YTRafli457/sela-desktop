@@ -1,12 +1,12 @@
 # SELA Desktop 0.3.0 untuk Windows 11 x64
 
-Paket kode sumber Rust dan Tauri 2. Belum dikompilasi atau diuji pada perangkat Windows. Tidak perlu PowerShell, server lokal, atau login Spotify untuk membaca sesi media. Windows perlu WebView2 dan pemutar yang membagikan informasi media.
+Paket kode sumber Rust dan Tauri 2. Pengujian otomatis belum mencakup instalasi di PC fisik. Tidak perlu PowerShell, server lokal, atau login Spotify untuk membaca sesi media. Windows perlu WebView2 dan pemutar yang membagikan informasi media.
 
 ## Membuat installer lewat GitHub Actions
 
 1. Gunakan repositori khusus. Letakkan isi folder SelaDesktop di akar repositori, termasuk .github/workflows/windows.yml, ui, tests dan src-tauri.
 2. Buka Actions → SELA Windows → Run workflow pada branch utama. Proses berjalan saat push atau jika dipicu manual, dan memakai menit build sesuai paket GitHub.
-3. Jika build berhasil, unduh artefak SELA-Windows-x64. Ekstrak untuk menemukan installer NSIS. Installer belum ditandatangani. Jangan menonaktifkan proteksi Windows.
+3. Jika build berhasil, unduh artefak SELA-Windows-x64. Ekstrak untuk menemukan installer NSIS (.exe) dan MSI (.msi). Installer belum ditandatangani. Jangan menonaktifkan proteksi Windows.
 
 ## Build lokal
 
@@ -23,7 +23,19 @@ Hasil ada di src-tauri/target/release/bundle/nsis. Referensi [prasyarat Tauri](h
 
 - Putar lagu di Spotify atau pemutar lain. Klik Ikuti Windows dan tinjau pilihan LRCLIB. Uji pindah lagu dengan album berbeda dan album sama, jeda, lanjut, geser posisi dan tutup pemutar.
 - Pemutar asal tetap mengontrol audio. Sela hanya membaca sesi Windows yang sedang aktif. Jika Windows tidak mengirim thumbnail, Sela menampilkan ilustrasi. Pilih sampul sendiri lewat menu tiga titik. Iklan dan beberapa pemutar mungkin tidak menyediakan waktu atau metadata yang akurat.
-- Buka Sinkron untuk memilih LRC atau memperbaiki pencarian. Waktu huruf dan kata diperkirakan dari interval baris. Untuk rekaman instrumental, lirik bisa tidak tersedia.
+- Buka Sinkron untuk memilih LRC atau memperbaiki pencarian. LRC dengan waktu kata memakai penandanya. Tanpa penanda, waktu kata dan huruf hanya perkiraan. Untuk rekaman instrumental, lirik bisa tidak tersedia.
 - Coba Mini dan Selalu di atas. Aktifkan lagi tombol Mini untuk kembali. Lepas Windows mengembalikan demo. Mode File lokal dan Cari musik tetap tersedia.
 - Ketika pencarian otomatis diaktifkan, LRCLIB menerima judul, artis, album bila ada dan durasi. File lokal memakai pencarian otomatis sesuai versi web. Pencarian katalog menghubungi Wikimedia Commons. Audio pribadi dan gambar sesi tidak diunggah ke Vercel. Favorit disimpan di perangkat.
 - Tes JavaScript menggunakan data sintetis. Tes ini tidak menjalankan Windows, WebView2, atau Spotify. Catat judul, nama pemutar, dan selisih waktu jika muncul masalah. Jangan bagikan token atau data login.
+
+## Studio visual
+
+Tekan F11 untuk masuk dan Esc untuk keluar. Gerakkan mouse untuk membuka kontrol sementara. Gunakan H untuk menyembunyikan atau menampilkan kontrol, S untuk pengaturan, M untuk berganti mode, R untuk mengacak, dan Spasi untuk menjeda atau melanjutkan audio lokal. Tutup dialog dan pindahkan fokus dari kolom isian sebelum memakai pintasan.
+
+Pilih efek, atur bobot pengacakan, lalu pilih latar RGB atau berkas lokal. Ekspor preset JSON untuk mencadangkan pengaturan. Simpan aset lokal secara terpisah. Jika gerakan terasa berlebihan, turunkan intensitas dan gunakan latar diam. Pemilih monitor memindahkan seluruh jendela. Belum ada jendela pengaturan kedua.
+
+Analisis Web Audio memakai audio lokal. Tempo adalah perkiraan. Sesi Windows mengikuti waktu yang dilaporkan pemutar tanpa merekam suara sistem. Jika posisi meleset, periksa versi lagu, koreksi waktu lewat Sinkron, atau impor LRC yang cocok. Deteksi chorus dan drop belum terverifikasi.
+
+## Verifikasi
+
+Jalankan node tests/sync.cjs dan node tests/visual.cjs. Untuk uji antarmuka pasang Playwright dan Edge lalu jalankan node tests/browser.cjs. Uji tersebut mencakup pergantian mode, kontrol dan keluar dari layar penuh dalam browser. Periksa sendiri WebView2, dua monitor dengan DPI berbeda, stabilitas selama satu album dan sinkronisasi pemutar nyata sebelum rilis publik.
