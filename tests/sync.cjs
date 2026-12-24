@@ -14,7 +14,7 @@ context.receive({...x,title:'C',cover:'two',position:3,playing:false},900)
 assert.deepEqual(covers,['one','two']);assert.equal(context.time,3);assert.equal(context.running,false)
 context.receive(null,1000);assert.equal(context.time,0);assert.equal(count,3)
 const html=fs.readFileSync('ui/index.html','utf8')
-const code=['sync','player','desktop'].map(s=>fs.readFileSync('ui/'+s+'.js','utf8')).join('\n')
+const code=['timing','audio','sync','player','desktop'].map(s=>fs.readFileSync('ui/'+s+'.js','utf8')).join('\n')
 new vm.Script(code)
 for(const [,id] of code.matchAll(/\$\('([a-zA-Z]+)'\)/g))assert(html.includes('id="'+id+'"'),id)
 
@@ -41,6 +41,6 @@ const elem=()=>({setAttribute(){},style:{},classList:{toggle(){}},getContext:()=
 const registry={}
 const doc={body:{removeAttribute(){}},getElementById:id=>registry[id]??=elem(),createElement:elem,querySelector:elem,querySelectorAll:()=>[]}
 doc.getElementById('genre').options=[{}]
-vm.runInNewContext(code,{document:doc,window:{},matchMedia:()=>({matches:false}),performance,requestAnimationFrame(){}})
+vm.runInNewContext(code,{Audio:class{},document:doc,window:{},matchMedia:()=>({matches:false}),performance,requestAnimationFrame(){}})
 assert.equal(registry.song.textContent,'Selepas Senja')
 console.log('OK: player startup')

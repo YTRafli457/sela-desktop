@@ -1,0 +1,28 @@
+#immersive{position:fixed;inset:0;z-index:22;background:#000;overflow:hidden;color:#fafafa}
+#immersive.hideMouse{cursor:none}
+#immersive canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
+#deck{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:#05100eef;padding:8px;border-radius:30px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:95vw}
+#visualPanel{position:absolute;top:0;right:0;width:min(370px,95vw);background:#0a1615f7;color:#eafaf2;height:100%;overflow:auto;padding:18px;cursor:auto;box-shadow:-12px 0 60px #0006}
+#visualPanel h3{margin:8px 0;font-size:20px}
+#visualPanel details{padding:12px 0;border-bottom:1px solid #cdefdd24}
+#visualPanel summary{cursor:pointer;color:#7cfdb8;font-weight:600}
+#visualPanel label{display:flex;justify-content:space-between;align-items:center;margin:9px 0;gap:4px;font-size:13px}
+#visualPanel input,#visualPanel select,#visualPanel button{max-width:55%;padding:6px;font-size:12px;accent-color:#61f6a5;background:#152725;border-radius:9px}
+#visualPanel input[type=number]{width:55px}
+#visualPanel input[type=color]{padding:0;width:55px}
+#visualPanel output{font-size:12px;color:#b5dbcb}
+#visualPanel .pool{max-height:185px;overflow:auto}
+#visualPanel .pool label{justify-content:flex-start}
+#visualPanel .pool input[type=number]{margin-left:auto}
+#visualPanel .sticky{position:sticky;top:-18px;background:#0a1615;padding:10px 0;z-index:2}
+#film{display:none}#immersive:not([hidden])~*{pointer-events:none}
+body.inShow{overflow:hidden}
+body.inShow>header,body.inShow>main,body.inShow>nav,body.inShow>footer,body.inShow>#motionControls{display:none!important}
+#deck button{font-size:13px;padding:9px 15px}
+#visualPanel .sticky{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#visualPanel .sticky h3{margin-right:auto}
+#visualPanel small{display:block;margin:8px 0}
+#visualPanel select option{background:#0a1615}
+#immersive #motionCanvas{z-index:1}
+#deck{z-index:2}#visualPanel{z-index:3}
+@media(max-width:560px){#visualPanel{width:100%;height:55%;top:auto;bottom:0}#immersive:has(#visualPanel:not([hidden])) canvas{height:45%}}

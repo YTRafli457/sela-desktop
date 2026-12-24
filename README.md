@@ -1,11 +1,11 @@
-# SELA Desktop 0.2.0 untuk Windows 11 x64
+# SELA Desktop 0.3.0 untuk Windows 11 x64
 
 Paket kode sumber Rust dan Tauri 2. Belum dikompilasi atau diuji pada perangkat Windows. Tidak perlu PowerShell, server lokal, atau login Spotify untuk membaca sesi media. Windows perlu WebView2 dan pemutar yang membagikan informasi media.
 
 ## Membuat installer lewat GitHub Actions
 
 1. Gunakan repositori khusus. Letakkan isi folder SelaDesktop di akar repositori, termasuk .github/workflows/windows.yml, ui, tests dan src-tauri.
-2. Buka Actions → SELA Windows → Run workflow pada branch utama. Proses hanya berjalan jika dipicu manual, dan memakai menit build sesuai paket GitHub.
+2. Buka Actions → SELA Windows → Run workflow pada branch utama. Proses berjalan saat push atau jika dipicu manual, dan memakai menit build sesuai paket GitHub.
 3. Jika build berhasil, unduh artefak SELA-Windows-x64. Ekstrak untuk menemukan installer NSIS. Installer belum ditandatangani. Jangan menonaktifkan proteksi Windows.
 
 ## Build lokal

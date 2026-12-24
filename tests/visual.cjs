@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),T=require('../ui/timing.js'),F=require('../ui/effects.js')
+const sample=T.lrc('[offset:100]\n[00:01.10]<00:01.10>Su<00:01.30>ara <00:02.10>laut\n[00:05.00]Langit senja')
+assert.equal(sample[0][0],1)
+assert.deepEqual(sample[0][2],[[1,'Su'],[1.2,'ara '],[2,'laut']])
+assert.equal(T.locate(sample,5),1)
+assert.equal(T.locate(sample,.2),-1)
+assert.equal(T.locate(sample,1.3),0)
+assert.equal(T.letters('👨‍👩‍👧‍👦').length,1)
+assert.equal(T.words([1,'a dua tiga'],2)[2][0]<2,true)
+assert.equal(T.pick([0,1,2],'a',[0,1]),2)
+assert.equal(T.rand('fixed'),T.rand('fixed'))
+for(let i=0;i<50;i++)for(const p of [0,.2,.5,1]){
+ const state=F.pose([i],p,0,3,{strength:.8,amplitude:6,hz:16,zoom:.45,angle:10,blur:6,glow:5},.6,1)
+ assert(Object.values(state).every(Number.isFinite))
+}
+console.log('Timing, seek, seed and 50 effect transforms passed')

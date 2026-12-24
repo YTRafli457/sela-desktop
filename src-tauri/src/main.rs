@@ -79,8 +79,26 @@ fn mini(window: tauri::WebviewWindow, enabled: bool) -> Result<(),String> {
     let (w,h)=if enabled {(490.0,310.0)} else {(1130.0,780.0)};
     window.set_size(tauri::LogicalSize::new(w,h)).map_err(|e|e.to_string())
 }
+#[tauri::command]
+fn immersive(window: tauri::WebviewWindow, enabled:bool)->Result<(),String>{
+    window.set_fullscreen(enabled).map_err(|e|e.to_string())
+}
+#[tauri::command]
+fn screens(window:tauri::WebviewWindow)->Result<Vec<String>,String>{
+    Ok(window.available_monitors().map_err(|e|e.to_string())?.iter().enumerate().map(|(i,m)|format!("{} · {}×{}",i+1,m.size().width,m.size().height)).collect())
+}
+#[tauri::command]
+fn move_screen(window:tauri::WebviewWindow,index:usize)->Result<(),String>{
+    let list=window.available_monitors().map_err(|e|e.to_string())?;
+    let m=list.get(index).ok_or("Monitor tidak tersedia")?;
+    let fs=window.is_fullscreen().map_err(|e|e.to_string())?;
+    if fs {window.set_fullscreen(false).map_err(|e|e.to_string())?;}
+    window.set_position(*m.position()).map_err(|e|e.to_string())?;
+    if fs {window.set_fullscreen(true).map_err(|e|e.to_string())?;}
+    Ok(())
+}
 fn main(){
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![current_media,pin,mini])
+        .invoke_handler(tauri::generate_handler![current_media,pin,mini,immersive,screens,move_screen])
         .run(tauri::generate_context!()).expect("SELA gagal dimulai");
 }
