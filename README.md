@@ -1,6 +1,6 @@
-# SELA Desktop 0.4.0 untuk Windows 11 x64
+# SELA Desktop 0.5.0 Beta untuk Windows 11 x64
 
-Download disini https://github.com/YTRafli457/sela-desktop/releases/download/v0.4.0/SELA-0.4.0-Windows.zip
+[Unduh versi sebelumnya (0.4.0)](https://github.com/YTRafli457/sela-desktop/releases/download/v0.4.0/SELA-0.4.0-Windows.zip)
 
 SELA menampilkan lirik tersinkron, sampul dari sesi media Windows, dan animasi layar penuh. Aplikasi ini dibangun dengan Rust dan Tauri 2. Pengujian otomatis belum mencakup instalasi di PC fisik. Tidak perlu PowerShell, server lokal, atau login Spotify untuk membaca sesi media. Windows perlu WebView2 dan pemutar yang membagikan informasi media.
 
@@ -52,6 +52,14 @@ Copyright (C) 2026 YTRafli457. SELA Desktop didistribusikan berdasarkan [GNU Gen
 
 ## Satu layar
 
-Pilih Musik untuk membuka berkas atau mengikuti sesi Windows. Tema membuka pilihan Sampul, Video, Gelap, Terang dan Hujan. Efek Variasi berganti per baris. Pilih Stabilo, Per kata, Gema, Halaman atau Tenang untuk mengunci satu efek. Tema Sampul menghitung rata-rata RGB dari area sampul persegi. Warna diturunkan atau dinaikkan kecerahannya agar lirik tetap terbaca. Tanpa sampul, SELA memakai hijau lembut.
+Pilih Musik untuk membuka berkas atau mengikuti sesi Windows. Tema membuka pilihan Aura, Sampul, Video, Gelap, Terang dan Hujan. Efek Variasi berganti per baris. Pilih Stabilo, Per kata, Gema, Halaman atau Tenang untuk mengunci satu efek. Tema Sampul menghitung rata-rata RGB dari area sampul persegi. Warna diturunkan atau dinaikkan kecerahannya agar lirik tetap terbaca. Tanpa sampul, SELA memakai ungu lembut.
 
-Tekan F11 untuk menampilkan lirik saja. Esc kembali. Gerakkan mouse untuk melihat kontrol sementara. Dalam mode satu layar, S membuka Tema, M mengganti efek dan R mengaktifkan Variasi. Buka Tema → Mode lainnya untuk mengakses Klasik, Motion, Immersive atau Studio visual dengan pintasan lama. Menu tiga titik berisi Sinkron lirik, Unduh poster, Mini dan Selalu di atas. Pengaturan tema tersimpan lokal.
+Tekan F11 untuk menampilkan lirik saja. Esc kembali. Gerakkan mouse untuk melihat kontrol sementara. Dalam mode satu layar, S membuka Tema, M mengganti efek dan R mengaktifkan Variasi. Buka Tema → Mode lainnya untuk mengakses Klasik, Motion, atau Immersive. Untuk Studio visual, pilih Tema → Studio visual. Menu tiga titik berisi Sinkron lirik, Unduh poster, Mini dan Selalu di atas. Pengaturan tema tersimpan lokal.
+
+## Waktu lirik
+
+Buka Lirik di bagian atas pemutar atau tab Lirik di Studio visual. Geser ke kiri jika lirik terlalu cepat dan ke kanan jika terlambat. Rentangnya −2 sampai +2 detik dengan langkah 0,1 detik. Klik Reset untuk kembali ke 0. Waktu ini digunakan bersama oleh semua mode dan disimpan di perangkat. Posisi musik asli tidak berubah.
+
+## Studio visual 0.5
+
+Buka Tema → Studio visual. Pilih Orbit, Bloom, Laguna atau Mono untuk mengubah latar dan aksen. Font Space Grotesk dan DM Sans tersedia secara lokal dan disertai lisensi di ui/fonts. Pilih Gerak untuk mengubah transisi, atau Lainnya untuk preset, kenyamanan dan performa. Efek satu layar tersedia dari menu Tema. Pilih Aura untuk nuansa violet baru atau Sampul untuk mengikuti warna lagu.

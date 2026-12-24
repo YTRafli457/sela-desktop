@@ -25,4 +25,3 @@ body.inShow>header,body.inShow>main,body.inShow>nav,body.inShow>footer,body.inSh
 #visualPanel select option{background:#0a1615}
 #immersive #motionCanvas{z-index:1}
 #deck{z-index:2}#visualPanel{z-index:3}
-@media(max-width:560px){#visualPanel{width:100%;height:55%;top:auto;bottom:0}#immersive:has(#visualPanel:not([hidden])) canvas{height:45%}}

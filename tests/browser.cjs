@@ -95,7 +95,9 @@ const {pathToFileURL}=require('node:url')
  const aligned=()=>p.evaluate(()=>{
  const panel=document.getElementById('visualPanel').getBoundingClientRect()
  const scene=document.getElementById('motionCanvas').getBoundingClientRect()
- return panel.left>=scene.right-1||panel.top>=scene.bottom-1
+ const area=document.getElementById('studioStage').getBoundingClientRect()
+ return Math.abs(scene.height-area.height)<1&&Math.abs(scene.width-area.width)<1&&
+   (panel.left>=scene.right-1||panel.top>=scene.bottom-1)
  })
  assert(await aligned())
  await click('[data-tone="Bloom"]')
