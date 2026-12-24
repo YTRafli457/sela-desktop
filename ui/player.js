@@ -1,8 +1,8 @@
 
-const $=id=>document.getElementById(id);let audioEl=$('audio');const ctx=document.querySelector('canvas').getContext('2d')
+const $=id=>document.getElementById(id);let audioEl=$('audio');const ctx=$('artwork').getContext('2d')
 const cover=ctx.canvas
 let generation=0,custom=false,shown=false,colors=['#071610','#196844','#80ffc1']
-let acceptedCover=null, pendingCover=null, requestNo=0
+let meanCover=null,acceptedCover=null, pendingCover=null, requestNo=0
 function refreshPoster(){
  if($('preview').open)drawPoster()
 }
@@ -13,7 +13,7 @@ function syncInfo(){
  refreshPoster()
 }
 function resetArtwork(){
- acceptedCover=pendingCover=null;requestNo++
+ meanCover=acceptedCover=pendingCover=null;requestNo++
 
  generation++;custom=shown=false
  colors=['#071610','#196844','#80ffc1']
@@ -49,7 +49,9 @@ async function displayCover(src,manual=false){
  ctx.drawImage(im,(im.width-size)/2,(im.height-size)/2,size,size,0,0,700,700)
  let temp=document.createElement('canvas');temp.width=temp.height=48
  let c=temp.getContext('2d');c.drawImage(cover,0,0,48,48)
- colors=palette(c.getImageData(0,0,48,48).data)
+ let pixels=c.getImageData(0,0,48,48).data
+ colors=palette(pixels)
+ meanCover=window.FocusPalette?.average(pixels)
  let [dark,hue,accent]=colors
  document.body.style.setProperty('--album',accent);document.body.style.setProperty('--glow',hue)
  acceptedCover=src;custom=manual;shown=true;refreshPoster();cover.setAttribute('aria-label','Sampul '+$('song').textContent)
@@ -227,9 +229,9 @@ function jump(t){if(mode==='win')return;time=Math.max(0,Math.min(duration,t));if
 $('seek').oninput=e=>jump(+e.target.value)
 $('play').onclick=()=>{if(mode==='local'){if(audioEl.paused)audioEl.play().catch(()=>note('Audio gagal diputar.'));else audioEl.pause()}else if(mode==='demo'){if(time>=duration)time=0;running=!running;last=performance.now()}}
 function clock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
-function frame(ts){if(mode==='local'){if(Number.isFinite(audioEl.duration))duration=audioEl.duration;time=audioEl.currentTime;running=!audioEl.paused}else if(running){time+=Math.max(0,ts-last)/1000;if(duration&&time>=duration){running=false;time=duration}}last=ts;if(document.body.classList.contains('inShow')){requestAnimationFrame(frame);return}update();$('seek').max=duration;$('seek').value=time;$('now').textContent=clock(time);$('end').textContent=clock(duration);$('play').textContent=running?'Ⅱ':'▶';$('status').textContent={demo:'Demo visual • tanpa audio',local:stream?'Streaming · Commons':'Audio lokal',win:'Kontrol dari Windows',spotify:'Spotify · hanya baca'}[mode];requestAnimationFrame(frame)}
+function frame(ts){if(mode==='local'){if(Number.isFinite(audioEl.duration))duration=audioEl.duration;time=audioEl.currentTime;running=!audioEl.paused}else if(running){time+=Math.max(0,ts-last)/1000;if(duration&&time>=duration){running=false;time=duration}}last=ts;if(document.body.classList.contains('inShow')){requestAnimationFrame(frame);return}if(window.FocusView?.enabled)window.FocusView.tick(ts);else {update();$('seek').style.setProperty('--progress',(duration?100*time/duration:0)+'%')};$('seek').max=duration;$('seek').value=time;$('now').textContent=clock(time);$('end').textContent=clock(duration);$('play').textContent=running?'Ⅱ':'▶';$('status').textContent={demo:'Demo visual • tanpa audio',local:stream?'Streaming · Commons':'Audio lokal',win:'Kontrol dari Windows',spotify:'Spotify · hanya baca'}[mode];requestAnimationFrame(frame)}
 onresize=()=>idx=-2
-track('Selepas Senja','Sela Studio',32);render(['Di ujung jalan','Langit pelan memudar','Kota menyalakan lampu','Kita masih di sini','Menyimpan warna sore','Di balik kaca kereta','Sampai malam tiba','Dan kita pulang'].map((s,i)=>[4*i,s]),'Pratinjau • teks contoh');time=8;requestAnimationFrame(frame)
+track('Selepas Senja','Sela Studio',32);render(['Di ujung jalan','Langit pelan memudar','Kota menyalakan lampu','Kita masih di sini','Menyimpan warna sore','Di balik kaca kereta','Sampai malam tiba','Dan kita pulang'].map((s,i)=>[4*i,s]),'Pratinjau • teks contoh');time=10.2;requestAnimationFrame(frame)
 const tracks=[{"file": "Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg", "title": "Gymnopédie No. 1", "artist": "Erik Satie", "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg"}, {"file": "Chopin Nocturne No. 2 in E Flat Major, Op. 9.ogg", "title": "Nocturne Op. 9 No. 2", "artist": "Frédéric Chopin", "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg"}, {"file": "Bach, Goldberg Variations, Aria (Musopen version).ogg", "title": "Goldberg Variations · Aria", "artist": "J. S. Bach", "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Bach%2C_Goldberg_Variations%2C_Aria_%28Musopen_version%29.ogg"}, {"file": "Chopin - Nocturne-op-55-no-2.ogg", "title": "Nocturne Op. 55 No. 2", "artist": "Frédéric Chopin", "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Chopin_-_Nocturne-op-55-no-2.ogg"}, {"file": "Johann Sebastian Bach - partita no. 3 in e major, bwv 1006 - 1. preludio.ogg", "title": "Partita No. 3 · Preludio", "artist": "J. S. Bach", "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Johann_Sebastian_Bach_-_partita_no._3_in_e_major%2C_bwv_1006_-_1._preludio.ogg"}, {"file": "Chopin - Mazurka-op-50-no-1.ogg", "title": "Mazurka Op. 50 No. 1", "artist": "Frédéric Chopin", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Chopin_-_Mazurka-op-50-no-1.ogg"}, {"file": "Chopin - Nocturne-op-55-no-1.ogg", "title": "Nocturne Op. 55 No. 1", "artist": "Frédéric Chopin", "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Chopin_-_Nocturne-op-55-no-1.ogg"}]
 let favorites=new Map(),onlyFav=false,stream=null,searchNo=0
 try{favorites=new Map(JSON.parse(localStorage.getItem('sela.favs')||'[]'))}catch{}

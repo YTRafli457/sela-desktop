@@ -1,0 +1,248 @@
+// The actual mean of the displayed artwork, independent of the poster's dominant swatches.
+const FocusPalette=(()=>{
+ const average=bytes=>{
+  const rgb=[0,0,0];let mass=0
+  for(let i=0;i<bytes.length;i+=4){
+   let a=bytes[i+3];mass+=a
+   for(let j=0;j<3;j++)rgb[j]+=bytes[i+j]*a
+  }
+  return mass?rgb.map(x=>Math.round(x/mass)):null
+ }
+ const mix=(c,v,n)=>c.map(x=>Math.round(x*(1-n)+n*v))
+ const hex=c=>'#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')
+ const lum=c=>c.reduce((s,x,i)=>s+[.2126,.7152,.0722][i]*(x<=10?x/3294.6:((x/255+.055)/1.055)**2.4),0)
+ const ref=[
+  ['#2015cb','#efff16','#f8f7ed','#100e1b'],
+  ['#101014','#ff4e90','#ff377e','#0b0911'],
+  ['#faf8ef','#121215','#e3ff09','#101012'],
+  ['#eaff05','#2016c3','#2016c3','#ffffff'],
+  ['#16141b','#fffbed','#ff4e91','#15131c'],
+  ['#faf8ef','#141417','#e3ff09','#101012'],
+  ['#ff317a','#150e19','#19121a','#ffffff'],
+  ['#1e15c9','#f4ff1c','#fff9ed','#1d15ad']]
+ function palette(theme,mean,index){
+  const c=mean||[84,175,138]
+  if(theme==='ref')return ref[Math.floor(Math.max(0,index)/2)%ref.length]
+  const light=theme==='light'||theme==='album'&&lum(c)>.38
+  if(light)return [hex(mix(c,255,theme==='album'?.73:.94)),hex(mix(c,0,.89)),hex(mix(c,0,.62)),'#ffffff']
+  const bg=theme==='dark'?'#0a0b0c':theme==='rain'?hex(mix(c,0,.865)):hex(mix(c,0,.77))
+  return [bg,hex(mix(c,255,.93)),hex(mix(c,255,.49)),'#0c0d10']
+ }
+ return {palette,average,lum}
+})()
+if(typeof module!=='undefined')module.exports=FocusPalette
+if(typeof window!=='undefined'){
+window.FocusPalette=FocusPalette
+window.FocusView=(()=>{
+ const {locate,words,rand}=SelaTiming,body=document.body,stage=$('focusStage'),phrase=$('phrase'),copies=$('copies')
+ const main=document.querySelector('main'),rain=$('rain'),pen=rain.getContext('2d')
+ const settings={theme:'album',look:'mix',reduce:false}
+ const options=(key)=>Array.from(document.querySelectorAll('[data-'+key+']'))
+ try{
+  let prefs=JSON.parse(localStorage.getItem('sela.focus.1')||'{}')
+  for(let k of ['theme','look'])if(options(k).some(b=>b.dataset[k]===prefs[k]))settings[k]=prefs[k]
+  settings.reduce=prefs.reduce===true
+ }catch{}
+ let trackShift=0,enabled=false,zen=false,timer,stamp='',track,cache,seq=[],active=-1,which='',lastTS=-1,rainT=-1,themeKey='',rainDirty=true,calm=false,hot=null
+ const looks=['marker','solo','echo','paper','still']
+ const schedule=['solo','solo','echo','echo','marker','marker','paper','solo','marker','echo','still','marker']
+ function newTheme(i){
+  const id=settings.theme+':'+meanCover+':'+(settings.theme==='ref'?Math.floor(Math.max(0,i)/2):0)
+  if(id===themeKey)return
+  themeKey=id
+  const root=document.documentElement.style
+  let colors=FocusPalette.palette(settings.theme,meanCover,i)
+  ;['--paper','--ink','--mark','--on-mark'].forEach((v,j)=>root.setProperty(v,colors[j]))
+  root.setProperty('--average',meanCover?'rgb('+meanCover.join(',')+')':'#5dc398')
+  rain.hidden=settings.theme!=='rain'
+  rainDirty=true
+ }
+ const drops=Array.from({length:240},(_,i)=>[rand('x'+i),rand('y'+i),rand('z'+i)])
+ function weather(t){
+  if(rain.hidden||!rainDirty&&(calm||Math.abs(t-rainT)<.032))return
+  rainDirty=false;rainT=t
+  let w=innerWidth,h=innerHeight
+  if(rain.width!==w||rain.height!==h){rain.width=w;rain.height=h}
+  pen.clearRect(0,0,w,h)
+  const glow=pen.createRadialGradient(w*.7,h*1.07,0,w*.7,h*1.07,w*.76)
+  glow.addColorStop(0,'#89c3ee32');glow.addColorStop(1,'#7393b800')
+  pen.fillStyle=glow;pen.fillRect(0,0,w,h)
+  pen.strokeStyle='#c0dcf4';pen.lineCap='round'
+  for(const [a,b,z] of drops.slice(0,Math.min(240,Math.ceil(w*h/5800)))){
+   const dist=h+90,s=calm?0:t*(.22+.71*z),y=((b+s)%1+1)%1*dist-45
+   const x=a*(w+dist*.15)-y*.15,len=8+z*z*32
+   pen.lineWidth=.5+z;pen.globalAlpha=.06+.19*z
+   pen.beginPath();pen.moveTo(x,y);pen.lineTo(x-len*.15,y+len);pen.stroke()
+  }
+  pen.globalAlpha=1
+ }
+ function fit(){
+  // Measure the entire phrase, including unrevealed words, so lines never reflow on a new syllable.
+  const mode=stage.dataset.effect
+  const w=innerWidth,h=innerHeight
+  const room=zen?.79:h<490?.49:w<=810?.46:.62
+  let size=Math.min(h*(mode==='solo'?.37:mode==='echo'?.14:.18),w*(mode==='solo'?.23:mode==='paper'?.064:mode==='echo'?.12:.104))
+  const box=$('verse')
+  for(let n=0;n<32;n++){
+   box.style.fontSize=size+'px'
+   if(phrase.scrollWidth<=box.clientWidth+1&&phrase.offsetHeight<=h*room)break
+   size*=.91
+  }
+ }
+ function repeatText(text,n){
+  copies.replaceChildren()
+  for(let j=0;j<n;j++){
+   let d=document.createElement('div')
+   d.textContent=(text.slice(0,220)+'　').repeat(Math.min(36,1+Math.ceil(86/Math.max(1,text.length))))
+   copies.append(d)
+  }
+ }
+ function renderRow(row,i,until){
+  seq=row?words(row,until):[]
+  which=settings.look==='mix'?schedule[(i+2)%schedule.length]:settings.look
+  if(calm&&settings.look==='mix')which='marker'
+  stage.dataset.effect=which
+  active=-2;hot=null;copies.replaceChildren();phrase.replaceChildren()
+  const status=$('badge').textContent==='Sela'||$('badge').textContent.includes('tanpa lirik')
+  $('notice').textContent=status?(rows[0]?.[1]||''):''
+  if(!row){if(!status&&!zen&&rows.length&&i<0)$('notice').textContent='···';return}
+  if(which==='still')phrase.textContent=row[1]
+  if(which==='solo'||which==='echo')return
+  if(which==='paper'){
+   let text=rows.slice(Math.max(0,i-2),i+3).map(x=>x[1]).join('  ')
+   repeatText(text,9)
+  }
+  if(which==='marker'||which==='paper'){
+   seq.forEach(([,chunk],k)=>{
+    let s=document.createElement('span')
+    s.textContent=chunk.trim()
+    if(which==='marker')s.className='future'
+    phrase.append(s)
+    if(/\s$/u.test(chunk)||/^\s/u.test(seq[k+1]?.[1]||''))phrase.append(' ')
+   })
+  }
+  fit()
+ }
+ function lightWord(k){
+  if(hot)hot.removeAttribute('style')
+  active=k
+  if(which==='still'||!seq.length)return
+  if(which==='marker'||which==='paper'){
+   Array.from(phrase.children).forEach((s,j)=>s.className=j===k?'hot':which==='marker'&&!calm&&j>k?'future':'')
+   hot=phrase.children[k]
+  }else{
+   let text=seq[k]?.[1].trim()||''
+   phrase.textContent=text
+   if(which==='echo')repeatText(text,5)
+   fit();hot=phrase
+  }
+ }
+ function tick(ts){
+  if(!enabled)return
+  const o=Studio.config,t=time+Number($('offset').value)+o.manual
+  const safe=settings.reduce||reduced.matches||o.safe||o.reduce
+  const paused=lastTS===t&&stamp&&cache===rows&&track===generation&&safe===calm&&o.wordShift===trackShift
+  const i=locate(rows,t),row=rows[i],until=rows[i+1]?.[0]??(duration||t+5)
+  newTheme(i)
+  weather(t)
+  const progress=(duration?Math.min(100,Math.max(0,time/duration*100)):0).toFixed(2)+'%'
+  if($('seek').style.getPropertyValue('--progress')!==progress)$('seek').style.setProperty('--progress',progress)
+  if(paused)return
+  trackShift=o.wordShift
+  if(safe!==calm){calm=safe;body.classList.toggle('calm',calm);rainDirty=true;stamp=''}
+  const missing=!row||$('badge').textContent==='Sela'||$('badge').textContent.includes('tanpa lirik')||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1].trim())||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
+  const signature=i+':'+missing+':'+settings.look
+  if(stamp!==signature||track!==generation||rows!==cache){
+   stamp=signature;track=generation;cache=rows
+   renderRow(missing?null:row,i,until)
+  }
+  lastTS=t
+  const k=locate(seq,t+o.wordShift)
+  if(k!==active)lightWord(k)
+  if(hot&&k>=0){
+   const elapsed=t+o.wordShift-seq[k][0],span=Math.max(.04,(seq[k+1]?.[0]??until)-seq[k][0])
+   const x=calm?1:Math.min(1,elapsed/Math.min(.22,span*.55))
+   const tail=(1-x)**3
+   hot.style.transform=which==='solo'?'translateY('+tail*.13+'em) scale('+(1-.13*tail)+')':'translateY('+tail*.08+'em)'
+   hot.style.opacity=1-.53*tail
+   if(which==='marker')hot.style.setProperty('--wipe',1-.28*tail)
+  }
+ }
+ function sync(){
+  for(let k of ['theme','look'])for(let b of options(k))b.setAttribute('aria-pressed',String((enabled||k==='theme')&&b.dataset[k]===settings[k]))
+  $('lessMotion').checked=settings.reduce
+  try{localStorage.setItem('sela.focus.1',JSON.stringify(settings))}catch{}
+  stamp='';themeKey=''
+ }
+ function enable(flag){
+  enabled=flag;body.classList.toggle('focus',flag)
+  main.hidden=flag
+  ;(flag?$('dock'):$('mediaHolder')).append($('trackInfo'))
+  if(flag){
+   switchView(false)
+   $('classic').setAttribute('aria-pressed','false')
+   $('kinetic').setAttribute('aria-pressed','false')
+  }else{
+   body.classList.remove('calm')
+   if(zen)fullscreen(false)
+  }
+  sync()
+ }
+ function peek(show=true){
+  clearTimeout(timer)
+  body.classList.toggle('peek',show&&zen)
+  if(show&&zen)timer=setTimeout(()=>peek(!!document.querySelector(':popover-open,dialog[open]')),2000)
+ }
+ async function fullscreen(flag){
+  if(!flag&&!zen)return
+  try{
+   if(invoke)await invoke('immersive',{enabled:flag})
+   else if(flag&&!document.fullscreenElement)await document.documentElement.requestFullscreen()
+   else if(!flag&&document.fullscreenElement)await document.exitFullscreen()
+  }catch{if(flag){$('notice').textContent='Layar penuh tidak tersedia.';return}}
+  zen=flag;body.classList.toggle('zen',flag);peek(false);stamp=''
+  $('big').title=flag?'Keluar (Esc)':'Lirik layar penuh (F11)'
+  $('big').setAttribute('aria-label',$('big').title)
+ }
+ $('big').onclick=()=>enabled?fullscreen(!zen):$('showNow').click()
+ for(const k of ['look','theme'])for(const b of options(k))b.onclick=()=>{
+  settings[k]=b.dataset[k]
+  if(!enabled)enable(true);else sync()
+ }
+ $('lessMotion').onchange=e=>{settings.reduce=e.target.checked;sync()}
+ for(const id of ['musicBox','moreBox','lookBox']){
+  const sheet=$(id)
+  sheet.addEventListener('click',e=>{
+   const b=e.target.closest('button')
+   if(!b||b.dataset.theme||b.dataset.look)return
+   if(sheet.matches(':popover-open'))sheet.hidePopover()
+   if(['classic','kinetic'].includes(b.id))enable(false)
+   if(zen&&['showNow','tune','mini','full'].includes(b.id)){
+    e.stopPropagation();fullscreen(false).then(()=>b.click())
+   }
+  },true)
+  sheet.addEventListener('beforetoggle',e=>{if(e.newState==='open')$('moreInfo').textContent=$('badge').textContent})
+ }
+ for(const type of ['pointermove','pointerdown','focusin'])document.addEventListener(type,()=>{if(zen)peek()})
+ document.addEventListener('fullscreenchange',()=>{if(!invoke&&zen&&!document.fullscreenElement)fullscreen(false)})
+ window.addEventListener('resize',()=>{stamp='';rainDirty=true})
+ window.addEventListener('keydown',e=>{
+  if(!enabled||Immersive.active)return
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return
+  if(document.querySelector(':popover-open')){
+   e.stopImmediatePropagation()
+   return
+  }
+  const k=e.key.toLowerCase()
+  if(k==='f11'||zen&&k==='escape'){e.preventDefault();e.stopImmediatePropagation();fullscreen(!zen);return}
+  if(e.target.matches('input,textarea,select')&&e.target.id!=='seek')return
+  if(k==='m'||k==='r'){
+   settings.look=k==='m'?looks[(looks.indexOf(settings.look)+1)%looks.length]:'mix'
+   sync()
+  }else if(k==='s'){e.stopImmediatePropagation();$('lookBox').showPopover();peek()}
+  else if(k===' '&&(zen||!e.target.matches('button'))){e.preventDefault();$('play').click()}
+ },true)
+ enable(true)
+ return {tick,get enabled(){return enabled},get zen(){return zen},exit:()=>fullscreen(false)}
+})()
+}

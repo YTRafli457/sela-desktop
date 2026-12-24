@@ -1,6 +1,6 @@
 <!doctype html><html lang="id"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SELA Desktop</title>
 <meta name="theme-color" content="#07110e"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307110e'/%3E%3Cpath d='M11 33h8l6-19 12 36 7-17h9' stroke='%2359f6a3' fill='none' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 65%,#743625,transparent 57%),radial-gradient(ellipse at 70% 25%,#4b273d,transparent 65%),#140f1b;color:#fff6ed;font:16px system-ui;min-height:100svh;display:flex;flex-direction:column}header,footer,.row{display:flex;align-items:center;gap:14px}header,footer{padding:25px 5vw}header b{font-size:28px;letter-spacing:-1.5px;margin-right:auto}i{color:#ffb487;font-style:normal}button,input,select{font:inherit;color:inherit;border:1px solid #ffffff30;background:#ffffff0c;padding:11px 17px;border-radius:28px;cursor:pointer}button:hover,button:focus-visible{background:#ffffff28}main{display:grid;grid-template-columns:32% 58%;gap:10%;width:min(84%,1180px);margin:auto;align-items:center}canvas{width:100%;border-radius:6%;box-shadow:0 20px 50px #10051366}h2{margin:18px 0 4px;overflow-wrap:anywhere}small,#artist,#status{opacity:.75}#screen{height:56vh;overflow:hidden;mask-image:linear-gradient(transparent,#000 21% 79%,transparent);display:grid;grid-template-columns:100%;align-items:center}#lines{position:relative;height:0;min-width:0;transition:transform .65s cubic-bezier(.2,.75,.2,1)}p{margin:0;padding:.34em 0;font-size:clamp(25px,3.45vw,54px);letter-spacing:-.04em;font-weight:700;line-height:1.14;opacity:.32;transition:.55s;transform-origin:left;transform:scale(.91);filter:blur(1.3px);overflow-wrap:anywhere}p.on{opacity:1;transform:none;filter:none}footer{margin-top:auto;border-top:1px solid #ffffff18}#seek{flex:1;min-width:40px;padding:0;accent-color:#ffbd96}#play{background:#ffeadb;color:#331923;width:50px;height:50px;padding:0;font-size:20px}dialog{color:inherit;background:#271e29;border:1px solid #ffffff26;border-radius:24px;width:min(440px,94vw);padding:24px}dialog::backdrop{background:#090510aa;backdrop-filter:blur(9px)}dialog input,dialog button{display:block;width:100%;margin:10px 0}dialog input{cursor:text}dialog small{display:block;margin:14px 0}#status{font-size:13px}button:disabled{opacity:.45;cursor:default}#badge{font-size:11px;letter-spacing:2px;text-transform:uppercase}a{color:#ffc7a2}body:fullscreen{overflow:auto} @media(max-width:700px){main{display:block;width:90%}section{display:grid;grid-template-columns:82px 1fr;gap:15px;align-items:center}h2{margin:0;font-size:19px}header{gap:6px}button{padding:10px 12px;font-size:14px}footer{gap:8px;flex-wrap:wrap}#status{width:100%}#screen{height:53svh}#badge{letter-spacing:1px}header b{font-size:24px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 65%,#743625,transparent 57%),radial-gradient(ellipse at 70% 25%,#4b273d,transparent 65%),#140f1b;color:#fff6ed;font:16px system-ui;min-height:100svh;display:flex;flex-direction:column}header,footer,.row{display:flex;align-items:center;gap:14px}header,footer{padding:25px 5vw}header b{font-size:28px;letter-spacing:-1.5px;margin-right:auto}i{color:#ffb487;font-style:normal}button,input,select{font:inherit;color:inherit;border:1px solid #ffffff30;background:#ffffff0c;padding:11px 17px;border-radius:28px;cursor:pointer}button:hover,button:focus-visible{background:#ffffff28}main{display:grid;grid-template-columns:32% 58%;gap:10%;width:min(84%,1180px);margin:auto;align-items:center}canvas{width:100%;border-radius:6%;box-shadow:0 20px 50px #10051366}h2{margin:18px 0 4px;overflow-wrap:anywhere}small,#artist,#status{opacity:.75}#screen{height:56vh;overflow:hidden;mask-image:linear-gradient(transparent,#000 21% 79%,transparent);display:grid;grid-template-columns:100%;align-items:center}#lines{position:relative;height:0;min-width:0;transition:transform .65s cubic-bezier(.2,.75,.2,1)}p{margin:0;padding:.34em 0;font-size:clamp(25px,3.45vw,54px);letter-spacing:-.04em;font-weight:700;line-height:1.14;opacity:.32;transition:.55s;transform-origin:left;transform:scale(.91);filter:blur(1.3px);overflow-wrap:anywhere}p.on{opacity:1;transform:none;filter:none}footer{margin-top:auto;border-top:1px solid #ffffff18}#seek{flex:1;min-width:40px;padding:0;accent-color:#ffbd96}#play{background:#ffeadb;color:#331923;width:50px;height:50px;padding:0;font-size:20px}dialog{color:inherit;background:#271e29;border:1px solid #ffffff26;border-radius:24px;width:min(440px,94vw);padding:24px}dialog::backdrop{background:#090510aa;backdrop-filter:blur(9px)}dialog input,dialog button{display:block;width:100%;margin:10px 0}dialog input{cursor:text}dialog small{display:block;margin:14px 0}#status{font-size:13px}button:disabled{opacity:.45;cursor:default}#badge{font-size:11px;letter-spacing:2px;text-transform:uppercase}a{color:#ffc7a2}body:fullscreen{overflow:auto} @media(max-width:700px){main{display:block;width:90%}#trackInfo{display:grid;grid-template-columns:82px 1fr;gap:15px;align-items:center}h2{margin:0;font-size:19px}header{gap:6px}button{padding:10px 12px;font-size:14px}footer{gap:8px;flex-wrap:wrap}#status{width:100%}#screen{height:53svh}#badge{letter-spacing:1px}header b{font-size:24px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body{--tint:#ffcaab}i,p.on{color:var(--tint)}#play{background:var(--tint)}#seek{accent-color:var(--tint)}dialog{max-height:90svh;overflow:auto} @media(max-width:450px){header button{padding:9px 7px;font-size:12px}header b{font-size:20px}}
 .views,#motionControls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .views{margin:0 auto 8px;padding:4px;border-radius:30px;background:#120b1655;border:1px solid #ffffff24}
@@ -29,20 +29,68 @@ button,a,header i,#credit{color:var(--tint)}button{border-color:#72ffb52b;backgr
 #library{width:min(94vw,530px)}#library h2{margin:0 auto 0 0}#library .row button,#results button{width:auto;margin:0}#library input{margin:0;min-width:0}#results>div{display:flex;align-items:center;border-top:1px solid #ffffff18;padding:6px 0;gap:6px}#results button{border:0;text-align:left;border-radius:10px;padding:10px}#results button:first-child{flex:1;overflow-wrap:anywhere}#results small{margin:4px 0 0 20px;color:white}#results button+button,#results a{font-size:22px;text-decoration:none}#credit{display:inline-block;margin-top:10px;font-size:13px}#song{overflow-wrap:anywhere}main>*{min-width:0}
 @media(max-width:850px){header{flex-wrap:wrap;gap:6px}header button{font-size:13px;padding:8px 10px}#screen{height:45svh}header b{font-size:22px}#localFile{order:1}#screen.moving{height:37svh}}
 header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padding:8px 12px}#follow,header button[aria-pressed=true]{background:#61f6a5;color:#062114}
-.mini header>*:not(#mini,#pin,#follow),.mini nav,.mini #motionControls,.mini #badge,.mini #status,.mini #screen p:not(.on){display:none!important}
-.mini main{display:block;margin:auto;width:90%}.mini section{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center}
+.mini nav,.mini #motionControls,.mini #badge,.mini #status,.mini #screen p:not(.on){display:none!important}
+.mini main{display:block;margin:auto;width:90%}.mini #trackInfo{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center}
 .mini #song,.mini #artist{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:16px;margin:0}
 .mini #screen{height:85px;mask-image:none}.mini #screen p{font-size:19px}.mini footer,.mini header{padding:5px 3vw}.mini #play{width:32px;height:32px}.mini #lines{transform:none!important;height:auto}
 </style><link rel="stylesheet" href="immersive.css">
 <dialog id="confirmWin"><h2>Ikuti pemutar Windows</h2><small>Sela membaca sesi media aktif untuk menampilkan judul, artis, waktu, dan sampul. Kendalikan musik di aplikasi asal.</small><label class="row"><input type="checkbox" id="online" style="width:auto" checked>Cari lirik di LRCLIB dengan judul, artis, album dan durasi</label><button id="startWin">Mulai</button><button data-action="close">Batal</button></dialog>
-<header><b><i>∿</i> sela</b><button id="follow">Ikuti Windows</button><button id="mini" aria-pressed="false">Mini</button><button id="pin" aria-pressed="false">Selalu di atas</button><button id="browse">⌕ Cari musik</button><button id="localFile" data-action="file">＋ File lokal</button><button id="source" aria-label="Sumber lain dan sampul">•••</button><button id="sync">Sinkron</button><button id="poster" title="Unduh poster PNG">Poster ↓</button><button id="full" aria-label="Layar penuh">⛶</button></header>
-<nav class="views" aria-label="Mode lirik"><button id="classic" aria-pressed="true">Klasik</button><button id="kinetic" aria-pressed="false">✦ Motion</button><button id="showNow">Immersive</button><button id="tune">Visual</button></nav>
+<link rel="stylesheet" href="focus.css">
+<div id="focusStage">
+ <canvas id="rain" aria-hidden="true" hidden></canvas>
+ <div id="verse"><div id="copies" aria-hidden="true"></div><div id="phrase"></div></div>
+ <div id="notice"></div>
+</div>
+<header>
+ <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-9 5 18 3-9h5" stroke-width="2.8"/></svg>sela</b>
+ <div class="actions">
+ <button id="musicMenu" title="Musik" aria-label="Musik" popovertarget="musicBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg><span>Musik</span></button>
+ <button id="lookMenu" title="Tema dan efek" aria-label="Tema dan efek" popovertarget="lookBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18" fill="currentColor"/></svg><span>Tema</span></button>
+ <button id="moreMenu" title="Pilihan lainnya" aria-label="Pilihan lainnya" popovertarget="moreBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="3.5" d="M4 12h.01M12 12h.01M20 12h.01"/></svg></button>
+ </div>
+</header>
+<div class="sheet" id="musicBox" popover>
+ <strong>Musik</strong>
+ <button id="follow">Ikuti Windows</button>
+ <button id="localFile" data-action="file">Buka file lokal</button>
+ <button id="browse">Cari musik</button>
+ <button id="source">Tautan &amp; sampul</button>
+ <small id="status"></small>
+</div>
+<div class="sheet" id="moreBox" popover>
+ <button id="sync">Sinkron lirik</button><button id="poster">Unduh poster</button>
+ <button id="mini" aria-pressed="false">Mini</button><button id="pin" aria-pressed="false">Selalu di atas</button>
+ <button id="full">Layar penuh dengan kontrol</button>
+ <small id="moreInfo"></small>
+</div>
+<div class="sheet" id="lookBox" popover>
+ <strong>Tema</strong>
+ <div class="choices" id="themes">
+ <button data-theme="album"><i></i>Sampul</button><button data-theme="ref"><i></i>Video</button>
+ <button data-theme="dark"><i></i>Gelap</button><button data-theme="light"><i></i>Terang</button>
+ <button data-theme="rain"><i></i>Hujan</button>
+ </div>
+ <strong>Efek satu layar</strong>
+ <div class="choices" id="looks">
+ <button data-look="mix">Variasi</button><button data-look="marker">Stabilo</button><button data-look="solo">Per kata</button><button data-look="echo">Gema</button><button data-look="paper">Halaman</button><button data-look="still">Tenang</button>
+ </div>
+ <label><input type="checkbox" id="lessMotion"> Kurangi gerak</label>
+ <details><summary>Mode lainnya</summary>
+ <div class="choices"><button id="classic" aria-pressed="false">Klasik</button><button id="kinetic" aria-pressed="false">Motion</button><button id="showNow">Immersive</button><button id="tune">Studio visual</button></div></details>
+</div>
 <div id="motionControls" hidden>
 <select id="genre" aria-label="Genre"><option value="">Auto · Pop (default)</option><option>Pop</option><option>Rock</option><option>EDM</option><option>Hip-hop</option><option>Ballad</option><option>Jazz</option></select>
 <select id="unit" aria-label="Gerak teks"><option value="mix">Campuran</option><option value="word">Per kata</option><option value="letter">Per huruf</option><option value="line">Per baris</option></select>
 <select id="paint" aria-label="Warna teks"><option value="genre">Warna genre</option><option value="random">Acak</option><option value="art">Sampul</option></select></div>
-<main><section><img id="spImage" alt="Sampul album Spotify" hidden><canvas width="700" height="700" aria-label="Ilustrasi matahari di balik bukit"></canvas><div><h2 id="song"></h2><div id="artist"></div><a hidden id="credit" target="_blank" rel="noopener noreferrer">Sumber & lisensi ↗</a></div></section><div><i id="badge"></i><div id="screen"><div id="lines"></div><div id="stage" hidden></div></div></div></main>
-<footer><button id="play" aria-label="Putar atau jeda">▶</button><small id="now"></small><input id="seek" type="range" min="0" step=".05" aria-label="Posisi"><small id="end"></small><span id="status"></span></footer>
+<main hidden><section id="mediaHolder"><div id="trackInfo"><img id="spImage" alt="Sampul album Spotify" hidden><canvas id="artwork" width="700" height="700" aria-label="Ilustrasi matahari di balik bukit"></canvas><div><h2 id="song"></h2><div id="artist"></div><a hidden id="credit" target="_blank" rel="noopener noreferrer">Sumber & lisensi ↗</a></div></div></section><div><i id="badge"></i><div id="screen"><div id="lines"></div><div id="stage" hidden></div></div></div></main>
+<footer>
+ <div id="dock"></div>
+ <div class="transport">
+ <button id="play" aria-label="Putar atau jeda">▶</button><small id="now"></small>
+ <input id="seek" type="range" min="0" step=".05" aria-label="Posisi"><small id="end"></small>
+ </div>
+ <button id="big" title="Lirik layar penuh (F11)" aria-label="Lirik layar penuh (F11)" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5"/></svg></button>
+</footer>
 <dialog id="library"><div class="row"><h2>Jelajah musik</h2><button data-action="close" aria-label="Tutup">×</button></div>
 <small>Streaming gratis · Domain publik dan CC0</small>
 <form id="find" class="row"><input type="search" id="query" aria-label="Cari rekaman" placeholder="Judul atau komposer" maxlength="80"><button>Cari</button></form>
@@ -57,4 +105,4 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
 <small>F11 layar penuh · M mode · R acak · H kontrol · S pengaturan · Spasi putar/jeda · Esc keluar</small>
 <button id="expand">Layar penuh · F11</button><select id="monitors" aria-label="Monitor"></select>
 <small id="stats"></small><output id="visualMessage"></output><div id="editor"></div></aside></div>
-<script src="timing.js"></script><script src="audio.js"></script><script src="sync.js"></script><script src="player.js"></script><script src="desktop.js"></script><script src="effects.js"></script><script src="studio.js"></script><script src="engine.js"></script></html>
+<script src="timing.js"></script><script src="audio.js"></script><script src="sync.js"></script><script src="player.js"></script><script src="desktop.js"></script><script src="effects.js"></script><script src="studio.js"></script><script src="engine.js"></script><script src="focus.js"></script></html>

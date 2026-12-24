@@ -1,4 +1,4 @@
-# SELA Desktop 0.3.0 untuk Windows 11 x64
+# SELA Desktop 0.4.0 untuk Windows 11 x64
 
 SELA menampilkan lirik tersinkron, sampul dari sesi media Windows, dan animasi layar penuh. Aplikasi ini dibangun dengan Rust dan Tauri 2. Pengujian otomatis belum mencakup instalasi di PC fisik. Tidak perlu PowerShell, server lokal, atau login Spotify untuk membaca sesi media. Windows perlu WebView2 dan pemutar yang membagikan informasi media.
 
@@ -47,3 +47,9 @@ Fork proyek ini dan buat branch untuk perubahanmu. Sertakan langkah reproduksi u
 ## Lisensi
 
 Copyright (C) 2026 YTRafli457. SELA Desktop didistribusikan berdasarkan [GNU General Public License versi 3](LICENSE) (GPL-3.0-only), tanpa jaminan. Dependensi dan konten dari layanan eksternal tetap mengikuti lisensi masing-masing.
+
+## Satu layar
+
+Pilih Musik untuk membuka berkas atau mengikuti sesi Windows. Tema membuka pilihan Sampul, Video, Gelap, Terang dan Hujan. Efek Variasi berganti per baris. Pilih Stabilo, Per kata, Gema, Halaman atau Tenang untuk mengunci satu efek. Tema Sampul menghitung rata-rata RGB dari area sampul persegi. Warna diturunkan atau dinaikkan kecerahannya agar lirik tetap terbaca. Tanpa sampul, SELA memakai hijau lembut.
+
+Tekan F11 untuk menampilkan lirik saja. Esc kembali. Gerakkan mouse untuk melihat kontrol sementara. Dalam mode satu layar, S membuka Tema, M mengganti efek dan R mengaktifkan Variasi. Buka Tema → Mode lainnya untuk mengakses Klasik, Motion, Immersive atau Studio visual dengan pintasan lama. Menu tiga titik berisi Sinkron lirik, Unduh poster, Mini dan Selalu di atas. Pengaturan tema tersimpan lokal.

@@ -14,3 +14,14 @@ for(let i=0;i<50;i++)for(const p of [0,.2,.5,1]){
  assert(Object.values(state).every(Number.isFinite))
 }
 console.log('Timing, seek, seed and 50 effect transforms passed')
+const P=require('../ui/focus.js')
+assert.deepEqual(P.average([255,0,0,255,0,0,255,255,0,0,0,0]),[128,0,128])
+assert.equal(P.average([1,2,3,0]),null)
+const luminance=x=>P.lum(x.slice(1).match(/../g).map(d=>parseInt(d,16)))
+const ratio=(a,b)=>{const l=[a,b].map(luminance);return (.05+Math.max(...l))/(.05+Math.min(...l))}
+for(const theme of ['album','ref','dark','light','rain'])for(let i=0;i<100;i++){
+ const [paper,ink,mark,onMark]=P.palette(theme,[i*17%256,i*23%256,i*7%256],i)
+ assert(ratio(paper,ink)>4.5)
+ assert(ratio(mark,onMark)>4.5)
+}
+console.log('OK: average and contrast for five palettes')
