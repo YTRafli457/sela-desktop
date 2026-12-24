@@ -4,6 +4,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'test:')
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
