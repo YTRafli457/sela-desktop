@@ -22,10 +22,10 @@ const FocusPalette=(()=>{
   ['#1e15c9','#f4ff1c','#fff9ed','#1d15ad']]
  function palette(theme,mean,index){
   const c=mean||[84,175,138]
-  if(theme==='ref')return ref[Math.floor(Math.max(0,index)/2)%ref.length]
+  if(theme==='ref')return ref[[0,2,3,1,5,6,7,4][Math.floor(Math.max(0,index)/2)%ref.length]]
   const light=theme==='light'||theme==='album'&&lum(c)>.38
   if(light)return [hex(mix(c,255,theme==='album'?.73:.94)),hex(mix(c,0,.89)),hex(mix(c,0,.62)),'#ffffff']
-  const bg=theme==='dark'?'#0a0b0c':theme==='rain'?hex(mix(c,0,.865)):hex(mix(c,0,.77))
+  const bg=theme==='dark'?'#0a0b0c':theme==='rain'?hex(c.map((x,i)=>Math.round(.08*x+[4,10,23][i]))):hex(mix(c,0,.77))
   return [bg,hex(mix(c,255,.93)),hex(mix(c,255,.49)),'#0c0d10']
  }
  return {palette,average,lum}
@@ -80,8 +80,8 @@ window.FocusView=(()=>{
   // Measure the entire phrase, including unrevealed words, so lines never reflow on a new syllable.
   const mode=stage.dataset.effect
   const w=innerWidth,h=innerHeight
-  const room=zen?.79:h<490?.49:w<=810?.46:.62
-  let size=Math.min(h*(mode==='solo'?.37:mode==='echo'?.14:.18),w*(mode==='solo'?.23:mode==='paper'?.064:mode==='echo'?.12:.104))
+  const room=zen?.79:h<490?.45:w<=810?.46:.61
+  let size=Math.min(h*(mode==='solo'?.37:mode==='echo'?.135:.159),w*(mode==='solo'?.23:mode==='paper'?.064:mode==='echo'?.119:.087))
   const box=$('verse')
   for(let n=0;n<32;n++){
    box.style.fontSize=size+'px'
@@ -148,6 +148,10 @@ window.FocusView=(()=>{
   const progress=(duration?Math.min(100,Math.max(0,time/duration*100)):0).toFixed(2)+'%'
   if($('seek').style.getPropertyValue('--progress')!==progress)$('seek').style.setProperty('--progress',progress)
   if(paused)return
+  const demo=$('trackInfo').querySelector('.demoHint')
+  if(mode==='demo'&&!demo){
+   const tag=document.createElement('span');tag.className='demoHint';tag.textContent='Demo tanpa audio';$('artist').after(tag)
+  }else if(mode!=='demo'&&demo)demo.remove()
   trackShift=o.wordShift
   if(safe!==calm){calm=safe;body.classList.toggle('calm',calm);rainDirty=true;stamp=''}
   const missing=!row||$('badge').textContent==='Sela'||$('badge').textContent.includes('tanpa lirik')||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1].trim())||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
@@ -165,7 +169,7 @@ window.FocusView=(()=>{
    const tail=(1-x)**3
    hot.style.transform=which==='solo'?'translateY('+tail*.13+'em) scale('+(1-.13*tail)+')':'translateY('+tail*.08+'em)'
    hot.style.opacity=1-.53*tail
-   if(which==='marker')hot.style.setProperty('--wipe',1-.28*tail)
+   if(which==='marker')hot.style.setProperty('--wipe',1-.055*tail)
   }
  }
  function sync(){

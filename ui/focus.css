@@ -5,12 +5,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 button:active:not(:disabled){transform:scale(.97)}
 #focusStage{position:fixed;inset:0;overflow:hidden;display:grid;align-items:center;isolation:isolate;pointer-events:none}
 #rain{position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none;z-index:-1}
-#verse{position:relative;margin:auto;width:90vw;text-align:center;line-height:1.06;letter-spacing:-.055em;font-family:"Arial Black","Segoe UI Black","Segoe UI Variable Display",system-ui,sans-serif;font-weight:900;text-wrap:balance;overflow-wrap:anywhere}
+#verse{position:relative;margin:auto;width:90vw;text-align:center;line-height:1.12;letter-spacing:-.046em;font-family:"Arial Black","Segoe UI Black","Segoe UI Variable Display",system-ui,sans-serif;font-weight:900;text-wrap:balance;overflow-wrap:anywhere}
 #phrase{position:relative;z-index:1}
 #phrase span{display:inline-block;max-width:100%;vertical-align:baseline;position:relative;white-space:pre-wrap;overflow-wrap:anywhere}
 #phrase span.future{visibility:hidden}
+[data-effect="marker"] #phrase{line-height:1.28}
 [data-effect="marker"] #phrase .hot{color:var(--on-mark);isolation:isolate}
-[data-effect="marker"] #phrase .hot:before{content:"";position:absolute;inset:.08em -.07em -.035em -.045em;z-index:-1;background:var(--mark);transform:scaleX(var(--wipe,1)) rotate(-1deg);transform-origin:left center;border-radius:.025em}
+[data-effect="marker"] #phrase .hot:before{content:"";position:absolute;inset:.125em -.082em -.005em -.072em;z-index:-1;background:var(--mark);transform:scaleX(var(--wipe,1)) rotate(-.65deg);transform-origin:left center;border-radius:.025em}
 #copies{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);user-select:none;white-space:nowrap;line-height:1.14;opacity:.17}
 #copies div{height:1.14em}
 #copies div:nth-child(odd){transform:translateX(.36em)}
@@ -20,8 +21,8 @@ button:active:not(:disabled){transform:scale(.97)}
 [data-effect="paper"] #copies div{height:1.3em}
 [data-effect="paper"] #copies div:nth-child(3){visibility:visible}
 [data-effect="paper"] #copies div:nth-child(5){visibility:hidden}
-[data-effect="paper"] #phrase{background:var(--paper);padding:.14em;letter-spacing:-.035em}
-[data-effect="paper"] #phrase .hot{box-shadow:inset 0 -.32em var(--mark);isolation:isolate;color:var(--on-mark);background:var(--mark)}
+[data-effect="paper"] #phrase{background:var(--paper);padding:.21em .14em;letter-spacing:-.035em}
+[data-effect="paper"] #phrase .hot{box-shadow:0 .075em var(--mark);isolation:isolate;color:var(--on-mark);background:var(--mark)}
 [data-effect="still"] #phrase{font-weight:700;font-family:"Segoe UI Variable Display",system-ui,sans-serif}
 #notice{position:absolute;inset:auto 8% 21%;text-align:center;opacity:.75;font-size:clamp(12px,1.4vw,19px)}
 header,.mini header,footer,.mini footer{position:relative;z-index:1;padding:clamp(14px,3.4vh,40px) 4vw;display:flex;flex-wrap:nowrap;gap:12px}
@@ -96,3 +97,9 @@ body:not(.focus) #dock,body:not(.focus) #focusStage,body.inShow #focusStage{disp
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body.calm,body.calm *{transition:none!important}
+
+#focusStage[data-effect=echo] #copies,#focusStage[data-effect=paper] #copies{mask-image:linear-gradient(transparent,#000 25% 75%,transparent)}
+
+#trackInfo .demoHint{font-size:12px;opacity:.65;font-weight:450;letter-spacing:0}
+@media(max-width:1000px){#trackInfo .demoHint{display:none}}
+body.focus.zen:not(.peek) #focusStage{cursor:none}
