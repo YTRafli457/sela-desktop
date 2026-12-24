@@ -1,6 +1,6 @@
 const SelaFX=(()=>{
  const effects='Fade In|Fade Out|Slide Left|Slide Right|Slide Up|Slide Down|Zoom In|Zoom Out|Rapid Shake|Horizontal Shake|Vertical Shake|Camera Shake|Elastic Bounce|Smooth Bounce|Beat Punch|Motion Blur|Blur Reveal|Glitch|RGB Split|Chromatic Aberration|Letter Cascade|Word Chaining|Word Explosion|Word Collision|Typography Morph|Typewriter|Floating Text|Rotation|Spin Reveal|Wave Text|Ripple Effect|Echo Trail|Ghost Text|Double Exposure Text|Stretch Text|Perspective Transform|3D Flip|Mask Reveal|Gradient Reveal|Neon Pulse|Elastic Stretch|Text Distortion|Particle Dissolve|Sequential Letter Reveal|Sequential Word Reveal|Scale Punch|Staggered Animation|Cinematic Tracking|Text Fragmentation|Smooth Layout Transition'.split('|')
- const backgrounds='RGB Per Line|RGB Per Word|Beat Reactive RGB|Random RGB|Rainbow Flow|Animated Gradient|Album Palette|Adaptive Color|Dark Neon|Soft Pastel|Pure Black|Static Color|Custom Palette|Custom Background'.split('|')
+ const backgrounds='RGB Per Line|RGB Per Word|Beat Reactive RGB|Random RGB|Rainbow Flow|Animated Gradient|Album Palette|Adaptive Color|Dark Neon|Soft Pastel|Pure Black|Static Color|Custom Palette|Custom Background|Aura'.split('|')
  const layouts='Horizontal|Stack|Center|Diagonal|Alternating|Oversized|Mixed|Wrap|Progressive|Dynamic'.split('|')
  const modes='Pure Lyrics|Kinetic|Chaos|Cinematic|Dream|Karaoke|Random|Adaptive|Custom'.split('|')
  const presets={

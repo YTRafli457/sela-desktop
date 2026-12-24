@@ -6,11 +6,15 @@ const Immersive=(()=>{
  const noise=document.createElement('canvas');noise.width=noise.height=120
  const ng=noise.getContext('2d')
  for(let i=0;i<2600;i++){ng.fillStyle=i%2?'black':'white';ng.fillRect(Math.random()*120,Math.random()*120,1,1)}
+ let viewW=1,viewH=1
  const style=()=>Studio.config
+ document.fonts.load('700 56px "Space Grotesk"').then(()=>{if(open)resize()})
+ document.fonts.load('700 56px "DM Sans"').then(()=>{if(open)resize()})
  function resize(){
+  viewW=Math.max(1,$('studioStage').clientWidth);viewH=Math.max(1,$('studioStage').clientHeight)
   const d={Low:.75,Balanced:1,High:1.4,Ultra:2,Auto:1.25}[style().quality]
-  const scale=Math.min(d,devicePixelRatio,Math.sqrt(8300000/(innerWidth*innerHeight)))
-  for(const c of [canvas,bg]){c.width=Math.round(innerWidth*scale);c.height=Math.round(innerHeight*scale);c.getContext('2d').setTransform(scale,0,0,scale,0,0)}
+  const scale=Math.min(d,devicePixelRatio,Math.sqrt(8300000/(viewW*viewH)))
+  for(const c of [canvas,bg]){c.width=Math.round(viewW*scale);c.height=Math.round(viewH*scale);c.getContext('2d').setTransform(scale,0,0,scale,0,0)}
   lastKey='';lastColor='';prior=-1
  }
  function select(o,tag,values,seed,weight){
@@ -35,14 +39,14 @@ const Immersive=(()=>{
   return {fx,bg,lay,exit}
  }
  function position(row,until,o,plan,bpm){
-  const list=words(row,until,bpm),w=innerWidth*o.width,h=innerHeight*.72
+  const list=words(row,until,bpm),w=viewW*o.width,h=viewH*(panel.hidden?.72:.60)
   const units=[],lineHeight=o.height
-  let size=Math.min(o.size,innerHeight*.23),x=0,y=0,lines=[]
+  let size=Math.min(o.size,viewH*.23),x=0,y=0,lines=[]
   let casing=s=>o.casing==='UPPER'?s.toUpperCase():o.casing==='lower'?s.toLowerCase():s
   const glyph=plan.fx.some(f=>[20,25,43,48].includes(f))||o.unit==='Letter'
   const groups=list.map(([at,raw],j)=>{
    const text=casing(raw.trim()),scale=plan.lay==='Oversized'&&j===list.length-1?1.42:plan.lay==='Mixed'?.76+rand(j)*.5:1
-   g.font=o.weight+' '+size*scale+'px '+o.face
+   g.font=o.weight+' '+size*scale+'px '+o.face;g.letterSpacing=o.spacing+'px'
    let parts=(glyph||g.measureText(text).width>w)?letters(text):[text]
    return {at,scale,parts,gap:/\s$/u.test(raw)?o.gap:0}
   })
@@ -73,7 +77,7 @@ const Immersive=(()=>{
   return {list,units,size:size*factor,height:height*factor}
  }
  function scenery(o,t,seq,a,blank,dt){
-  const W=innerWidth,H=innerHeight,low=o.quality==='Low'||!o.heavy,safe=o.safe||o.reduce||reduced.matches
+  const W=viewW,H=viewH,low=o.quality==='Low'||!o.heavy,safe=o.safe||o.reduce||reduced.matches
   let n=blank&&o.idle==='Black'?10:plan.bg
   if(blank&&o.idle==='Beat'&&a.active)n=2
   const palette=o.palette.split(',').map(x=>x.trim()).filter(x=>/^#[a-f\d]{6}$/i.test(x))
@@ -94,12 +98,25 @@ const Immersive=(()=>{
   let strength=(n===9?77:n===8?17:39)+((n===2||n===7)&&a.active&&!safe?a.pulse*10:0)
   let col=h=>'hsl('+h+' '+o.colorPower*100+'% '+strength+'%)'
   let stops=[col(hue),col(hue+55),col(hue+128)]
+  if(n===14){
+   const [base,c1,c2]=Studio.tone
+   let phase=safe?0:t*.17*o.flow
+   b.fillStyle=base;b.fillRect(0,0,W,H)
+   function aura(x,y,r,col,intensity){
+    const circle=b.createRadialGradient(W*x,H*y,0,W*x,H*y,Math.max(W,H)*r)
+    circle.addColorStop(0,col+intensity);circle.addColorStop(.52,col+'42');circle.addColorStop(1,col+'00')
+    b.fillStyle=circle;b.fillRect(0,0,W,H)
+   }
+   aura(.12+.16*Math.sin(phase),.02,.65,c1,'d9')
+   aura(.78+.18*Math.cos(phase),1.06,.64,c2,'bd')
+   aura(.06,1.14,.56,c1,'80')
+  }
   if(n===6)stops=colors
   if(n===12&&palette.length)stops=[palette[ix%palette.length]||palette[0],palette[(ix+1)%palette.length]||palette[0]]
   if(n===11)stops=[o.shade,o.shade]
   if(n===3&&palette.length>1)stops=[palette[Math.abs(ix)%palette.length],palette[Math.abs(ix+1)%palette.length]]
   stops.forEach((c,i)=>fill.addColorStop(i/(stops.length-1),c))
-  b.fillStyle=fill;b.fillRect(0,0,W,H)
+  if(n!==14){b.fillStyle=fill;b.fillRect(0,0,W,H)}
   const pic=blank&&o.idle==='Artwork'?cover:n===13?Studio.pic:null
   if(pic){
    const pw=pic.videoWidth||pic.naturalWidth||pic.width,ph=pic.videoHeight||pic.naturalHeight||pic.height
@@ -133,12 +150,12 @@ const Immersive=(()=>{
   const opt={...o,strength},pulse=a.active?a.pulse:0
   g.save()
   g.textBaseline='middle';g.textAlign='center'
-  g.translate(innerWidth/2,clamp(innerHeight*o.vertical,height/2+12,innerHeight-height/2-12))
+  g.translate(viewW/2,clamp(viewH*o.vertical,height/2+12,viewH-height/2-12))
   if(lay==='Diagonal')g.rotate(-.08)
   if(fx.includes(11)&&!o.noCamera)g.translate(Math.sin(t*o.hz*6)*strength*o.amplitude,Math.cos(t*o.hz*5)*strength*o.amplitude)
   if(o.visual==='Karaoke'&&o.nearby){
-   g.fillStyle='rgba(255,255,255,'+o.inactive+')';g.font='500 '+Math.min(30,innerHeight*.045)+'px system-ui'
-   for(let d of [-1,1])if(rows[line+d])g.fillText(rows[line+d][1],0,d*(height/2+innerHeight*.07),innerWidth*.85)
+   g.fillStyle='rgba(255,255,255,'+o.inactive+')';g.font='500 '+Math.min(30,viewH*.045)+'px system-ui'
+   for(let d of [-1,1])if(rows[line+d])g.fillText(rows[line+d][1],0,d*(height/2+viewH*.07),viewW*.85)
   }
   if(!calm){
    if(exit===1)g.translate((remaining-1)*90,0)
@@ -164,12 +181,12 @@ const Immersive=(()=>{
    const color=hot?o.highlight:o.highContrast?'#fff':o.ink
    const blur=v.blur+(exit===3&&!calm&&o.heavy?(1-remaining)*10:0)
    if(blur>.4&&units.length<65)g.filter='blur('+blur+'px)'
-   if(v.clip<1){let w=u.width*size/Math.min(o.size,innerHeight*.23);g.beginPath();g.rect(-w/2,-size,w*v.clip,size*2);g.clip()}
+   if(v.clip<1){let w=u.width*size/Math.min(o.size,viewH*.23);g.beginPath();g.rect(-w/2,-size,w*v.clip,size*2);g.clip()}
    if(v.split){g.fillStyle='#ff397d';g.fillText(u.txt,-v.split,0);g.fillStyle='#2beaff';g.fillText(u.txt,v.split,0)}
    for(let j=v.trail;j>0;j--){g.fillStyle='#fff3';g.fillText(u.txt,-j*9,j*5)}
    if(fx.includes(42)&&p<1){g.fillStyle=color;for(let j=0;j<14;j++)g.fillRect((rand(j)*2-1)*size*(1-p),Math.sin(j)*size*(1-p),3,3)}
    g.shadowColor='#000';g.shadowBlur=o.shadow
-   g.lineWidth=Math.max(o.outline,Math.min(3,size/23));g.strokeStyle='#000b';g.strokeText(u.txt,0,0)
+   if(o.outline>0||o.highContrast){g.lineWidth=Math.max(o.outline,1.5);g.strokeStyle='#000b';g.strokeText(u.txt,0,0)}
    if(v.glow&&o.heavy){g.shadowBlur=v.glow;g.shadowColor=color}
    g.fillStyle=color
    if(o.gradient&&!hot&&!o.highContrast){let grad=g.createLinearGradient(0,-size/2,0,size/2);grad.addColorStop(0,o.ink);grad.addColorStop(1,o.highlight);g.fillStyle=grad}
@@ -183,7 +200,14 @@ const Immersive=(()=>{
   const o=style()
   if(now-stamp<1000/Math.min(o.fps,o.quality==='Low'?24:o.quality==='Balanced'?40:60)-.6)return
   stamp=now
-  let t=time+Number($('offset').value)+o.manual
+  let t=lyricTime()
+  if(!panel.hidden){
+   const seek=$('previewSeek')
+   seek.disabled=$('previewPlay').disabled=mode==='win'
+   seek.max=duration;seek.value=time
+   $('previewNow').textContent=clock(time);$('previewEnd').textContent=clock(duration)
+   $('previewPlay').textContent=running?'Ⅱ':'▶'
+  }
   if(trackID!==generation||previous!==rows||revision!==Studio.rev){
    trackID=generation;previous=rows;revision=Studio.rev;history={};beats=0;token='';resize()
   }
@@ -218,7 +242,7 @@ const Immersive=(()=>{
    else if(movie.paused)movie.play().catch(()=>{})
    if(movie.duration&&Math.abs(movie.currentTime-time%movie.duration)>.6)movie.currentTime=time%movie.duration
   }
-  g.clearRect(0,0,innerWidth,innerHeight)
+  g.clearRect(0,0,viewW,viewH)
   scenery(o,t,sequence,a,blank,dt)
   if(!blank)drawText(o,t,a,active,until)
   if(now-lastMetrics>380||changed){
@@ -232,7 +256,9 @@ const Immersive=(()=>{
   $('deck').hidden=(!force&&style().hide)||!panel.hidden
   uiTimer=setTimeout(()=>{$('deck').hidden=true;if(panel.hidden)scene.classList.add('hideMouse')},2600)
  }
- function edit(flag=panel.hidden){panel.hidden=!flag;controls()}
+ function edit(flag=panel.hidden){panel.hidden=!flag;scene.classList.toggle('editing',flag);resize();controls()}
+ $('previewPlay').onclick=()=>{if(mode!=='win')$('play').click()}
+ $('previewSeek').oninput=e=>jump(+e.target.value)
  async function fullscreen(enabled){
   if(invoke)await invoke('immersive',{enabled})
   else if(enabled)await scene.requestFullscreen()

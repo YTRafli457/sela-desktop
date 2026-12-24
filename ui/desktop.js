@@ -45,7 +45,7 @@ function receive(x,now){
  if(next!==key){
   stopLookup();key=next;oldCover=lastCover;lastCover=null;changedAt=now;coverAfter=0
   track(x.title,x.artist,x.duration);albumName=x.album||'';detectGenre(x.genre)
-  $('offset').value='0';$('offset').oninput()
+
   if(/^(iklan|advertisement|dengarkan sekarang|listen now|ad break)$/i.test(x.title))note('Jeda iklan')
   else queueLyrics()
  }

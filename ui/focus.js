@@ -21,7 +21,8 @@ const FocusPalette=(()=>{
   ['#ff317a','#150e19','#19121a','#ffffff'],
   ['#1e15c9','#f4ff1c','#fff9ed','#1d15ad']]
  function palette(theme,mean,index){
-  const c=mean||[84,175,138]
+  const c=mean||[132,111,240]
+  if(theme==='aura')return ['#111025','#fcfaff','#d1bcff','#180e30']
   if(theme==='ref')return ref[[0,2,3,1,5,6,7,4][Math.floor(Math.max(0,index)/2)%ref.length]]
   const light=theme==='light'||theme==='album'&&lum(c)>.38
   if(light)return [hex(mix(c,255,theme==='album'?.73:.94)),hex(mix(c,0,.89)),hex(mix(c,0,.62)),'#ffffff']
@@ -36,7 +37,7 @@ window.FocusPalette=FocusPalette
 window.FocusView=(()=>{
  const {locate,words,rand}=SelaTiming,body=document.body,stage=$('focusStage'),phrase=$('phrase'),copies=$('copies')
  const main=document.querySelector('main'),rain=$('rain'),pen=rain.getContext('2d')
- const settings={theme:'album',look:'mix',reduce:false}
+ const settings={theme:'aura',look:'mix',reduce:false}
  const options=(key)=>Array.from(document.querySelectorAll('[data-'+key+']'))
  try{
   let prefs=JSON.parse(localStorage.getItem('sela.focus.1')||'{}')
@@ -49,11 +50,11 @@ window.FocusView=(()=>{
  function newTheme(i){
   const id=settings.theme+':'+meanCover+':'+(settings.theme==='ref'?Math.floor(Math.max(0,i)/2):0)
   if(id===themeKey)return
-  themeKey=id
+  themeKey=id;stage.dataset.theme=settings.theme
   const root=document.documentElement.style
   let colors=FocusPalette.palette(settings.theme,meanCover,i)
   ;['--paper','--ink','--mark','--on-mark'].forEach((v,j)=>root.setProperty(v,colors[j]))
-  root.setProperty('--average',meanCover?'rgb('+meanCover.join(',')+')':'#5dc398')
+  root.setProperty('--average',meanCover?'rgb('+meanCover.join(',')+')':'#a28dff')
   rain.hidden=settings.theme!=='rain'
   rainDirty=true
  }
@@ -139,7 +140,7 @@ window.FocusView=(()=>{
  }
  function tick(ts){
   if(!enabled)return
-  const o=Studio.config,t=time+Number($('offset').value)+o.manual
+  const o=Studio.config,t=lyricTime()
   const safe=settings.reduce||reduced.matches||o.safe||o.reduce
   const paused=lastTS===t&&stamp&&cache===rows&&track===generation&&safe===calm&&o.wordShift===trackShift
   const i=locate(rows,t),row=rows[i],until=rows[i+1]?.[0]??(duration||t+5)
@@ -229,6 +230,7 @@ window.FocusView=(()=>{
  }
  for(const type of ['pointermove','pointerdown','focusin'])document.addEventListener(type,()=>{if(zen)peek()})
  document.addEventListener('fullscreenchange',()=>{if(!invoke&&zen&&!document.fullscreenElement)fullscreen(false)})
+ document.fonts.ready.then(()=>{stamp='';idx=-2})
  window.addEventListener('resize',()=>{stamp='';rainDirty=true})
  window.addEventListener('keydown',e=>{
   if(!enabled||Immersive.active)return

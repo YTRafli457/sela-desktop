@@ -25,3 +25,15 @@ for(const theme of ['album','ref','dark','light','rain'])for(let i=0;i<100;i++){
  assert(ratio(mark,onMark)>4.5)
 }
 console.log('OK: average and contrast for five palettes')
+const lines=[[0,'a'],[4,'b'],[8,'c']]
+assert.equal(T.locate(lines,T.adjust(2,2)),1)
+assert.equal(T.locate(lines,T.adjust(5.9,-2)),0)
+assert.equal(T.locate(lines,T.adjust(6,-2)),1)
+assert.equal(T.adjust(3.7,.3),4)
+for(let n=-20;n<=20;n++){
+ assert.equal(T.adjust(10,n/10),(100+n)/10)
+}
+assert.equal(T.normalizeShift(-5),-2)
+assert.equal(T.normalizeShift(5),2)
+assert.equal(T.normalizeShift(NaN),0)
+console.log('Lyric clock: all 41 positions OK')

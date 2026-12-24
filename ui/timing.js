@@ -50,6 +50,8 @@ const SelaTiming=(()=>{
   let sum=pool.reduce((s,x)=>s+(weight[x]||1),0)*rand(key)
   return pool.find(x=>(sum-=weight[x]||1)<0)||pool[0]
  }
- return {lrc,words,locate,pick,rand,letters}
+ function normalizeShift(v){return Number.isFinite(v)?Math.max(-20,Math.min(20,Math.round(v*10)))/10:0}
+ function adjust(t,v){return (t*1000+Math.round(normalizeShift(v)*1000))/1000}
+ return {lrc,words,locate,pick,rand,letters,normalizeShift,adjust}
 })()
 if(typeof module!=='undefined')module.exports=SelaTiming

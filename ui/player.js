@@ -1,7 +1,7 @@
 
 const $=id=>document.getElementById(id);let audioEl=$('audio');const ctx=$('artwork').getContext('2d')
 const cover=ctx.canvas
-let generation=0,custom=false,shown=false,colors=['#071610','#196844','#80ffc1']
+let generation=0,custom=false,shown=false,colors=['#15122e','#4c3985','#d5c5ff']
 let meanCover=null,acceptedCover=null, pendingCover=null, requestNo=0
 function refreshPoster(){
  if($('preview').open)drawPoster()
@@ -16,7 +16,7 @@ function resetArtwork(){
  meanCover=acceptedCover=pendingCover=null;requestNo++
 
  generation++;custom=shown=false
- colors=['#071610','#196844','#80ffc1']
+ colors=['#15122e','#4c3985','#d5c5ff']
  document.body.removeAttribute('style')
  cover.setAttribute('aria-label','Ilustrasi pengganti sampul')
 }
@@ -108,9 +108,9 @@ function drawPoster(){
 }
 
 function art(n){resetArtwork();
-let g=ctx.createLinearGradient(0,0,0,640);['#063731','#15876a','#69e396','#cef9a6'].forEach((c,i)=>g.addColorStop(i/3,c));ctx.fillStyle=g;ctx.fillRect(0,0,700,700)
-ctx.fillStyle='#e0ffd0';ctx.beginPath();ctx.arc(406,319,139,0,7);ctx.fill()
-for(let j=0;j<7;j++){ctx.fillStyle=['#4bb680','#27986c','#177655','#14533f','#0d3c32','#092c25','#041b16'][j];ctx.beginPath();ctx.moveTo(0,700);for(let x=0;x<=700;x++)ctx.lineTo(x,390+44*j+55*Math.sin(x/140+j*2+n)+13*Math.sin(x/49+j)+4*Math.sin(x/14+j));ctx.lineTo(700,700);ctx.fill()}
+let g=ctx.createLinearGradient(0,0,0,640);['#32297e','#7869d6','#f7a4b3','#ffd1a0'].forEach((c,i)=>g.addColorStop(i/3,c));ctx.fillStyle=g;ctx.fillRect(0,0,700,700)
+ctx.fillStyle='#fff0c9';ctx.beginPath();ctx.arc(406,319,139,0,7);ctx.fill()
+for(let j=0;j<7;j++){ctx.fillStyle=['#bd7fb4','#975fa6','#753d96','#562f84','#3b2368','#231949','#141432'][j];ctx.beginPath();ctx.moveTo(0,700);for(let x=0;x<=700;x++)ctx.lineTo(x,390+44*j+55*Math.sin(x/140+j*2+n)+13*Math.sin(x/49+j)+4*Math.sin(x/14+j));ctx.lineTo(700,700);ctx.fill()}
 for(let i=0;i<95000;i++){ctx.fillStyle=Math.random()<.5?'#ffffff15':'#0001';ctx.fillRect(Math.random()*700,Math.random()*700,1.6,1.6)}
 }
 let mode='demo',time=0,duration=32,running=false,last=performance.now(),rows=[],idx=-2,version=0,key='',objectURL,epoch=0
@@ -175,7 +175,7 @@ function compose(i){
  const box=document.createElement('div');box.className='phrase';box.setAttribute('aria-label',str)
  box.style.textAlign=['left','center','right'][Math.floor(rand()*3)]
  box.style.fontWeight=soft?'600':'900'
- box.style.fontFamily=soft?'Georgia,serif':'system-ui'
+ box.style.fontFamily=soft?'DM Sans, sans-serif':'Space Grotesk, sans-serif'
  stage.append(box)
  let parts=[]
  const split=globalThis.Intl?.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null
@@ -206,19 +206,20 @@ function compose(i){
  })
 }
 function tickMotion(){
- let t=Math.max(running?0:150,(time+Number($('offset').value)-cue)*1000)
+ let t=Math.max(running?0:150,(lyricTime()-cue)*1000)
  for(let a of timeline)a.currentTime=t
 }
 
 function track(t,a,d){detectGenre("");$('song').textContent=$('titleInput').value=t;$('artist').textContent=$('nameInput').value=a;duration=d||0;art(t.length);refreshPoster();time=0;version++}
-function render(data,label){rows=data;idx=-2;$('badge').textContent=label;$('lines').replaceChildren(...data.map(([ts,s])=>{let p=document.createElement('p');p.textContent=s;p.onclick=()=>jump(ts);return p}));update()}
-function update(){let i=SelaTiming.locate(rows,time+Number($('offset').value));if(motion&&$('badge').textContent!=='Sela'){if(i!==idx){idx=i;compose(i)}tickMotion();return}
+function render(data,label){rows=data;idx=-2;$('badge').textContent=label;$('lines').replaceChildren(...data.map(([ts,s])=>{let p=document.createElement('p');p.textContent=s;p.onclick=()=>jump(ts-Number($('offset').value));return p}));update()}
+function lyricTime(){return SelaTiming.adjust(time,Number($('offset').value))}
+function update(){let i=SelaTiming.locate(rows,lyricTime());if(motion&&$('badge').textContent!=='Sela'){if(i!==idx){idx=i;compose(i)}tickMotion();return}
 if(i===idx)return;idx=i;if(motion){timeline=[];$('stage').textContent=rows[0]?.[1]||'';return}let list=$('lines');Array.from(list.children).forEach((p,k)=>p.classList.toggle('on',k===i));let p=list.children[Math.max(0,i)];if(p)list.style.transform='translateY(-'+(p.offsetTop+p.offsetHeight/2)+'px)'}
 function parse(s){return SelaTiming.lrc(s)}
 function note(s){render([[0,s]],'Sela')}
 function show(src){$('sources').hidden=!src;$('settings').hidden=src;$('modal').showModal()}
 $('source').onclick=()=>show(true);$('sync').onclick=()=>show(false);$('search').onclick=()=>{syncInfo();$('modal').close();lookup()}
-$('offset').oninput=()=>$('shift').textContent=$('offset').value;$('offset').oninput()
+
 $('lrc').onchange=async e=>{let f=e.target.files[0];if(!f)return;stopLookup();let v=++version,r=parse(await f.text());if(v!==version)return;if(r.length)render(r,'LRC • lokal');else note('File tidak memiliki waktu per baris.');e.target.value='';$('modal').close()}
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('go').onclick=()=>{try{let u=new URL($('url').value);if(u.protocol==='https:'&&['open.spotify.com','youtu.be','youtube.com','www.youtube.com','music.youtube.com','music.apple.com'].includes(u.hostname)){window.open(u.href,'_blank','noopener,noreferrer');$('modal').close();return}}catch{}$('error').textContent='Periksa link musik kamu.'}
