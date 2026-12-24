@@ -1,10 +1,10 @@
 # SELA Desktop 0.3.0 untuk Windows 11 x64
 
-Paket kode sumber Rust dan Tauri 2. Pengujian otomatis belum mencakup instalasi di PC fisik. Tidak perlu PowerShell, server lokal, atau login Spotify untuk membaca sesi media. Windows perlu WebView2 dan pemutar yang membagikan informasi media.
+SELA menampilkan lirik tersinkron, sampul dari sesi media Windows, dan animasi layar penuh. Aplikasi ini dibangun dengan Rust dan Tauri 2. Pengujian otomatis belum mencakup instalasi di PC fisik. Tidak perlu PowerShell, server lokal, atau login Spotify untuk membaca sesi media. Windows perlu WebView2 dan pemutar yang membagikan informasi media.
 
 ## Membuat installer lewat GitHub Actions
 
-1. Gunakan repositori khusus. Letakkan isi folder SelaDesktop di akar repositori, termasuk .github/workflows/windows.yml, ui, tests dan src-tauri.
+1. Fork repositori ini lalu aktifkan GitHub Actions pada fork milikmu.
 2. Buka Actions → SELA Windows → Run workflow pada branch utama. Proses berjalan saat push atau jika dipicu manual, dan memakai menit build sesuai paket GitHub.
 3. Jika build berhasil, unduh artefak SELA-Windows-x64. Ekstrak untuk menemukan installer NSIS (.exe) dan MSI (.msi). Installer belum ditandatangani. Jangan menonaktifkan proteksi Windows.
 
@@ -39,3 +39,11 @@ Analisis Web Audio memakai audio lokal. Tempo adalah perkiraan. Sesi Windows men
 ## Verifikasi
 
 Jalankan node tests/sync.cjs dan node tests/visual.cjs. Untuk uji antarmuka pasang Playwright dan Edge lalu jalankan node tests/browser.cjs. Uji tersebut mencakup pergantian mode, kontrol dan keluar dari layar penuh dalam browser. Periksa sendiri WebView2, dua monitor dengan DPI berbeda, stabilitas selama satu album dan sinkronisasi pemutar nyata sebelum rilis publik.
+
+## Kontribusi
+
+Fork proyek ini dan buat branch untuk perubahanmu. Sertakan langkah reproduksi untuk laporan bug dan hasil tes untuk pull request. Hapus informasi pribadi dari tangkapan layar. Gunakan data sintetis saat menambahkan pengujian. Jangan sertakan rekaman, sampul, atau lirik yang tidak boleh didistribusikan.
+
+## Lisensi
+
+Copyright (C) 2026 YTRafli457. SELA Desktop didistribusikan berdasarkan [GNU General Public License versi 3](LICENSE) (GPL-3.0-only), tanpa jaminan. Dependensi dan konten dari layanan eksternal tetap mengikuti lisensi masing-masing.
