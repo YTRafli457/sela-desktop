@@ -1,6 +1,7 @@
 [package]
-name = "sela-desktop"
-version = "0.5.0"
+name = "sela-preview"
+authors = ["Rafli Studio"]
+version = "0.5.1"
 edition = "2021"
 license = "GPL-3.0-only"
 

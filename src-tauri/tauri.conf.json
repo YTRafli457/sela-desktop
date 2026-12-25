@@ -1,7 +1,7 @@
 {
- "productName":"SELA Desktop","version":"0.5.0","identifier":"studio.rafli.sela",
+ "productName":"SELA Preview","version":"0.5.1","identifier":"studio.rafli.sela.preview",
  "build":{"frontendDist":"../ui"},
- "app":{"withGlobalTauri":true,"windows":[{"title":"SELA Desktop 0.5.0 Beta","width":1130,"height":780,"minWidth":360,"minHeight":260}],
+ "app":{"withGlobalTauri":true,"windows":[{"title":"SELA Preview 0.5.1 Beta","width":1130,"height":780,"minWidth":360,"minHeight":260}],
  "security":{"csp":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' blob:; img-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost https://lrclib.net https://commons.wikimedia.org; media-src 'self' blob: https://upload.wikimedia.org; object-src 'none'; frame-src 'none'; base-uri 'none'","capabilities":[{"identifier":"main-window","windows":["main"],"permissions":["core:default"]}]}},
  "bundle":{"active":true,"targets":["nsis","msi"],"icon":["icons/icon.ico","icons/icon.png"]}
 }
