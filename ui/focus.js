@@ -278,7 +278,7 @@ window.FocusView=(()=>{
   else if(k===' '&&(zen||!e.target.matches('button'))){e.preventDefault();$('play').click()}
  },true)
  enable(true)
- return {tick,refresh:sync,get settings(){return settings},select(theme){
+ return {tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},select(theme){
   settings.theme=theme
   if(!enabled)enable(true);else sync()
  },get enabled(){return enabled},get zen(){return zen},exit:()=>fullscreen(false)}

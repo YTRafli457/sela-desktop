@@ -66,6 +66,8 @@ Copyright (C) 2026 YTRafli457. SELA Desktop didistribusikan berdasarkan [GNU Gen
 
 Pilih Musik untuk membuka berkas atau mengikuti sesi Windows. Di **Tema → Latar**, pilih latar seperti Sampul, Hujan, atau Video 1–8. Di **Efek lirik**, centang satu efek untuk semua baris, atau beberapa untuk berganti sesuai urutan centang. Pilih semua memakai 12 efek. Kosongkan pilihan atau tekan Variasi untuk kembali ke rotasi otomatis. Pilihan tetap disimpan saat berganti latar dan membuka ulang aplikasi. Layar tambahan mengikuti rotasi utama kecuali jika efeknya diatur sendiri.
 
+Di **Tema → Ukuran lirik** atau **Pengaturan → Huruf**, geser ukuran dari 50% sampai 200% per latar. Klik angka untuk kembali ke 100%. Baris yang terlalu panjang otomatis diperkecil agar muat di layar.
+
 Tema Sampul menghitung rata-rata RGB dari area sampul persegi. Warna diturunkan atau dinaikkan kecerahannya agar lirik tetap terbaca. Tanpa sampul, SELA memakai ungu lembut.
 
 Tekan F11 untuk menampilkan lirik saja. Esc kembali. Gerakkan mouse untuk melihat kontrol sementara. Dalam mode satu layar, S membuka Tema, M mengganti efek dan R mengaktifkan Variasi. Buka Tema → Mode lainnya untuk mengakses Klasik, Motion, atau Immersive. Untuk Studio visual, pilih Tema → Studio visual. Menu tiga titik berisi Sinkron lirik, Unduh poster, Mini dan Selalu di atas. Pengaturan tema tersimpan lokal.

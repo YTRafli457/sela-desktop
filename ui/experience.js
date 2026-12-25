@@ -39,6 +39,40 @@ const Experience=(()=>{
  const generalFont={face:'Default',weight:0,size:1,space:0,word:0,height:1.12,outline:0,shadow:0,align:'center'}
  function fontOptions(theme){return {...generalFont,...p.fonts[theme]}}
  function setFont(f){p.fonts[activeTheme]={...fontOptions(activeTheme),...f};refresh()}
+ function addSizeControl(row){
+  const label=item(row,'label','')
+  item(label,'span','')
+  const range=item(label,'input',''),reset=item(row,'button','100%')
+  Object.assign(range,{type:'range',min:'50',max:'200',step:'5'})
+  reset.type='button'
+  reset.dataset.keep=''
+  range.oninput=()=>setSize(+range.value)
+  reset.onclick=()=>setSize(100)
+  syncSize(fontOptions(activeTheme).size)
+ }
+ function syncSize(size){
+  const percent=Math.round(size*100)
+  for(const row of document.querySelectorAll('.sizeRow')){
+   const input=row.querySelector('input')
+   if(!input)continue
+   const name=row.querySelector('span'),reset=row.querySelector('button')
+   name.textContent=t('Lyric size','Ukuran lirik')
+   input.value=percent
+   input.setAttribute('aria-valuetext',percent+'%')
+   reset.textContent=percent+'%'
+   reset.title=t('Reset lyric size to 100%','Kembalikan ukuran lirik ke 100%')
+   reset.setAttribute('aria-label',reset.textContent+' · '+reset.title)
+  }
+ }
+ function setSize(percent){
+  const size=percent/100
+  p.fonts[activeTheme]={...fontOptions(activeTheme),size}
+  if(lastScene)lastScene.size=size
+  syncSize(size)
+  save()
+  // Reflow the current text without replaying its entrance on every slider step.
+  if(window.FocusView?.enabled)window.FocusView.resizeLyrics()
+ }
  function refresh(){save();window.FocusView?.refresh();labels()}
  function labels(){
   const id=p.lang==='id'
@@ -53,6 +87,7 @@ const Experience=(()=>{
   $('styleSettings').title=$('settingsTitle').textContent
   $('styleSettings').setAttribute('aria-label',$('settingsTitle').textContent)
   $('closeOptions').setAttribute('aria-label',t('Close','Tutup'))
+  syncSize(fontOptions(activeTheme).size)
   selectionLabels(window.FocusView?.settings.effects.length||0)
   $('prompt').textContent=t('Play a song on Spotify, YouTube Music, or another compatible player.','Putar lagu di Spotify, YouTube Music, atau pemutar musik lainnya.')
   $('skipIntro').textContent=t('Skip','Lewati')
@@ -148,6 +183,7 @@ const Experience=(()=>{
  window.addEventListener('resize',position)
  document.fonts.ready.then(position)
  function appearance(theme,i,seed){
+  const changed=theme!==activeTheme
   activeTheme=theme
   const scene=Design.scene(theme,i,p,seed),type=fontOptions(theme)
   if(out&&window.outputFont)type.face=window.outputFont
@@ -165,6 +201,7 @@ const Experience=(()=>{
   set('echoAlpha',p.echoAlpha);set('echoBlur',p.echoBlur+'px');set('echoSize',p.echoSize)
   set('echoColor',p.echoColor||'currentColor');set('echoGap',p.echoGap)
   stage.classList.toggle('movingEcho',p.echoMotion)
+  if(changed||lastScene?.size!==type.size)syncSize(type.size)
   $('faceList').value=type.face
   $('sceneList').value=theme
   lastScene={...scene,size:type.size}
@@ -211,6 +248,7 @@ const Experience=(()=>{
    label.append(box,name)
    $('looks').append(label)
   }
+  addSizeControl($('quickSize'))
   labels();fillScenes($('sceneList'))
   for(const face of Object.keys(Design.typefaces))$('faceList').add(new Option(face,face))
   $('sceneList').onchange=e=>window.FocusView.select(e.target.value||'aura')
@@ -276,9 +314,10 @@ const Experience=(()=>{
    const f=fontOptions(activeTheme)
    heading($('sceneList').selectedOptions[0]?.textContent||activeTheme,true)
    field('Font','select',f.face,v=>setFont({face:v}),Object.fromEntries(Object.keys(Design.typefaces).map(v=>[v,v])))
-   hint(t('System fonts depend on your PC. Settings are saved per mode.','Font sistem mengikuti ketersediaan di PC. Pengaturan disimpan per mode.'))
+   addSizeControl(item(root,'div','','sizeRow'))
+   hint(t('Saved per background. Long lines shrink to fit. Select the percentage to reset. System fonts depend on your PC.','Tersimpan per latar. Baris panjang mengecil agar muat. Tekan persentase untuk mengatur ulang. Font sistem mengikuti PC.'))
    for(const [key,label,range] of [
-    ['size',t('Size','Ukuran'),[.5,1.35,.05]],['weight',t('Weight · 0 = auto','Tebal · 0 = auto'),[0,900,100]],
+    ['weight',t('Weight · 0 = auto','Tebal · 0 = auto'),[0,900,100]],
     ['space',t('Letter spacing','Spasi huruf'),[-.04,.16,.01]],['word',t('Word spacing','Spasi kata'),[0,.6,.02]],
     ['height',t('Line height','Tinggi baris'),[1,1.8,.02]],['outline','Outline',[0,3,.2]],['shadow',t('Shadow','Bayangan'),[0,30,1]]
    ]){

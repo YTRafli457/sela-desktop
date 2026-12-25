@@ -104,6 +104,13 @@ body.greeting #livingMark{transform:translate(var(--mx),var(--my)) scale(var(--m
 #lookBox select{width:64%;margin-left:auto;border:1px solid #ffffff0f;font-size:13px;padding:6px 9px}
 #lookBox .sceneRow i{width:18px;height:18px;text-align:center;font:700 13px var(--heading);color:var(--lilac)}
 #lookBox .sceneRow i:empty{border-radius:50%;background:linear-gradient(135deg,var(--paper) 20%,var(--mark));box-shadow:inset 0 0 0 1px #ffffff38}
+.sizeRow{display:flex;align-items:center;gap:8px}
+#lookBox .sizeRow label,#prefBody .sizeRow label{flex:1;min-width:0;gap:12px;cursor:pointer}
+#lookBox .sizeRow label{padding:8px 0 6px;color:#e8e5f6}
+.sizeRow span{flex-shrink:0}
+#lookBox .sizeRow input,#options .sizeRow input{width:auto;flex:1;min-width:0;padding:0;margin:0;height:20px;accent-color:var(--lilac)}
+#lookBox .sizeRow button,#options .sizeRow button{width:55px;padding:5px 0;text-align:center;color:#dacbff;background:#c4acff13;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}
+#lookBox .sizeRow button:hover,#options .sizeRow button:hover{background:#c4acff28}
 #lookBox .effectHead{border-top:1px solid var(--edge);margin:10px 0 6px;padding-top:8px}
 #looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #looks label{min-height:33px;border-radius:9px;font-size:13px;letter-spacing:-.018em;padding:5px 7px;color:#d6d3e5;background:#ffffff08;border:1px solid transparent;transition:background .15s}
