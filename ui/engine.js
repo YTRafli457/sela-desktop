@@ -203,7 +203,7 @@ const Immersive=(()=>{
   let t=lyricTime()
   if(!panel.hidden){
    const seek=$('previewSeek')
-   seek.disabled=$('previewPlay').disabled=mode==='win'
+   seek.disabled=$('seek').disabled;$('runPause').disabled=$('previewPlay').disabled=$('play').disabled
    seek.max=duration;seek.value=time
    $('previewNow').textContent=clock(time);$('previewEnd').textContent=clock(duration)
    $('previewPlay').textContent=running?'Ⅱ':'▶'
@@ -261,8 +261,9 @@ const Immersive=(()=>{
   uiTimer=setTimeout(()=>{$('deck').hidden=true;if(panel.hidden)scene.classList.add('hideMouse')},2600)
  }
  function edit(flag=panel.hidden){panel.hidden=!flag;scene.classList.toggle('editing',flag);resize();controls()}
- $('previewPlay').onclick=()=>{if(mode!=='win')$('play').click()}
+ $('previewPlay').onclick=()=>{$('play').click()}
  $('previewSeek').oninput=e=>jump(+e.target.value)
+ $('previewSeek').onchange=e=>{if(mode==='win')sendControl('seek',+e.target.value)}
  async function fullscreen(enabled){
   if(invoke)await invoke('immersive',{enabled})
   else if(enabled)await scene.requestFullscreen()
@@ -292,24 +293,24 @@ const Immersive=(()=>{
  $('hidePanel').onclick=()=>edit(false);$('tuneNow').onclick=()=>edit(true)
  $('nextMode').onclick=Studio.cycle;$('shuffleFX').onclick=random
  $('expand').onclick=()=>enter()
- $('runPause').onclick=()=>{if(mode!=='win')$('play').click()}
+ $('runPause').onclick=()=>{$('play').click()}
  scene.addEventListener('pointermove',()=>controls())
  scene.addEventListener('pointerdown',e=>{if(e.target===canvas)controls()})
  window.addEventListener('resize',()=>{if(open)resize()})
  document.addEventListener('fullscreenchange',()=>{if(!invoke&&full&&!document.fullscreenElement)leave()})
  window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return
+  if(Number.isInteger(window.__SELA_OUTPUT)||e.ctrlKey||e.altKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return
   let k=e.key.toLowerCase()
   if(k!=='escape'&&k!=='f11'&&e.target.matches('input,textarea,select'))return
   if(k==='f11'){e.preventDefault();enter();return}
   if(k==='s'&&!open){enter(true);return}
   if(!open)return
-  const fn={escape:leave,m:Studio.cycle,r:random,s:()=>edit(),h:()=>{$('deck').hidden?controls(true):$('deck').hidden=true},' ':()=>{if(mode!=='win')$('play').click()}}[k]
+  const fn={escape:leave,m:Studio.cycle,r:random,s:()=>edit(),h:()=>{$('deck').hidden?controls(true):$('deck').hidden=true},' ':()=>{$('play').click()}}[k]
   if(fn){e.preventDefault();fn()}
  })
  return {get active(){return open},resize}
 })()
-if(invoke){
+if(invoke&&!Number.isInteger(window.__SELA_OUTPUT)){
  invoke('screens').then(names=>{const m=$('monitors');m.add(new Option('Pilih monitor',''));names.forEach((n,i)=>m.add(new Option(n,i)))
  m.onchange=()=>{if(m.value!=='')invoke('move_screen',{index:+m.value}).catch(()=>$('visualMessage').textContent='Monitor tidak tersedia.')}}
  ).catch(()=>$('monitors').hidden=true)

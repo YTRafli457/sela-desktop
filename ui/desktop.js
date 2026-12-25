@@ -1,4 +1,54 @@
 const invoke=window.__TAURI__?.core?.invoke
+let selectedSource='',liveSession=null,controlBusy=false
+function connectControls(x){
+ liveSession=x
+ const caps=x?.controls||{}
+ $('play').disabled=!(caps.toggle||(x?.playing?caps.pause:caps.play))
+ $('seek').disabled=!(caps.seek&&x?.duration)
+ for(const id of ['next','previous'])$(id).hidden=!caps[id]
+ for(const id of ['shuffle','repeat']){
+  const b=$(id);b.hidden=caps[id]==null
+  if(!b.hidden)b.setAttribute('aria-pressed',String(!!caps[id]))
+ }
+ $('repeat').textContent=['Repeat','Repeat · 1','Repeat · All'][caps.repeat]||'Repeat'
+}
+async function sendControl(action,value=0){
+ const x=liveSession
+ if(!invoke||!x||mode!=='win'||controlBusy||window.selaAd)return
+ controlBusy=true
+ let limit
+ try{
+  const ok=await Promise.race([invoke('media_control',{source:x.app,title:x.title,action,value}),new Promise(resolve=>{limit=setTimeout(()=>resolve(false),5500)})])
+  if(!ok&&liveSession?.app===x.app)throw Error()
+ }catch{Experience.notice(Experience.t('The player did not accept that control.','Pemutar tidak menerima perintah ini.'))}
+ finally{clearTimeout(limit);controlBusy=false}
+}
+function initTransport(){
+ const source=$('playerSource')
+ $('playerLabel').hidden=!invoke
+ $('musicBox').addEventListener('beforetoggle',async e=>{
+  if(!invoke||e.newState!=='open')return
+  try{
+   const ids=await invoke('media_sources')
+   source.replaceChildren(new Option('Auto',''))
+   for(const id of new Set([...(Array.isArray(ids)?ids:[]),selectedSource]))if(id)source.add(new Option(id.split('!').pop(),id))
+   source.value=selectedSource
+  }catch{source.title='Windows Media Session'}
+ })
+ source.onchange=()=>{selectedSource=source.value;followWindows()}
+ $('previous').onclick=()=>sendControl('previous')
+ $('next').onclick=()=>sendControl('next')
+ $('shuffle').onclick=()=>sendControl('shuffle',Number(!liveSession?.controls?.shuffle))
+ $('repeat').onclick=()=>sendControl('repeat',((liveSession?.controls?.repeat||0)+1)%3)
+ $('seek').addEventListener('change',e=>{if(mode==='win')sendControl('seek',+e.target.value)})
+ window.addEventListener('keydown',e=>{
+  if(mode!=='win'||!e.altKey||e.repeat||document.querySelector('dialog[open]'))return
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+   const button=$(e.key==='ArrowRight'?'next':'previous')
+   if(!button.hidden){e.preventDefault();button.click()}
+  }
+ })
+}
 let albumName='',lastCover=null,coverAfter=0,changedAt=0,oldCover=null,autoTimer,pollTimeout,lookupController
 function stopLookup(){
  clearTimeout(autoTimer)
@@ -45,6 +95,8 @@ function queueLyrics(){
  },650)
 }
 function receive(x,now){
+ window.selaAd=!!x&&/^(iklan|advertisement|ad break)$/i.test(x.title.trim())&&(!x.artist?.trim()||/^(spotify|youtube music|advertisement|iklan)$/i.test(x.artist.trim()))&&!x.album
+ connectControls(window.selaAd?null:x)
  if(!x){
   if(key!=='idle'){
    stopLookup();key='idle';track('Windows','',0);albumName=''
@@ -62,7 +114,7 @@ function receive(x,now){
   lastCover=null;changedAt=now;coverAfter=0
   track(x.title,x.artist,x.duration);albumName=x.album||'';detectGenre(x.genre)
   // A title alone cannot reliably identify an ad. Stay neutral when metadata is sparse.
-  canLookup=!!x.artist?.trim()||!/^(iklan|advertisement|dengarkan sekarang|listen now|ad break)$/i.test(x.title)
+  canLookup=!window.selaAd&&(!!x.artist?.trim()||!/^(iklan|advertisement|dengarkan sekarang|listen now|ad break)$/i.test(x.title))
   if(canLookup)queueLyrics()
   else note('Menunggu lagu berikutnya…')
  }
@@ -77,7 +129,7 @@ async function readSession(wantCover){
  // A timeout cannot cancel a native WinRT call. Leave room for a retry, but cap outstanding calls.
  if(pendingReads>=2)throw Error('Busy')
  let timeout
- const request=Promise.resolve().then(()=>invoke('current_media',{wantCover})).finally(()=>pendingReads--)
+ const request=Promise.resolve().then(()=>invoke('current_media',{wantCover,source:selectedSource})).finally(()=>pendingReads--)
  pendingReads++
  try{
   return await Promise.race([request,new Promise((_,reject)=>{
@@ -146,7 +198,10 @@ function mediaPreferences(){
  }
  if(auto.checked)followWindows()
 }
-if(typeof document!=='undefined')mediaPreferences()
+if(typeof document!=='undefined'&&!Number.isInteger(window.__SELA_OUTPUT)){
+ mediaPreferences()
+ if(typeof window.addEventListener==='function')initTransport()
+}
 for(let name of ['pin','mini']){
  $(name).onclick=async()=>{
   let enabled=$(name).getAttribute('aria-pressed')!=='true'

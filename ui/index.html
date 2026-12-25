@@ -34,14 +34,23 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
 .mini #song,.mini #artist{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:16px;margin:0}
 .mini #screen{height:85px;mask-image:none}.mini #screen p{font-size:19px}.mini footer,.mini header{padding:5px 3vw}.mini #play{width:32px;height:32px}.mini #lines{transform:none!important;height:auto}
 </style><link rel="stylesheet" href="immersive.css">
-<link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="experience.css">
+<div id="welcome" hidden>
+ <div class="ribbon"></div><div class="halo"></div><div class="dust"></div>
+ <div id="greeting"><div class="hi">Hiii!</div><h1 id="greetTitle"></h1><p id="tagline"></p><p id="prompt"></p><button id="skipIntro"></button></div>
+</div>
+<div id="breakView" hidden><div class="pulseRing"></div><h2 id="breakTitle"></h2><p id="breakNote"></p></div>
 <div id="focusStage">
  <canvas id="rain" aria-hidden="true" hidden></canvas>
- <div id="verse"><div id="copies" aria-hidden="true"></div><div id="phrase"></div></div>
+ <div id="echoLayer" aria-hidden="true"></div><div id="verse"><div id="copies" aria-hidden="true"></div><div id="phrase"></div></div>
  <div id="notice" role="status"></div>
 </div>
 <header>
- <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-9 5 18 3-9h5" stroke-width="2.8"/></svg>sela</b>
+ <b><span id="markSpot"><svg id="livingMark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="spectrum" d="M2 12h4l3-9 5 18 3-9h5" stroke-width="2.8"/>
+ <g id="face" stroke-width="1.1"><g id="eyes" fill="currentColor" stroke="none"><rect x="4" y="3" width="1.7" height="3.4" rx=".85"/><rect x="18.3" y="3" width="1.7" height="3.4" rx=".85"/></g>
+ <path id="sleep" d="M3.6 5q1.2 1.1 2.5 0M17.9 5q1.2 1.1 2.5 0"/><path id="smile" d="M6 16q2.2 3.4 5 2" stroke-width=".95"/></g>
+ <g id="palm" stroke="currentColor" stroke-width="1.65"><path d="M27.4 10.2l-1.6-2.4M28.5 9.5l-1.1-4.1M30 9.4l-.3-4.7M31.4 10l.8-4M32.1 11l1.9-2.3"/><path d="M27 9q0 5.5 3 5.5 2.9 0 2.8-4.7L30 8Z" fill="currentColor" stroke-width=".6"/></g>
+ </svg></span><span class="wordmark">sela</span></b>
  <div class="actions">
  <button id="musicMenu" title="Musik" aria-label="Musik" popovertarget="musicBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg><span>Musik</span></button>
  <button id="lookMenu" title="Tema dan efek" aria-label="Tema dan efek" popovertarget="lookBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18" fill="currentColor"/></svg><span>Tema</span></button>
@@ -52,6 +61,9 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
 <div class="sheet" id="musicBox" popover>
  <strong>Musik</strong>
  <button id="follow">Ikuti Windows</button>
+ <label id="playerLabel"><span id="playerText">Player</span><select id="playerSource"><option value="">Auto</option></select></label>
+ <div id="extraControls"><button id="shuffle" hidden>Shuffle</button><button id="repeat" hidden>Repeat</button></div>
+ <label id="localVolume" hidden>Volume<input id="volume" type="range" min="0" max="1" step=".02" value="1"></label>
  <button id="localFile" data-action="file">Buka file lokal</button>
  <button id="browse">Cari musik</button>
  <button id="source">Tautan &amp; sampul</button>
@@ -64,6 +76,7 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
 </div>
 <div class="sheet" id="timeBox" popover><div class="clockMount"></div></div>
 <div class="sheet" id="moreBox" popover>
+ <button id="preferences">Settings</button><button id="displays">Displays</button><button id="about">About SELA</button>
  <button id="sync">Sinkron lirik</button><button id="poster">Unduh poster</button>
  <button id="mini" aria-pressed="false">Mini</button><button id="pin" aria-pressed="false">Selalu di atas</button>
  <button id="full">Layar penuh dengan kontrol</button>
@@ -76,10 +89,14 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
  <button data-theme="dark"><i></i>Gelap</button><button data-theme="light"><i></i>Terang</button>
  <button data-theme="rain"><i></i>Hujan</button>
  </div>
- <strong>Efek satu layar</strong>
+ <label class="sceneRow"><span>Immersive</span><select id="sceneList"></select></label>
+ <label class="sceneRow"><span>Font</span><select id="faceList"></select></label>
+ <strong id="effectsTitle">Efek lirik</strong>
  <div class="choices" id="looks">
  <button data-look="mix">Variasi</button><button data-look="marker">Stabilo</button><button data-look="solo">Per kata</button><button data-look="echo">Gema</button><button data-look="paper">Halaman</button><button data-look="still">Tenang</button>
  </div>
+ <label><input type="checkbox" id="pure"> Pure Immersive · F11</label>
+ <label><input type="checkbox" id="vocal"> Vocal Echo</label>
  <label><input type="checkbox" id="lessMotion"> Kurangi gerak</label>
  <button id="tune">Studio visual <span aria-hidden="true">↗</span></button><details><summary>Mode lainnya</summary>
  <div class="choices"><button id="classic" aria-pressed="false">Klasik</button><button id="kinetic" aria-pressed="false">Motion</button><button id="showNow">Immersive</button></div></details>
@@ -92,11 +109,17 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
 <footer>
  <div id="dock"></div>
  <div class="transport">
- <button id="play" aria-label="Putar atau jeda">▶</button><small id="now"></small>
+ <button id="previous" hidden aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h2v14H5zM19 5v14L8 12z"/></svg></button>
+ <button id="play" aria-label="Putar atau jeda">▶</button><button id="next" hidden aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 5h2v14h-2zM5 5v14l11-7z"/></svg></button><small id="now"></small>
  <input id="seek" type="range" min="0" step=".05" aria-label="Posisi"><small id="end"></small>
  </div>
  <button id="big" title="Lirik layar penuh (F11)" aria-label="Lirik layar penuh (F11)" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5"/></svg></button>
 </footer>
+<div id="feedback" hidden role="status"></div>
+<dialog id="options">
+ <div class="prefHead"><b>SELA</b><button id="closeOptions" aria-label="Close">×</button></div>
+ <nav id="prefTabs"></nav><div id="prefBody"></div>
+</dialog>
 <dialog id="library"><div class="row"><h2>Jelajah musik</h2><button data-action="close" aria-label="Tutup">×</button></div>
 <small>Streaming gratis · Domain publik dan CC0</small>
 <form id="find" class="row"><input type="search" id="query" aria-label="Cari rekaman" placeholder="Judul atau komposer" maxlength="80"><button>Cari</button></form>
@@ -127,4 +150,4 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
 <details><summary>Pintasan</summary><small>F11　Layar penuh<br>S　Panel studio<br>M　Mode berikutnya<br>R　Acak<br>H　Kontrol<br>Spasi　Putar atau jeda<br>Esc　Keluar</small></details><small id="stats"></small></div>
 <output id="visualMessage" aria-live="polite"></output>
 </div></aside></div>
-<script src="timing.js"></script><script src="audio.js"></script><script src="sync.js"></script><script src="player.js"></script><script src="desktop.js"></script><script src="effects.js"></script><script src="studio.js"></script><script src="engine.js"></script><script src="focus.js"></script><script src="lyric-clock.js"></script></html>
+<script src="timing.js"></script><script src="design.js"></script><script src="audio.js"></script><script src="sync.js"></script><script src="player.js"></script><script src="desktop.js"></script><script src="effects.js"></script><script src="studio.js"></script><script src="engine.js"></script><script src="experience.js"></script><script src="focus.js"></script><script src="lyric-clock.js"></script><script src="screens.js"></script><script src="language.js"></script></html>

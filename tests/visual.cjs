@@ -43,3 +43,26 @@ assert.equal(rests[T.locate(rests,5)][1],'')
 assert.equal(T.pick([1,0],'pick-zero',[],{0:1e6}),0)
 assert.equal(T.pick([1,0],'pick-zero',[1]),0)
 console.log('OK: timed rests and weighted selection of effect zero')
+global.SelaTiming=T
+const D=require('../ui/design.js')
+assert.equal(D.scenes.length,29)
+for(const [name,[bg,ink,mark,on]] of Object.entries(D.colors)){
+ assert(ratio(bg,ink)>4.5,name+' text')
+ assert(ratio(mark,on)>4.5,name+' highlight')
+}
+const voice=[2,'Keep moving (moving)',[[2,'Keep '],[2.4,'moving '],[3,'(moving)']]]
+const saved=JSON.stringify(voice),vocals=D.echo(voice)
+assert.deepEqual(vocals.row,[2,'Keep moving',[[2,'Keep '],[2.4,'moving ']]])
+assert.equal(vocals.at,3)
+assert.equal(JSON.stringify(voice),saved)
+assert.equal(D.echo([3,'(instrumental)'],voice),null)
+assert.equal(D.echo([4,'City (live version)']),null)
+assert.equal(D.echo([4,'I hear you (indah sekali)']).back,'indah sekali')
+assert.equal(D.echo([5,'(moving)'],[2,'Keep moving']).row[1],'Keep moving')
+assert.equal(D.echo([10,'(moving)'],[2,'Keep moving']),null)
+for(const count of [2,3,4]){
+ const r=[2,'One two three four five six']
+ assert.equal(Array.from({length:count},(_,n)=>D.projectRow(r,n,count)[1]).join(' '),r[1])
+}
+assert.deepEqual(D.scene('random',7,{palette:true,motion:true},'seed'),D.scene('random',7,{palette:true,motion:true},'seed'))
+console.log('OK: 29 immersive choices, palettes, vocal timing, source preservation and splits')
