@@ -58,7 +58,7 @@ window.Displays=(()=>{
    window.outputFont=view.face||''
    Object.assign(Experience.prefs,s.settings)
    Experience.labels()
-   Object.assign(FocusView.settings,s.theme,{theme:view.theme||s.theme.theme,look:view.look||s.theme.look})
+   Object.assign(FocusView.settings,s.theme,{theme:view.theme||s.theme.theme,effects:view.look?Design.selection(view):s.theme.effects})
    Studio.config.wordShift=s.wordShift
    meanCover=s.mean;$('song').textContent=s.title;generation=s.version
    lyricKind=s.kind;rows=data.rows;FocusView.refresh()
@@ -142,7 +142,7 @@ window.Displays=(()=>{
    }
    item(card,'Mode',null,entry,'theme')
    item(card,'Font',{'':'Auto',...Object.fromEntries(Object.keys(Design.typefaces).map(k=>[k,k]))},entry,'face')
-   item(card,t('Effect','Efek'),{'':'Auto',marker:'Marker',still:'Still',echo:'Echo',paper:'Paper',solo:'Solo'},entry,'look')
+   item(card,t('Effect','Efek'),{'':t('Follow main','Ikuti utama'),...Experience.effectNames()},entry,'look')
    range(card,t('Order','Urutan'),entry,'order',0,10,1)
    range(card,t('Offset (s)','Selisih (d)'),entry,'delay',-2,2,.05)
   })

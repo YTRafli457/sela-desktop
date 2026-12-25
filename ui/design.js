@@ -21,6 +21,21 @@ const Design=(()=>{
  const brat=['brat','bratPink','bratBlack','bratBlue','bratCream','bratPurple','bratDynamic','bratBeat','bratRandom']
  const dj=['rave','neon','cyber','laser','bass','hard']
  const scenes=[...video,...themes,...brat,...dj,'random']
+ const basics=['aura','album','dark','light','rain']
+ // Cue numbers (not a timer) keep a custom rotation in sync on seek and on remote screens.
+ const styles={marker:'marker',solo:'solo',echo:'echo',paper:'paper',still:'still',
+  electric:'solo',editorial:'marker',cinema:'still',acid:'solo',aurora:'marker',brutal:'marker',dreamy:'marker'}
+ const looks=Object.keys(styles)
+ function selection(prefs){
+  const values=Array.isArray(prefs?.effects)?prefs.effects:[prefs?.look]
+  return [...new Set(values.filter(v=>looks.includes(v)))]
+ }
+ const schedule=['echo','solo','marker','marker','cinema','electric','paper','editorial','still','acid','aurora','brutal','dreamy']
+ function effectFor(effects,index,calm,randomEffect){
+  const i=Math.max(0,index)
+  const name=effects.length?effects[i%effects.length]:calm?'marker':randomEffect||schedule[i%schedule.length]
+  return {name,mode:styles[name],motion:!calm&&styles[name]!==name?name:'plain'}
+ }
  const typefaces={'Default':'var(--heading)','Arial Black':'"Arial Black","Segoe UI Black",var(--heading)','DM Sans':'"DM Sans",sans-serif','Space Grotesk':'"Space Grotesk",sans-serif',Georgia:'Georgia,serif',Impact:'Impact,"Arial Black",sans-serif',Consolas:'Consolas,monospace','System':'system-ui,sans-serif','Inter Black':'Inter,"Inter Black",var(--heading)','Montserrat ExtraBold':'Montserrat,"Montserrat ExtraBold",var(--heading)','Poppins Bold':'Poppins,var(--heading)','Playfair Display':'"Playfair Display",Georgia,serif','Bebas Neue':'"Bebas Neue",Impact,sans-serif'}
  const vocal=/^(?:instrumental|bridge|intro|outro|verse|chorus|pre[- ]?chorus|hook|refrain|repeat|music|spoken|guitar|solo|fade|live|feat\b|prod\b|x\d+|ulang|musik|reff|interlude)/i
  function echo(row,prev){
@@ -66,6 +81,6 @@ const Design=(()=>{
   const face=random&&opts.font?pick(['DM Sans','Space Grotesk','Georgia','Arial Black'],'f'):'Default'
   return {family,motion,tone,face,effect}
  }
- return {colors,video,themes,brat,dj,scenes,typefaces,echo,projectRow,scene}
+ return {basics,looks,selection,effectFor,colors,video,themes,brat,dj,scenes,typefaces,echo,projectRow,scene}
 })()
 if(typeof module!=='undefined')module.exports=Design

@@ -11,13 +11,30 @@ const Experience=(()=>{
  const save=()=>{if(!out)try{localStorage.setItem('sela.experience.1',JSON.stringify(p))}catch{notice(t('Only saved until you close SELA.','Tersimpan sampai SELA ditutup.'))}}
  const names=['Video 1 · Original','Video 2 · Electric','Video 3 · Editorial','Video 4 · Cinematic','Video 5 · Acid','Video 6 · Aurora','Video 7 · Brutalist','Video 8 · Dreamy','Strawberry Milk','Midnight Rose','Lavender Dream','Cherry Blossom','Cotton Candy','Peach Sunset','Blush Pink','Bubble Pop','Coquette','Rose','Bold Pink','Pastel','Original','Pink','Inverted','Blue','Cream','Purple','Dynamic','Beat','Random','RGB Rave','Pink Rave','Cyberpunk','Laser Party','Neon Bass','Hardstyle','Smart Random']
  function fillScenes(el,inherit=false){
-  el.replaceChildren(new Option(inherit?t('Follow main','Ikuti utama'):t('Classic','Klasik'),''))
+  const current=el.value
+  el.replaceChildren()
+  if(inherit)el.add(new Option(t('Follow main','Ikuti utama'),''))
+  const base=document.createElement('optgroup')
+  base.label=t('Background','Latar')
+  const baseNames=['Aura',t('Cover','Sampul'),t('Dark','Gelap'),t('Light','Terang'),t('Rain','Hujan')]
+  Design.basics.forEach((value,i)=>base.append(new Option(baseNames[i],value)))
+  el.append(base)
   let j=0
   for(const [label,values] of [['Video',Design.video],['Pastel',Design.themes],['Brat',Design.brat],['DJ & Rave',Design.dj],['Mix',['random']]]){
    const group=document.createElement('optgroup');group.label=label
    for(const key of values)group.append(new Option(names[j++],key))
    el.append(group)
   }
+  el.value=current||(inherit?'':'aura')
+ }
+ function effectNames(){
+  return {marker:t('Marker','Stabilo'),solo:t('Solo','Per kata'),echo:t('Echo','Gema'),paper:t('Paper','Halaman'),still:t('Still','Tenang'),
+   electric:'Electric',editorial:'Editorial',cinema:'Cinematic',acid:'Acid',aurora:'Aurora',brutal:'Brutalist',dreamy:'Dreamy'}
+ }
+ function selectionLabels(count){
+  $('allEffects').textContent=count===Design.looks.length?t('Clear','Kosongkan'):t('Select all','Pilih semua')
+  $('autoEffects').setAttribute('aria-pressed',String(count===0))
+  $('effectCount').textContent=count===0?t('Auto mix · changes by line','Otomatis berganti tiap baris'):count===1?t('1 effect · every line','1 efek untuk semua baris'):count+t(' selected · rotate by line',' dipilih · bergantian tiap baris')
  }
  const generalFont={face:'Default',weight:0,size:1,space:0,word:0,height:1.12,outline:0,shadow:0,align:'center'}
  function fontOptions(theme){return {...generalFont,...p.fonts[theme]}}
@@ -31,6 +48,12 @@ const Experience=(()=>{
   $('pure').checked=p.pure;$('vocal').checked=p.vocal
   $('greetTitle').textContent=t('Welcome to SELA.','Selamat datang di SELA.')
   $('tagline').textContent=t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.')
+  $('waitMusic').textContent=t('Waiting for your music…','Menunggu musik diputar…')
+  $('settingsTitle').textContent=t('Settings','Pengaturan')
+  $('styleSettings').title=$('settingsTitle').textContent
+  $('styleSettings').setAttribute('aria-label',$('settingsTitle').textContent)
+  $('closeOptions').setAttribute('aria-label',t('Close','Tutup'))
+  selectionLabels(window.FocusView?.settings.effects.length||0)
   $('prompt').textContent=t('Play a song on Spotify, YouTube Music, or another compatible player.','Putar lagu di Spotify, YouTube Music, atau pemutar musik lainnya.')
   $('skipIntro').textContent=t('Skip','Lewati')
   $('breakView').dataset.style=p.breakStyle
@@ -42,24 +65,40 @@ const Experience=(()=>{
  }
  function position(){
   const box=$('markSpot').getBoundingClientRect()
-  const offset=Math.min(innerHeight*.147,113)
+  const offset=Math.min(innerHeight*.162,138)
   const style=$('markSpot').style
   style.setProperty('--mx',(innerWidth/2-box.left-box.width/2)+'px')
   style.setProperty('--my',(innerHeight/2-offset-box.top-box.height/2)+'px')
-  style.setProperty('--ms',Math.min(5,innerHeight/155,innerWidth/110))
+  style.setProperty('--ms',Math.min(5,innerHeight/157,innerWidth/113))
  }
- function finish(){body.classList.remove('intro');clearTimeout(bootTimer)}
+ let introStarted=0
+ function finish(){
+  body.classList.remove('intro')
+  clearTimeout(bootTimer)
+ }
  function ready(){
-  const wait=body.classList.contains('waiting')&&body.classList.contains('focus')&&!out&&mode==='win'
-  const inBreak=(mode==='win'||out)&&window.selaAd===true&&p.pulse&&body.classList.contains('focus')
-  if(wait!==lastGreeting){
-   lastGreeting=wait;position()
-   $('welcome').hidden=!wait
-   body.classList.toggle('greeting',wait)
-   if(wait&&first&&p.welcome&&!reduced.matches&&!$('lessMotion').checked){
-    body.classList.add('intro');bootTimer=setTimeout(finish,3500)
-   }else finish()
+  const focus=body.classList.contains('focus')
+  const windows=focus&&!out&&mode==='win'
+  const inBreak=(mode==='win'||out)&&window.selaAd===true&&p.pulse&&focus
+  const waiting=windows&&body.classList.contains('waiting')
+  const intro=windows&&!inBreak&&p.welcome&&!reduced.matches&&!$('lessMotion').checked&&!Studio.config.safe&&!Studio.config.reduce
+  if(first&&focus&&!out){
    first=false
+   if(intro){
+    introStarted=performance.now()
+    body.classList.add('intro','firstPaint')
+    requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.remove('firstPaint')))
+    bootTimer=setTimeout(finish,3600)
+   }
+  }
+  // Give an already-running Windows session a short hello. The transport keeps playing.
+  if(body.classList.contains('intro')&&(!intro||(!waiting&&performance.now()-introStarted>=1880)))finish()
+  const wait=waiting||body.classList.contains('intro')
+  if(wait!==lastGreeting){
+   lastGreeting=wait
+   if(wait)position()
+   $('welcome').inert=!wait
+   body.classList.toggle('greeting',wait)
   }
   if(inBreak!==ad){
    ad=inBreak;$('breakView').hidden=!ad
@@ -68,6 +107,9 @@ const Experience=(()=>{
   if(lastMode!==mode){lastMode=mode;$('localVolume').hidden=mode!=='local'}
  }
  $('skipIntro').onclick=finish
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&body.classList.contains('intro')&&!document.querySelector(':popover-open,dialog[open]'))finish()
+ })
  window.addEventListener('resize',position)
  document.fonts.ready.then(position)
  function appearance(theme,i,seed){
@@ -89,7 +131,7 @@ const Experience=(()=>{
   set('echoColor',p.echoColor||'currentColor');set('echoGap',p.echoGap)
   stage.classList.toggle('movingEcho',p.echoMotion)
   $('faceList').value=type.face
-  $('sceneList').value=Design.scenes.includes(theme)?theme:''
+  $('sceneList').value=theme
   lastScene={...scene,size:type.size}
   return lastScene
  }
@@ -128,13 +170,19 @@ const Experience=(()=>{
   stage.classList.toggle('accentBeat',p.flash&&!calm&&!Studio.config.noFlash)
  }
  function bind(){
+  for(const [key,name] of Object.entries(effectNames())){
+   const label=document.createElement('label'),box=document.createElement('input')
+   box.type='checkbox';box.dataset.look=key
+   label.append(box,name)
+   $('looks').append(label)
+  }
   labels();fillScenes($('sceneList'))
   for(const face of Object.keys(Design.typefaces))$('faceList').add(new Option(face,face))
   $('sceneList').onchange=e=>window.FocusView.select(e.target.value||'aura')
   $('faceList').onchange=e=>setFont({face:e.target.value})
   for(const k of ['pure','vocal'])$(k).onchange=e=>{p[k]=e.target.checked;refresh()}
   $('volume').oninput=e=>{audioEl.volume=+e.target.value}
-  for(const [id,k] of [['preferences','general'],['displays','screens'],['about','about']])$(id).onclick=()=>{show(k);$('options').showModal()}
+  for(const [id,k] of [['styleSettings','general'],['preferences','general'],['displays','screens'],['about','about']])$(id).onclick=()=>{show(k);$('options').showModal()}
   $('closeOptions').onclick=()=>$('options').close()
   if(out){body.classList.add('output');return}
   ready()
@@ -142,14 +190,21 @@ const Experience=(()=>{
  const item=(parent,tag,text,cls='')=>{const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el}
  function show(page){
   tab=page
-  const root=$('prefBody'),tabs=$('prefTabs')
+  const panel=$('prefBody'),tabs=$('prefTabs')
+  let root=panel
   root.replaceChildren();tabs.replaceChildren()
   const sections={general:t('General','Umum'),type:t('Type','Huruf'),fx:t('Effects','Efek'),screens:t('Displays','Layar'),about:t('About','Tentang')}
   for(const [key,name] of Object.entries(sections)){
    const b=item(tabs,'button',name)
-   b.setAttribute('aria-pressed',String(key===tab));b.onclick=()=>show(key)
+   b.setAttribute('aria-pressed',String(key===tab));b.onclick=()=>{show(key);tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
   }
-  const heading=label=>item(root,'h3',label),hint=text=>item(root,'p',text)
+  const hint=text=>item(root,'p',text)
+  function heading(label,open=false){
+   const group=item(panel,'details','')
+   group.open=open
+   item(group,'summary',label)
+   root=item(group,'div','','prefGroup')
+  }
   function field(label,kind,value,fn,choices){
    const wrap=item(root,'label',label)
    const control=item(wrap,kind==='select'?'select':'input','')
@@ -170,12 +225,12 @@ const Experience=(()=>{
   const option=(label,k,spec='checkbox')=>field(label,spec,p[k],v=>{p[k]=v;refresh()})
   if(tab==='general'){
    field('Language / Bahasa','select',p.lang,v=>{p.lang=v;refresh();fillScenes($('sceneList'));show(tab)},{en:'English',id:'Indonesia'})
-   heading('Welcome & Living Logo')
+   heading(t('Welcome & display','Sambutan dan tampilan'),true)
    option(t('Opening animation','Animasi pembuka'),'welcome')
    option('Living Logo','living')
    option('Pure Immersive · F11','pure')
    hint(t('Pure hides all controls, even when you move the mouse. Press Esc to exit.','Pure menyembunyikan kontrol meski mouse bergerak. Tekan Esc untuk keluar.'))
-   heading('Ad Break · Pulse')
+   heading(t('Ad breaks','Jeda iklan'))
    option(t('Show Pulse during known breaks','Tampilkan Pulse saat jeda dikenali'),'pulse')
    field(t('Animation','Animasi'),'select',p.breakStyle,v=>{p.breakStyle=v;refresh()},{pulse:'Pulse',wave:'Wave',orbit:'Orbit',ambient:'Ambient',minimal:'Minimal'})
    option(t('Custom message','Pesan khusus'),'adText','text')
@@ -184,17 +239,22 @@ const Experience=(()=>{
    hint('F11 · Immersive   /   Esc · '+t('Exit','Keluar')+'   /   S · '+t('Style','Tema')+'   /   M · Mode   /   R · Mix   /   Space · Play')
   }else if(tab==='type'){
    const f=fontOptions(activeTheme)
-   heading('Immersive · '+($('sceneList').selectedOptions[0]?.textContent||activeTheme))
+   heading($('sceneList').selectedOptions[0]?.textContent||activeTheme,true)
    field('Font','select',f.face,v=>setFont({face:v}),Object.fromEntries(Object.keys(Design.typefaces).map(v=>[v,v])))
    hint(t('System fonts depend on your PC. Settings are saved per mode.','Font sistem mengikuti ketersediaan di PC. Pengaturan disimpan per mode.'))
    for(const [key,label,range] of [
     ['size',t('Size','Ukuran'),[.5,1.35,.05]],['weight',t('Weight · 0 = auto','Tebal · 0 = auto'),[0,900,100]],
     ['space',t('Letter spacing','Spasi huruf'),[-.04,.16,.01]],['word',t('Word spacing','Spasi kata'),[0,.6,.02]],
     ['height',t('Line height','Tinggi baris'),[1,1.8,.02]],['outline','Outline',[0,3,.2]],['shadow',t('Shadow','Bayangan'),[0,30,1]]
-   ])field(label,range,f[key],v=>setFont({[key]:v}))
+   ]){
+    if(key==='space')heading(t('Spacing & details','Spasi dan detail'))
+    field(label,range,f[key],v=>setFont({[key]:v}))
+   }
    field(t('Alignment','Perataan'),'select',f.align,v=>setFont({align:v}),{left:t('Left','Kiri'),center:t('Center','Tengah'),right:t('Right','Kanan')})
-   item(root,'button','Reset').onclick=()=>{delete p.fonts[activeTheme];refresh();show(tab)}
+   item(panel,'button',t('Reset type','Atur ulang huruf')).onclick=()=>{delete p.fonts[activeTheme];refresh();show(tab)}
   }else if(tab==='fx'){
+   heading(t('Motion','Gerakan'),true)
+   option(t('Intensity','Intensitas'),'intensity',[0,1,.05]);option(t('Speed','Kecepatan'),'speed',[.5,2,.05])
    heading('Vocal Echo')
    option('Vocal Echo','vocal')
    option(t('Opacity','Opasitas'),'echoAlpha',[.05,.55,.01]);option('Blur','echoBlur',[0,8,.5])
@@ -210,15 +270,13 @@ const Experience=(()=>{
    option(t('Audio spectrum','Spektrum audio'),'spectrum')
    hint(t('Local files use audio analysis. Windows sessions use ambient motion.','File lokal memakai analisis audio. Sesi Windows memakai gerak ambient.'))
    option('Bass','bass',[0,2,.05]);option(t('Beat sensitivity','Sensitivitas beat'),'sensitivity',[0,2,.05])
-   option(t('Intensity','Intensitas'),'intensity',[0,1,.05]);option(t('Speed','Kecepatan'),'speed',[.5,2,.05])
    option(t('Soft beat accent · respects Studio safety','Aksen beat lembut · mengikuti mode aman Studio'),'flash')
   }else if(tab==='screens'){
    window.Displays?.panel(root)
   }else if(tab==='about'){
-   heading('SELA Preview · 0.5.1 Beta')
+   item(root,'h3','SELA Preview · 0.5.1 Beta · R2')
    hint('Rafli Studio   /   Windows x64   /   GPL-3.0-only')
    hint(t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.'))
-   hint(t('This preview includes Living Logo, Video 1–8, Brat, DJ, Vocal Echo and extended displays.','Baru di versi ini mencakup Living Logo, Video 1–8, Brat, DJ, Vocal Echo dan layar tambahan.'))
    hint(t('Support Rafli Studio if you wish. SELA stays free.','Dukung Rafli Studio secara sukarela. SELA tetap gratis.'))
    const repo='https://github.com/YTRafli457/sela-desktop'
    for(const [label,url] of [['Support SELA · Trakteer','https://trakteer.id/rafli_firdaus11'],['Website','https://raflistudio.vercel.app/sela'],['GitHub',repo],['Changelog',repo+'/releases'],[t('Report a bug or request a feature','Lapor bug atau usulkan fitur'),repo+'/issues/new'],['GPL 3.0',repo+'/blob/main/LICENSE'],['Font licenses · OFL',repo+'/tree/main/ui/fonts']]){
@@ -238,7 +296,7 @@ const Experience=(()=>{
    hint(t('Windows supplies media information. LRCLIB receives song metadata when you search. Local analysis stays on this device.','Windows menyediakan informasi media. LRCLIB menerima metadata saat pencarian. Analisis lokal tetap di perangkat.'))
    hint('Tauri · WebView2 · Space Grotesk · DM Sans · LRCLIB · Wikimedia Commons')
   }
-  root.scrollTop=0
+  panel.scrollTop=0
  }
  async function updates(status){
   try{
@@ -270,5 +328,5 @@ const Experience=(()=>{
  }
  bind()
  if(!out&&p.autoUpdate)updates()
- return {get prefs(){return p},get scene(){return lastScene},get out(){return out},get pure(){return p.pure},get tab(){return tab},t,ready,labels,save,refresh,notice,fillScenes,appearance,rowFor,motion,show}
+ return {get prefs(){return p},get scene(){return lastScene},get out(){return out},get pure(){return p.pure},get tab(){return tab},t,ready,labels,save,refresh,notice,fillScenes,effectNames,selectionLabels,appearance,rowFor,motion,show}
 })()

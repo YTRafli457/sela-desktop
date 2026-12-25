@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SELA Preview 0.5.1 Beta</title>
-<meta name="theme-color" content="#07110e"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307110e'/%3E%3Cpath d='M11 33h8l6-19 12 36 7-17h9' stroke='%2359f6a3' fill='none' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><style>
+<meta name="theme-color" content="#151128"><link rel="icon" href="mark.svg"><style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 65%,#743625,transparent 57%),radial-gradient(ellipse at 70% 25%,#4b273d,transparent 65%),#140f1b;color:#fff6ed;font:16px system-ui;min-height:100svh;display:flex;flex-direction:column}header,footer,.row{display:flex;align-items:center;gap:14px}header,footer{padding:25px 5vw}header b{font-size:28px;letter-spacing:-1.5px;margin-right:auto}i{color:#ffb487;font-style:normal}button,input,select{font:inherit;color:inherit;border:1px solid #ffffff30;background:#ffffff0c;padding:11px 17px;border-radius:28px;cursor:pointer}button:hover,button:focus-visible{background:#ffffff28}main{display:grid;grid-template-columns:32% 58%;gap:10%;width:min(84%,1180px);margin:auto;align-items:center}canvas{width:100%;border-radius:6%;box-shadow:0 20px 50px #10051366}h2{margin:18px 0 4px;overflow-wrap:anywhere}small,#artist,#status{opacity:.75}#screen{height:56vh;overflow:hidden;mask-image:linear-gradient(transparent,#000 21% 79%,transparent);display:grid;grid-template-columns:100%;align-items:center}#lines{position:relative;height:0;min-width:0;transition:transform .65s cubic-bezier(.2,.75,.2,1)}p{margin:0;padding:.34em 0;font-size:clamp(25px,3.45vw,54px);letter-spacing:-.04em;font-weight:700;line-height:1.14;opacity:.32;transition:.55s;transform-origin:left;transform:scale(.91);filter:blur(1.3px);overflow-wrap:anywhere}p.on{opacity:1;transform:none;filter:none}footer{margin-top:auto;border-top:1px solid #ffffff18}#seek{flex:1;min-width:40px;padding:0;accent-color:#ffbd96}#play{background:#ffeadb;color:#331923;width:50px;height:50px;padding:0;font-size:20px}dialog{color:inherit;background:#271e29;border:1px solid #ffffff26;border-radius:24px;width:min(440px,94vw);padding:24px}dialog::backdrop{background:#090510aa;backdrop-filter:blur(9px)}dialog input,dialog button{display:block;width:100%;margin:10px 0}dialog input{cursor:text}dialog small{display:block;margin:14px 0}#status{font-size:13px}button:disabled{opacity:.45;cursor:default}#badge{font-size:11px;letter-spacing:2px;text-transform:uppercase}a{color:#ffc7a2}body:fullscreen{overflow:auto} @media(max-width:700px){main{display:block;width:90%}#trackInfo{display:grid;grid-template-columns:82px 1fr;gap:15px;align-items:center}h2{margin:0;font-size:19px}header{gap:6px}button{padding:10px 12px;font-size:14px}footer{gap:8px;flex-wrap:wrap}#status{width:100%}#screen{height:53svh}#badge{letter-spacing:1px}header b{font-size:24px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body{--tint:#ffcaab}i,p.on{color:var(--tint)}#play{background:var(--tint)}#seek{accent-color:var(--tint)}dialog{max-height:90svh;overflow:auto} @media(max-width:450px){header button{padding:9px 7px;font-size:12px}header b{font-size:20px}}
 .views,#motionControls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
@@ -35,9 +35,9 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
 .mini #screen{height:85px;mask-image:none}.mini #screen p{font-size:19px}.mini footer,.mini header{padding:5px 3vw}.mini #play{width:32px;height:32px}.mini #lines{transform:none!important;height:auto}
 </style><link rel="stylesheet" href="immersive.css">
 <link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="experience.css">
-<div id="welcome" hidden>
+<div id="welcome" inert>
  <div class="ribbon"></div><div class="halo"></div><div class="dust"></div>
- <div id="greeting"><div class="hi">Hiii!</div><h1 id="greetTitle"></h1><p id="tagline"></p><p id="prompt"></p><button id="skipIntro"></button></div>
+ <div id="greeting"><div class="hi">Hiii!</div><h1 id="greetTitle"></h1><p id="tagline"></p><p id="prompt"></p><div id="waitMusic" role="status"></div><button id="skipIntro"></button></div>
 </div>
 <div id="breakView" hidden><div class="pulseRing"></div><h2 id="breakTitle"></h2><p id="breakNote"></p><small id="waitingTrack"></small></div>
 <div id="focusStage">
@@ -48,8 +48,9 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
 <header>
  <b><span id="markSpot"><svg id="livingMark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="spectrum" d="M2 12h4l3-9 5 18 3-9h5" stroke-width="2.8"/>
  <g id="face" stroke-width="1.1"><g id="eyes" fill="currentColor" stroke="none"><rect x="4" y="3" width="1.7" height="3.4" rx=".85"/><rect x="18.3" y="3" width="1.7" height="3.4" rx=".85"/></g>
- <path id="sleep" d="M3.6 5q1.2 1.1 2.5 0M17.9 5q1.2 1.1 2.5 0"/><path id="smile" d="M6 16q2.2 3.4 5 2" stroke-width=".95"/></g>
- <g id="palm" stroke="currentColor" stroke-width="1.65"><path d="M27.4 10.2l-1.6-2.4M28.5 9.5l-1.1-4.1M30 9.4l-.3-4.7M31.4 10l.8-4M32.1 11l1.9-2.3"/><path d="M27 9q0 5.5 3 5.5 2.9 0 2.8-4.7L30 8Z" fill="currentColor" stroke-width=".6"/></g>
+ <path id="sleep" d="M3.6 5q1.2 1.1 2.5 0M17.9 5q1.2 1.1 2.5 0"/><path id="smile" d="M4.2 16.5q2.7 4.4 5.9.9" stroke-width=".95"/></g>
+ <g id="palm" fill="currentColor" stroke-width=".35"><path d="M27.4 11.2 25.8 9q-.65-1 .32-1.27.46-.1.85.4l1.19 1.12-1-4.11q-.26-1.27.91-1.1.37.06.5.68l.83 3.35-.23-4.56q-.04-1.19 1.03-.93.43.1.45.8l.28 4.5.63-3.96q.15-.98 1.03-.73.56.19.4 1.09l-.54 4.05 1.21-2.78q.43-.9 1.08-.41.37.3.12 1.02l-1.21 4c-.76 2.9-1.97 3.9-4.02 3.34-.98-.27-1.59-1.07-2.23-2.3Z"/>
+ <path d="M34.9 1.8q1.25.46 1.77 1.73M35.5.28q2.05.68 2.8 2.8" stroke-width=".58" fill="none"/></g>
  </svg></span><span class="wordmark">sela</span></b>
  <div class="actions">
  <button id="musicMenu" title="Musik" aria-label="Musik" popovertarget="musicBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg><span>Musik</span></button>
@@ -83,21 +84,17 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
  <small id="moreInfo"></small>
 </div>
 <div class="sheet" id="lookBox" popover>
- <strong>Tema</strong>
- <div class="choices" id="themes">
- <button data-theme="aura"><i></i>Aura</button><button data-theme="album"><i></i>Sampul</button><button data-theme="ref"><i></i>Video</button>
- <button data-theme="dark"><i></i>Gelap</button><button data-theme="light"><i></i>Terang</button>
- <button data-theme="rain"><i></i>Hujan</button>
+ <div class="styleHeading"><strong>Tema</strong><button id="styleSettings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M3 7h5m5 0h8M3 17h10m5 0h3"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button></div>
+ <label class="sceneRow"><i aria-hidden="true"></i><span>Latar</span><select id="sceneList"></select></label>
+ <label class="sceneRow"><i aria-hidden="true">Aa</i><span>Font</span><select id="faceList"></select></label>
+ <div class="effectHead"><strong id="effectsTitle">Efek lirik</strong><button data-keep id="allEffects"></button></div>
+ <div id="looks" role="group" aria-labelledby="effectsTitle" aria-describedby="effectCount"></div>
+ <div class="effectFoot"><small id="effectCount" aria-live="polite"></small><button data-keep id="autoEffects">Variasi</button></div>
+ <div class="styleSwitches">
+ <label>Vocal Echo<input type="checkbox" id="vocal"></label>
+ <label>Kurangi gerak<input type="checkbox" id="lessMotion"></label>
+ <label>Pure Immersive · F11<input type="checkbox" id="pure"></label>
  </div>
- <label class="sceneRow"><span>Immersive</span><select id="sceneList"></select></label>
- <label class="sceneRow"><span>Font</span><select id="faceList"></select></label>
- <strong id="effectsTitle">Efek lirik</strong>
- <div class="choices" id="looks">
- <button data-look="mix">Variasi</button><button data-look="marker">Stabilo</button><button data-look="solo">Per kata</button><button data-look="echo">Gema</button><button data-look="paper">Halaman</button><button data-look="still">Tenang</button>
- </div>
- <label><input type="checkbox" id="pure"> Pure Immersive · F11</label>
- <label><input type="checkbox" id="vocal"> Vocal Echo</label>
- <label><input type="checkbox" id="lessMotion"> Kurangi gerak</label>
  <button id="tune">Studio visual <span aria-hidden="true">↗</span></button><details><summary>Mode lainnya</summary>
  <div class="choices"><button id="classic" aria-pressed="false">Klasik</button><button id="kinetic" aria-pressed="false">Motion</button><button id="showNow">Immersive</button></div></details>
 </div>
@@ -116,8 +113,8 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
  <button id="big" title="Lirik layar penuh (F11)" aria-label="Lirik layar penuh (F11)" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5"/></svg></button>
 </footer>
 <div id="feedback" hidden role="status"></div>
-<dialog id="options">
- <div class="prefHead"><b>SELA</b><button id="closeOptions" aria-label="Close">×</button></div>
+<dialog id="options" aria-labelledby="settingsTitle">
+ <div class="prefHead"><b id="settingsTitle">Settings</b><button id="closeOptions" aria-label="Close">×</button></div>
  <nav id="prefTabs"></nav><div id="prefBody"></div>
 </dialog>
 <dialog id="library"><div class="row"><h2>Jelajah musik</h2><button data-action="close" aria-label="Tutup">×</button></div>

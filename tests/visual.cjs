@@ -66,3 +66,19 @@ for(const count of [2,3,4]){
 }
 assert.deepEqual(D.scene('random',7,{palette:true,motion:true},'seed'),D.scene('random',7,{palette:true,motion:true},'seed'))
 console.log('OK: 36 immersive choices, palettes, vocal timing, source preservation and splits')
+
+// Every possible subset is allowed. Only an empty selection delegates to Auto.
+assert.deepEqual(D.selection({look:'mix'}),[])
+assert.deepEqual(D.selection({look:'still'}),['still'])
+assert.deepEqual(D.selection({effects:['echo','still','echo',false,'bad']}),['echo','still'])
+assert.equal(D.looks.length,12)
+for(let mask=1;mask<2**D.looks.length;mask++){
+ const chosen=D.looks.filter((_,n)=>mask&(1<<n))
+ assert.deepEqual(D.selection({effects:chosen}),chosen)
+ for(let i=0;i<=chosen.length;i++){
+  const expected=chosen[i%chosen.length]
+  assert.equal(D.effectFor(chosen,i,false,'paper').name,expected)
+  assert.equal(D.effectFor(chosen,i,true).motion,'plain')
+ }
+}
+console.log('OK: 4095 effect combinations, legacy settings, deterministic rotation and reduced motion')
