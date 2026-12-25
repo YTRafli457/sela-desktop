@@ -387,11 +387,21 @@ const {pathToFileURL}=require('node:url')
  start.on('pageerror',e=>errors.push(e.message))
  await start.route('https://lrclib.net/**',route=>route.fulfill({json:[]}))
  await start.addInitScript(()=>{
+  localStorage.setItem('sela.experience.1',JSON.stringify({lang:'id'}))
   window.__TAURI__={core:{invoke:async cmd=>cmd==='media_sources'||cmd==='screens'?[]:{title:'Demo session',artist:'Artist',app:'Player',duration:60,position:1,playing:true}}}
  })
  await start.goto(pathToFileURL(require('node:path').resolve('ui/index.html')).href)
  await start.waitForFunction(()=>document.body.classList.contains('intro'),null,{timeout:2500})
- await start.waitForFunction(()=>!document.body.classList.contains('greeting'),null,{timeout:3600})
+ await start.waitForFunction(()=>document.body.classList.contains('greeting')&&
+  document.getElementById('song').textContent==='Demo session'&&
+  Number(getComputedStyle(document.getElementById('tagline')).opacity)>.99,null,{timeout:5200})
+ await start.waitForTimeout(650)
+ assert.equal(await start.locator('#tagline').innerText(),'Musikmu. Lirikmu. Suasanamu.')
+ assert(await start.locator('#tagline').isVisible())
+ assert.equal(await start.locator('#prompt').isVisible(),false)
+ assert.equal(await start.locator('#waitMusic').isVisible(),false)
+ await start.screenshot({path:'shots/welcome-playing.png'})
+ await start.waitForFunction(()=>!document.body.classList.contains('greeting'),null,{timeout:3200})
  await start.waitForTimeout(1000)
  assert.equal(await start.locator('#welcome').isVisible(),false)
  await start.emulateMedia({reducedMotion:'reduce'})

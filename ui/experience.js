@@ -114,7 +114,7 @@ const Experience=(()=>{
   style.setProperty('--ms',Math.min(5,innerHeight/157,innerWidth/113))
  }
  // All states share one SVG in the original header slot. Only schedule changes of expression.
- let introStarted=0,pose='',moodTimer,returnAfter=0,hadTrack=false
+ let pose='',moodTimer,returnAfter=0,hadTrack=false
  function livingLogo(next){
   if(pose===next)return
   pose=next
@@ -146,14 +146,13 @@ const Experience=(()=>{
   if(first&&focus&&!out){
    first=false
    if(intro){
-    introStarted=performance.now()
     body.classList.add('intro','firstPaint')
     requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.remove('firstPaint')))
-    bootTimer=setTimeout(finish,3600)
+    bootTimer=setTimeout(finish,4650)
    }
   }
-  // Give an already-running Windows session a short hello. The transport keeps playing.
-  if(body.classList.contains('intro')&&(!intro||(!waiting&&performance.now()-introStarted>=1880)))finish()
+  // Keep the tagline readable even when a Windows session arrives on the first frame.
+  if(!intro&&body.classList.contains('intro'))finish()
   // Ignore short gaps between Windows sessions. The full intro runs only once.
   if(!windows||!waiting){
    returnAfter=0

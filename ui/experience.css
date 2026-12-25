@@ -25,6 +25,7 @@ body.greeting:not(.intro,.staticLogo) #livingMark{animation:breathe 4.5s ease-in
 .intro .actions{animation:rise .65s 2.5s both}
 #waitMusic{display:inline-flex;gap:9px;align-items:center;font-size:clamp(12px,1.7vh,16px);color:#e6dbff;line-height:1.5}
 #waitMusic:before{content:"";width:7px;height:7px;background:#ddc7ff;border-radius:50%;box-shadow:0 0 14px #f296ff}
+body.intro:not(.waiting) :is(#waitMusic,#prompt){display:none}
 .intro #waitMusic{animation:rise .66s 2.77s both}
 .intro #skipIntro{z-index:3}
 
