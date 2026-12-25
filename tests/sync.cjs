@@ -59,7 +59,7 @@ console.log('OK: player can paint before the desktop bridge loads')
 
 // Exercise the actual player + desktop bridge using synthetic snapshots, no network or media.
 async function desktopChecks(){
- const pending=new Map(),storage=new Map(),requests=[],fetches=[]
+ const pending=new Map(),storage=new Map([['sela.media.v1','{"online":false}']]),requests=[],fetches=[]
  const bodyClasses=new Set()
  const body={removeAttribute(){},classList:{
   add:k=>bodyClasses.add(k),remove:k=>bodyClasses.delete(k),
@@ -74,7 +74,7 @@ async function desktopChecks(){
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   matchMedia:()=>({matches:false}),performance,requestAnimationFrame(){},
   setTimeout:(f,ms)=>{pending.set(f,ms);return f},clearTimeout:f=>pending.delete(f),
-  fetch:(_,options)=>new Promise(resolve=>fetches.push({signal:options.signal,resolve})),
+  fetch:(url,options)=>new Promise(resolve=>fetches.push({url,signal:options.signal,resolve})),
   AbortController,AbortSignal,URLSearchParams
  })
  const run=s=>vm.runInContext(s,env)
@@ -89,25 +89,27 @@ async function desktopChecks(){
  await flush()
  assert.equal(run('mode'),'win')
  assert(bodyClasses.has('waiting'))
- assert.equal(ids.online.checked,false)
+ assert(!html.includes('id="online"'))
+ assert.equal(fetches.length,0)
  assert.equal(requests[0].name,'current_media')
  assert.equal(requests[0].args.wantCover,true)
  const one={title:'Track A',artist:'Artist',album:'A',duration:60,position:3,playing:true}
  requests[0].resolve(one);await flush()
  assert.equal(ids.song.textContent,one.title)
- assert.deepEqual([...pending.values()],[500])
+ assert.deepEqual([...pending.values()].sort(),[500,650])
  assert.equal(fetches.length,0)
  assert(!bodyClasses.has('waiting'))
- ids.online.checked=true;ids.online.onchange()
- assert.equal(JSON.parse(storage.get('sela.media.v1')).online,true)
+ ids.titleInput.value='Unsubmitted title'
  fire(650);await flush()
  assert.equal(fetches.length,1)
- ids.online.checked=false;ids.online.onchange()
+ assert.match(fetches[0].url,/api\/get\?track_name=Track\+A&artist_name=Artist&album_name=A&duration=60/)
+ // File selected after request start. Even a transport that ignores abort must lose.
+ await ids.lrc.onchange({target:{files:[{text:async()=>'[00:00]Old line'}]}})
  assert(fetches[0].signal.aborted)
- fetches[0].resolve({ok:true,json:async()=>[]});await flush()
+ fetches[0].resolve({ok:true,json:async()=>[{trackName:one.title,artistName:one.artist,duration:60,syncedLyrics:'[00:00]Late reply'}]})
+ await flush()
+ assert.equal(run('rows[0][1]'),'Old line')
  assert.equal(fetches.length,1)
- ids.online.checked=true;ids.online.onchange()
- run("render([[0,'Old line']],'LRC')")
  const covers=[]
  env.displayCover=src=>covers.push(src)
  env.receive({...one,cover:'first'},100)
@@ -152,11 +154,27 @@ async function desktopChecks(){
  ids.autoFollow.checked=false;ids.autoFollow.onchange()
  env.mediaPreferences()
  assert.equal(run('mode'),'demo')
- assert.equal(ids.online.checked,true)
- ids.online.checked=false;ids.online.onchange()
+ assert.deepEqual(JSON.parse(storage.get('sela.media.v1')),{auto:false})
  run("change('local');track('Local','Artist',30);queueLyrics()")
+ fire(650);await flush()
+ assert.equal(fetches.length,2)
+ fetches[1].resolve({ok:true,json:async()=>[{trackName:'Local',artistName:'Artist',duration:30,syncedLyrics:'[00:00]Test result'}]})
+ await flush()
+ assert.equal(run('rows[0][1]'),'Test result')
+ run("change('win')")
+ env.receive(one,9000)
+ assert.equal(run('rows[0][1]'),'Old line')
  assert.equal(pending.size,0)
- assert.equal(fetches.length,1)
- console.log('OK: Windows startup, privacy, covers, LRC priority, bounded retries and disconnect')
+ env.receive({...one,title:'Advertisement',artist:'',album:''},9200)
+ assert.equal(pending.size,0)
+ assert.equal(fetches.length,2)
+ env.receive(two,9500)
+ let finishRead
+ const reading=ids.lrc.onchange({target:{files:[{text:()=>new Promise(resolve=>finishRead=resolve)}]}})
+ env.receive(one,9600)
+ finishRead('[00:00]Wrong track');await reading
+ assert.equal(run('rows[0][1]'),'Old line')
+ assert.equal(pending.size,0)
+ console.log('OK: Windows startup, automatic lookup, file priority, late results, replay, covers, ads and disconnect')
 }
 desktopChecks().catch(e=>{console.error(e);process.exitCode=1})

@@ -221,29 +221,65 @@ function note(s){render([[0,window.SelaLanguage?.translate(s)??s]],'Sela','statu
 function show(src){$('sources').hidden=!src;$('settings').hidden=src;$('modal').showModal()}
 $('source').onclick=()=>show(true);$('sync').onclick=()=>show(false);$('search').onclick=()=>{syncInfo();$('modal').close();manualLyrics=false;lookup()}
 
-$('lrc').onchange=async e=>{
- const f=e.target.files[0]
- if(!f)return
- e.target.value=''
+async function importLyrics(file){
+ // Claim priority before reading the file, even if a network response arrives this frame.
  stopLookup()
- const v=++version
+ const v=++version,wasLocal=manualLyrics&&lyricKind==='lyrics'
  manualLyrics=true
+ let error='File lirik tidak terbaca. Coba pilih file lain.'
  try{
-  const r=parse(await f.text())
+  const parsed=parse(await file.text())
   if(v!==version)return
-  if(r.some(row=>row[1]))render(r,'LRC • lokal')
-  else{manualLyrics=false;note('File tidak memiliki lirik dengan waktu per baris.')}
- }catch{
-  if(v!==version)return
-  manualLyrics=false;note('File lirik tidak terbaca. Coba pilih file lain.')
- }
+  if(parsed.some(row=>row[1])){
+   saveLyrics(parsed)
+   render(parsed,'LRC • lokal')
+   return
+  }
+  error='File tidak memiliki lirik dengan waktu per baris.'
+ }catch{if(v!==version)return}
+ manualLyrics=wasLocal
+ if(lyricKind==='lyrics'){
+  Experience.notice(window.SelaLanguage?.translate(error)??error)
+ }else if(!window.selaAd&&((mode==='win'&&key!=='idle')||(mode==='local'&&!stream))){
+  Experience.notice(window.SelaLanguage?.translate(error)??error)
+  queueLyrics()
+ }else note(error)
+}
+$('lrc').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ e.target.value=''
  $('modal').close()
+ await importLyrics(file)
 }
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('go').onclick=()=>{try{let u=new URL($('url').value);if(u.protocol==='https:'&&['open.spotify.com','youtu.be','youtube.com','www.youtube.com','music.youtube.com','music.apple.com'].includes(u.hostname)){window.open(u.href,'_blank','noopener,noreferrer');$('modal').close();return}}catch{}$('error').textContent='Periksa link musik kamu.'}
 const fileAudio=audioEl,netAudio=new Audio()
 function change(m){connectControls(null);window.selaAd=false;document.body.classList.toggle('waiting',false);stopLookup();clearTimeout(pollTimeout);albumName='';$('follow').textContent='Ikuti Windows';stream=null;$('credit').hidden=true;epoch++;version++;audioEl.pause();audioEl.onloadedmetadata=null;audioEl.onerror=null;audioEl.removeAttribute('src');audioEl.load();audioEl=fileAudio;SelaAudio.reset();running=false;mode=m;$('play').disabled=$('seek').disabled=m==='win';$('modal').close();key=''}
-$('file').onchange=e=>{let f=e.target.files[0];if(!f)return;change('local');SelaAudio.enable(fileAudio);if(objectURL)URL.revokeObjectURL(objectURL);let parts=f.name.replace(/\.[^.]+$/,'').split(' - '),a=parts.length>1?parts.shift():'';track(parts.join(' - '),a,0);localArt(f);note('Membaca audio…');audioEl.onloadedmetadata=()=>{duration=audioEl.duration;if(!manualLyrics)queueLyrics()};audioEl.onerror=()=>note('Format audio tidak didukung.');audioEl.src=objectURL=URL.createObjectURL(f);audioEl.play().catch(()=>{});e.target.value=''}
+$('file').onchange=e=>{
+ const files=Array.from(e.target.files)
+ e.target.value=''
+ if(!files.length)return
+ const lyrics=files.filter(f=>/\.lrc$/i.test(f.name))
+ const audio=files.filter(f=>!lyrics.includes(f))
+ if(files.length===1&&lyrics.length){$('modal').close();return importLyrics(lyrics[0])}
+ if(audio.length!==1||lyrics.length>1){
+  Experience.notice(Experience.t('Choose one audio file and optionally one .lrc.','Pilih satu audio dan, jika ada, satu file .lrc.'))
+  return
+ }
+ const f=audio[0]
+ change('local');SelaAudio.enable(fileAudio)
+ if(objectURL)URL.revokeObjectURL(objectURL)
+ const parts=f.name.replace(/\.[^.]+$/,'').split(' - '),a=parts.length>1?parts.shift():''
+ key=JSON.stringify(['file',f.name,f.size,f.lastModified])
+ track(parts.join(' - '),a,0)
+ localArt(f);note('Membaca audio…')
+ if(lyrics.length)importLyrics(lyrics[0])
+ audioEl.onloadedmetadata=()=>{duration=audioEl.duration;if(!manualLyrics)queueLyrics()}
+ audioEl.onerror=()=>note('Format audio tidak didukung.')
+ audioEl.src=objectURL=URL.createObjectURL(f)
+ audioEl.play().catch(()=>{})
+}
 function jump(t){if(mode==='win')return;time=Math.max(0,Math.min(duration,t));if(mode==='local')audioEl.currentTime=time}
 $('seek').oninput=e=>jump(+e.target.value)
 $('play').onclick=()=>{if(mode==='win'){sendControl(running?'pause':'play');return}if(mode==='local'){if(audioEl.paused)audioEl.play().catch(()=>note('Audio gagal diputar.'));else audioEl.pause()}else if(mode==='demo'){if(time>=duration)time=0;running=!running;last=performance.now()}}

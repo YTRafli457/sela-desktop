@@ -12,7 +12,9 @@ Tautan di atas membuka rilis publik 0.5.0. Preview 0.5.1 memakai identitas paket
 
 Saat SELA dibuka, aplikasi mencoba membaca sesi media aktif di Windows. Jika belum ada lagu, layar menampilkan petunjuk untuk mulai memutar musik. Buka **Musik** untuk berhenti mengikuti Windows atau mengatur perilaku saat startup. Gunakan Music → Player untuk memilih sesi lain jika ada. English menjadi bahasa awal. Menu tiga titik → Settings → General → Language menyediakan Bahasa Indonesia.
 
-Pencarian otomatis di LRCLIB awalnya nonaktif, termasuk untuk file lokal. Aktifkan melalui **Musik → Cari lirik otomatis di LRCLIB**. Pilihan ini dan pilihan startup disimpan di perangkat. Pencarian manual di **Sinkron lirik** tetap dapat digunakan. Impor berkas .lrc untuk memakai lirik tanpa pencarian online.
+SELA mencari lirik di LRCLIB secara otomatis untuk sesi Windows dan audio lokal dengan judul dan artis. Tidak perlu mengaktifkan pilihan di menu Musik. Pencarian dimulai setelah jeda singkat. Gunakan **Sinkron lirik → Buka file .lrc** untuk langsung memakai lirik sendiri. Memilih file membatalkan pencarian aktif. Metadata yang sudah dikirim tidak dapat ditarik kembali.
+
+Untuk audio lokal, pilih satu audio dan satu .lrc bersamaan di **Musik → Buka file lokal** agar SELA mengutamakan lirik lokal sejak awal. SELA mengingat lirik yang dibuka untuk lagu yang sama selama aplikasi berjalan. Isi file tidak diunggah. Pencarian ulang secara manual mengganti pilihan lokal untuk lagu tersebut.
 
 ## Membuat installer lewat GitHub Actions
 
@@ -33,11 +35,11 @@ Hasil ada di src-tauri/target/release/bundle/nsis. Referensi [prasyarat Tauri](h
 
 ## Uji setelah instalasi
 
-- Putar lagu di Spotify atau pemutar lain. Periksa deteksi otomatis dan pilihan LRCLIB di menu Musik. Uji pindah lagu dengan album berbeda dan album sama, jeda, lanjut, geser posisi dan tutup pemutar.
+- Putar lagu di Spotify atau pemutar lain. Periksa deteksi otomatis dan prioritas file .lrc. Uji pindah lagu dengan album berbeda dan album sama, jeda, lanjut, geser posisi dan tutup pemutar.
 - Pemutar asal tetap mengontrol audio. SELA meminta perintah play, pause, previous, next, seek, repeat atau shuffle melalui sesi Windows sesuai dukungan pemutar. Uji dua sesi bersamaan, termasuk dua tab dari browser yang sama. Volume hanya untuk file lokal. Jika Windows tidak mengirim thumbnail, Sela menampilkan ilustrasi. Pilih sampul sendiri lewat menu tiga titik. Iklan dan beberapa pemutar mungkin tidak menyediakan waktu atau metadata yang akurat.
 - Buka Sinkron untuk memilih LRC atau memperbaiki pencarian. LRC dengan waktu kata memakai penandanya. Tanpa penanda, waktu kata dan huruf hanya perkiraan. Untuk rekaman instrumental, lirik bisa tidak tersedia.
 - Coba Mini dan Selalu di atas. Aktifkan lagi tombol Mini untuk kembali. Lepas Windows mengembalikan demo. Mode File lokal dan Cari musik tetap tersedia.
-- Ketika pencarian otomatis diaktifkan, LRCLIB menerima judul, artis, album bila ada dan durasi. Pencarian manual mengirim informasi yang sama untuk lagu yang dipilih. Pencarian katalog menghubungi Wikimedia Commons. Audio pribadi dan gambar sesi tidak diunggah ke Vercel. Favorit disimpan di perangkat.
+- Saat pencarian otomatis berjalan, LRCLIB menerima judul, artis, album bila ada dan durasi. Pencarian manual mengirim informasi yang sama untuk lagu yang dipilih. Pencarian katalog menghubungi Wikimedia Commons. Audio pribadi dan gambar sesi tidak diunggah ke Vercel. Favorit disimpan di perangkat.
 - Tes JavaScript menggunakan data sintetis. Tes ini tidak menjalankan Windows, WebView2, atau Spotify. Catat judul, nama pemutar, dan selisih waktu jika muncul masalah. Jangan bagikan token atau data login.
 
 ## Studio visual

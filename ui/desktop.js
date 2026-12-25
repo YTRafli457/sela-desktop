@@ -54,12 +54,29 @@ function stopLookup(){
  clearTimeout(autoTimer)
  lookupController?.abort()
 }
+// Only user-selected timed text stays in memory, keyed to this exact session or file.
+const importedLyrics=new Map()
+function saveLyrics(lines){
+ if(!key||key==='idle'||window.selaAd)return
+ importedLyrics.set(key,{lines,duration})
+}
+function useImportedLyrics(){
+ const cached=importedLyrics.get(key)
+ if(!cached||cached.duration&&duration&&Math.abs(cached.duration-duration)>2)return false
+ stopLookup()
+ manualLyrics=true
+ render(cached.lines,'LRC • lokal')
+ return true
+}
 async function lookup(automatic=false){
  stopLookup()
- const v=++version, t=$('titleInput').value.trim(), a=$('nameInput').value.trim().replace(/ - Topic$/i,''), d=duration
+ const v=++version,d=duration
+ // Never send an unfinished edit from the manual correction dialog.
+ const t=(automatic?$('song').textContent:$('titleInput').value).trim()
+ const a=(automatic?$('artist').textContent:$('nameInput').value).trim().replace(/ - Topic$/i,'')
  if(!a||!t)return note('Isi judul dan artis di Sinkron.')
  lookupController=new AbortController()
- automaticSearch=automatic
+ if(!automatic)importedLyrics.delete(key)
  const signal=lookupController.signal
  const queries=[['search',{track_name:matcher.tidy(t),artist_name:a}],['search',{q:matcher.tidy(t)+' '+a}]]
  if(albumName&&d)queries.unshift(['get',{track_name:t,artist_name:a,album_name:albumName,duration:Math.round(d)}])
@@ -81,17 +98,16 @@ async function lookup(automatic=false){
  }
  if(v===version&&!signal.aborted)note(received?'Belum ada lirik yang cocok. Pilih .lrc di Sinkron.':'LRCLIB tidak tersedia. Coba lagi atau buka .lrc.')
 }
-const offlineHint='Aktifkan pencarian lirik di Musik atau buka file .lrc di Sinkron lirik.'
 const waitingHint='Putar musik di Spotify, YouTube Music, atau pemutar Windows lainnya.'
-let automaticSearch=false,pendingReads=0,previousAlbum='',canLookup=false
+let pendingReads=0,previousAlbum=''
 function queueLyrics(){
  clearTimeout(autoTimer)
- if(manualLyrics)return
+ if(manualLyrics||window.selaAd||useImportedLyrics())return
+ lookupController?.abort()
  const v=version
- if(!$('online').checked){note(offlineHint);return}
  note('Menunggu lirik…')
  autoTimer=setTimeout(()=>{
-  if(v===version&&$('online').checked&&!manualLyrics)lookup(true)
+  if(v===version&&!manualLyrics&&!window.selaAd)lookup(true)
  },650)
 }
 function receive(x,now){
@@ -100,7 +116,7 @@ function receive(x,now){
  if(!x){
   if(key!=='idle'){
    stopLookup();key='idle';track('Windows','',0);albumName=''
-   lastCover=oldCover=null;previousAlbum='';canLookup=false
+   lastCover=oldCover=null;previousAlbum=''
    window.document?.body.classList.add('waiting')
    note(waitingHint)
   }
@@ -114,7 +130,7 @@ function receive(x,now){
   lastCover=null;changedAt=now;coverAfter=0
   track(x.title,x.artist,x.duration);albumName=x.album||'';detectGenre(x.genre)
   // A title alone cannot reliably identify an ad. Stay neutral when metadata is sparse.
-  canLookup=!window.selaAd&&(!!x.artist?.trim()||!/^(iklan|advertisement|dengarkan sekarang|listen now|ad break)$/i.test(x.title))
+  const canLookup=!window.selaAd&&(!!x.artist?.trim()||!/^(iklan|advertisement|dengarkan sekarang|listen now|ad break)$/i.test(x.title))
   if(canLookup)queueLyrics()
   else note('Menunggu lagu berikutnya…')
  }
@@ -163,14 +179,13 @@ function followWindows(){
  sessionMessage='';receive(null,0);monitor(epoch)
 }
 function mediaPreferences(){
- const auto=$('autoFollow'),online=$('online'),storageKey='sela.media.v1'
+ const auto=$('autoFollow'),storageKey='sela.media.v1'
  let saved={}
  try{saved=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
  auto.checked=saved.auto!==false
- online.checked=saved.online===true
  function save(){
   try{
-   localStorage.setItem(storageKey,JSON.stringify({auto:auto.checked,online:online.checked}))
+   localStorage.setItem(storageKey,JSON.stringify({auto:auto.checked}))
    $('prefError').hidden=true
   }catch{
    $('prefError').hidden=false
@@ -178,16 +193,6 @@ function mediaPreferences(){
   }
  }
  auto.onchange=save
- online.onchange=()=>{
-  save()
-  if(!online.checked){
-   clearTimeout(autoTimer)
-   if(automaticSearch)lookupController?.abort()
-   if(!manualLyrics&&lyricKind==='status'&&(mode==='win'&&canLookup||mode==='local'&&!stream))note(offlineHint)
-  }else if(!manualLyrics&&lyricKind==='status'&&(mode==='win'&&canLookup||mode==='local'&&!stream&&duration)){
-   queueLyrics()
-  }
- }
  if(!invoke){
   for(const id of ['follow','startOption','sessionInfo','pin','mini'])$(id).hidden=true
   return

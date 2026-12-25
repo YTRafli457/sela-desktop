@@ -40,7 +40,7 @@ Untuk build ini, hasil yang diharapkan pada pemeriksaan tanda tangan adalah **No
 ## Privasi
 
 - SELA membaca metadata sesi media Windows dan menganalisis audio lokal di perangkat. Tidak ada unggahan audio lokal untuk pemeriksaan file atau penandatanganan.
-- Pencarian lirik manual atau otomatis yang diaktifkan pengguna mengirim metadata lagu ke [LRCLIB](https://lrclib.net/). Pencarian otomatis pada Preview awalnya nonaktif.
+- Preview otomatis mencari lirik untuk sesi Windows dan audio lokal yang memiliki judul dan artis. Pencarian otomatis dan manual mengirim metadata lagu ke [LRCLIB](https://lrclib.net/). Pilih audio bersama .lrc untuk memakai file lokal sejak awal.
 - Pencarian katalog dan pemutaran konten pilihan pengguna menghubungi [Wikimedia Commons](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy).
 - Pemeriksaan pembaruan yang diminta pengguna atau diaktifkan saat startup menghubungi [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Tautan situs dan donasi dibuka atas pilihan pengguna.
 - Penghapusan aplikasi tersedia melalui daftar aplikasi terpasang Windows. Simpan cadangan preset yang diinginkan sebelum menghapusnya.

@@ -328,7 +328,7 @@ const Experience=(()=>{
     await updates(status);check.disabled=false
    }
    heading(t('Privacy & credits','Privasi dan kredit'))
-   hint(t('Windows supplies media information. LRCLIB receives song metadata when you search. Local analysis stays on this device.','Windows menyediakan informasi media. LRCLIB menerima metadata saat pencarian. Analisis lokal tetap di perangkat.'))
+   hint(t('Windows supplies media information. SELA automatically sends the title, artist, and available album and duration to LRCLIB when no matching local lyrics are loaded. Local analysis stays on this device.','Windows menyediakan informasi media. Tanpa lirik lokal yang cocok, SELA otomatis mengirim judul, artis, serta album dan durasi yang tersedia ke LRCLIB. Analisis lokal tetap di perangkat.'))
    hint('Tauri · WebView2 · Space Grotesk · DM Sans · LRCLIB · Wikimedia Commons')
   }
   panel.scrollTop=0

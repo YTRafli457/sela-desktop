@@ -216,7 +216,9 @@ const {pathToFileURL}=require('node:url')
  // Check the startup flow without opening any real player or calling LRCLIB.
  const metadataRequests=[]
  p.on('request',r=>{if(r.url().startsWith('https://lrclib.net/'))metadataRequests.push(r.url())})
- await p.route('https://lrclib.net/**',route=>route.abort())
+ await p.route('https://lrclib.net/**',route=>route.fulfill({
+  headers:{'Access-Control-Allow-Origin':'*'},json:[{trackName:'Track A',artistName:'Demo',duration:30,albumName:'One',syncedLyrics:'[00:00]Automatic test'}]
+ }))
  await p.addInitScript(()=>{
   window.testMedia=null
   window.transportLog=[]
@@ -258,7 +260,10 @@ const {pathToFileURL}=require('node:url')
  assert.deepEqual(await p.evaluate(()=>window.transportLog),['play','next'])
  assert.equal(await p.locator('#previous').isVisible(),false)
  await click('#musicMenu')
- assert.equal(await p.locator('#online').isChecked(),false)
+ assert.equal(await p.locator('#online').count(),0)
+ assert.equal(await p.locator('#phrase').innerText(),'Automatic test')
+ assert.equal(metadataRequests.length,1)
+ assert.equal(new URL(metadataRequests[0]).searchParams.get('track_name'),'Track A')
  assert.equal(await p.locator('#autoFollow').isChecked(),true)
  await p.locator('#autoFollow').uncheck()
  await shot('preferences')
@@ -271,10 +276,12 @@ const {pathToFileURL}=require('node:url')
  assert.equal(await p.locator('#echoLayer div').count(),4)
  assert.equal(await p.locator('#phrase').innerText(),'Example A')
  await shot('vocal')
+ assert.equal(metadataRequests.length,1)
  await p.evaluate(()=>{window.testMedia={app:'Player',title:'Advertisement',artist:'',duration:15,position:0,playing:true}})
  await p.locator('#breakView').waitFor()
  await p.waitForTimeout(470)
  await shot('ad')
+ assert.equal(metadataRequests.length,1)
  assert(await mark.evaluate(el=>{
   const a=el.getBoundingClientRect(),b=document.querySelector('.pulseRing').getBoundingClientRect()
   return Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)<3
@@ -288,7 +295,22 @@ const {pathToFileURL}=require('node:url')
  await p.setViewportSize({width:1130,height:780})
  await p.locator('.demoHint').waitFor()
  assert.equal(await p.locator('#song').textContent(),'Selepas Senja')
- assert.deepEqual(metadataRequests,[])
+ assert(metadataRequests.every(url=>['Track A','Track B'].includes(new URL(url).searchParams.get('track_name'))))
+ // One silent WAV + LRC in the same picker must not start any metadata request.
+ const bytes=Buffer.alloc(16044)
+ bytes.write('RIFF');bytes.writeUInt32LE(bytes.length-8,4);bytes.write('WAVEfmt ',8)
+ bytes.writeUInt32LE(16,16);bytes.writeUInt16LE(1,20);bytes.writeUInt16LE(1,22)
+ bytes.writeUInt32LE(8000,24);bytes.writeUInt32LE(16000,28);bytes.writeUInt16LE(2,32)
+ bytes.writeUInt16LE(16,34);bytes.write('data',36);bytes.writeUInt32LE(bytes.length-44,40)
+ const before=metadataRequests.length
+ await p.locator('#file').setInputFiles([
+  {name:'Artist - Sample.wav',mimeType:'audio/wav',buffer:bytes},
+  {name:'Sample.lrc',mimeType:'text/plain',buffer:Buffer.from('[00:00]Local pair')}
+ ])
+ await p.waitForFunction(()=>document.getElementById('phrase').innerText==='Local pair')
+ await p.waitForTimeout(850)
+ assert.equal(metadataRequests.length,before)
+ console.log('Automatic LRCLIB mock and paired local audio + lyrics passed')
  // Three isolated Edge pages share the real BroadcastChannel. Only the native monitor API is stubbed.
  const context=await browser.newContext({viewport:{width:900,height:560}})
  const path=require('node:path')
@@ -339,6 +361,7 @@ const {pathToFileURL}=require('node:url')
  // A session available immediately on boot must not produce a second welcome.
  const start=await browser.newPage({viewport:{width:900,height:580}})
  start.on('pageerror',e=>errors.push(e.message))
+ await start.route('https://lrclib.net/**',route=>route.fulfill({json:[]}))
  await start.addInitScript(()=>{
   window.__TAURI__={core:{invoke:async cmd=>cmd==='media_sources'||cmd==='screens'?[]:{title:'Demo session',artist:'Artist',app:'Player',duration:60,position:1,playing:true}}}
  })
