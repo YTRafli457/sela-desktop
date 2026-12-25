@@ -104,7 +104,7 @@ window.FocusView=(()=>{
   if(calm&&settings.look==='mix')which='marker'
   stage.dataset.effect=which
   active=-2;hot=null;copies.replaceChildren();phrase.replaceChildren()
-  const status=$('badge').textContent==='Sela'||$('badge').textContent.includes('tanpa lirik')
+  const status=lyricKind!=='lyrics'
   $('notice').textContent=status?(rows[0]?.[1]||''):''
   if(!row){if(!status&&!zen&&rows.length&&i<0)$('notice').textContent='···';return}
   if(which==='still')phrase.textContent=row[1]
@@ -155,7 +155,7 @@ window.FocusView=(()=>{
   }else if(mode!=='demo'&&demo)demo.remove()
   trackShift=o.wordShift
   if(safe!==calm){calm=safe;body.classList.toggle('calm',calm);rainDirty=true;stamp=''}
-  const missing=!row||$('badge').textContent==='Sela'||$('badge').textContent.includes('tanpa lirik')||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1].trim())||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
+  const missing=!row||!row[1].trim()||lyricKind!=='lyrics'||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1].trim())||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
   const signature=i+':'+missing+':'+settings.look
   if(stamp!==signature||track!==generation||rows!==cache){
    stamp=signature;track=generation;cache=rows

@@ -4,6 +4,14 @@
 
 SELA menampilkan lirik tersinkron, sampul dari sesi media Windows, dan animasi layar penuh. Aplikasi ini dibangun dengan Rust dan Tauri 2. Pengujian otomatis belum mencakup instalasi di PC fisik. Tidak perlu PowerShell, server lokal, atau login Spotify untuk membaca sesi media. Windows perlu WebView2 dan pemutar yang membagikan informasi media.
 
+## Pengembangan 0.5.1 Beta
+
+Tautan di atas membuka rilis publik 0.5.0. Cabang pengembangan ini masih memakai nomor paket 0.5.0. Jangan gunakan hasil build cabang ini untuk menggantikan rilis publik.
+
+Saat SELA dibuka, aplikasi mencoba membaca sesi media aktif di Windows. Jika belum ada lagu, layar menampilkan petunjuk untuk mulai memutar musik. Buka **Musik** untuk berhenti mengikuti Windows atau mengatur perilaku saat startup. SELA mengikuti sesi yang dipilih Windows. Pemilihan di antara beberapa pemutar belum tersedia.
+
+Pencarian otomatis di LRCLIB awalnya nonaktif, termasuk untuk file lokal. Aktifkan melalui **Musik → Cari lirik otomatis di LRCLIB**. Pilihan ini dan pilihan startup disimpan di perangkat. Pencarian manual di **Sinkron lirik** tetap dapat digunakan. Impor berkas .lrc untuk memakai lirik tanpa pencarian online.
+
 ## Membuat installer lewat GitHub Actions
 
 1. Fork repositori ini lalu aktifkan GitHub Actions pada fork milikmu.
@@ -23,11 +31,11 @@ Hasil ada di src-tauri/target/release/bundle/nsis. Referensi [prasyarat Tauri](h
 
 ## Uji setelah instalasi
 
-- Putar lagu di Spotify atau pemutar lain. Klik Ikuti Windows dan tinjau pilihan LRCLIB. Uji pindah lagu dengan album berbeda dan album sama, jeda, lanjut, geser posisi dan tutup pemutar.
+- Putar lagu di Spotify atau pemutar lain. Periksa deteksi otomatis dan pilihan LRCLIB di menu Musik. Uji pindah lagu dengan album berbeda dan album sama, jeda, lanjut, geser posisi dan tutup pemutar.
 - Pemutar asal tetap mengontrol audio. Sela hanya membaca sesi Windows yang sedang aktif. Jika Windows tidak mengirim thumbnail, Sela menampilkan ilustrasi. Pilih sampul sendiri lewat menu tiga titik. Iklan dan beberapa pemutar mungkin tidak menyediakan waktu atau metadata yang akurat.
 - Buka Sinkron untuk memilih LRC atau memperbaiki pencarian. LRC dengan waktu kata memakai penandanya. Tanpa penanda, waktu kata dan huruf hanya perkiraan. Untuk rekaman instrumental, lirik bisa tidak tersedia.
 - Coba Mini dan Selalu di atas. Aktifkan lagi tombol Mini untuk kembali. Lepas Windows mengembalikan demo. Mode File lokal dan Cari musik tetap tersedia.
-- Ketika pencarian otomatis diaktifkan, LRCLIB menerima judul, artis, album bila ada dan durasi. File lokal memakai pencarian otomatis sesuai versi web. Pencarian katalog menghubungi Wikimedia Commons. Audio pribadi dan gambar sesi tidak diunggah ke Vercel. Favorit disimpan di perangkat.
+- Ketika pencarian otomatis diaktifkan, LRCLIB menerima judul, artis, album bila ada dan durasi. Pencarian manual mengirim informasi yang sama untuk lagu yang dipilih. Pencarian katalog menghubungi Wikimedia Commons. Audio pribadi dan gambar sesi tidak diunggah ke Vercel. Favorit disimpan di perangkat.
 - Tes JavaScript menggunakan data sintetis. Tes ini tidak menjalankan Windows, WebView2, atau Spotify. Catat judul, nama pemutar, dan selisih waktu jika muncul masalah. Jangan bagikan token atau data login.
 
 ## Studio visual

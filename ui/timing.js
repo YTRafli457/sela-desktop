@@ -5,7 +5,9 @@ const SelaTiming=(()=>{
   for(const line of txt.split(/\r?\n/)){
    const stamps=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)]
    let raw=line.replace(/\[.*?\]/g,'').trim(),plain=raw.replace(/<\d+:\d+(?:\.\d+)?>/g,'').trim()
-   if(!plain)continue
+   // Preserve timed rests, including [instrumental], instead of extending the last line.
+   if(!stamps.length)continue
+   if(!plain&&!/^\s*(?:\[\d+:\d+(?:\.\d+)?\]\s*)+(?:\[instrumental\])?\s*$/i.test(line))continue
    for(const m of stamps){
     let start=stamp(m[1],m[2])-offset
     const tags=[...raw.matchAll(/<(\d+):(\d+(?:\.\d+)?)>/g)]
@@ -48,7 +50,7 @@ const SelaTiming=(()=>{
   let pool=list.filter(x=>!history.slice(-Math.min(2,list.length-1)).includes(x))
   if(!pool.length)pool=list
   let sum=pool.reduce((s,x)=>s+(weight[x]||1),0)*rand(key)
-  return pool.find(x=>(sum-=weight[x]||1)<0)||pool[0]
+  return pool.find(x=>(sum-=weight[x]||1)<0)??pool[0]
  }
  function normalizeShift(v){return Number.isFinite(v)?Math.max(-20,Math.min(20,Math.round(v*10)))/10:0}
  function adjust(t,v){return (t*1000+Math.round(normalizeShift(v)*1000))/1000}

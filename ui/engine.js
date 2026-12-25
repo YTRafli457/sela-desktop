@@ -6,7 +6,7 @@ const Immersive=(()=>{
  const noise=document.createElement('canvas');noise.width=noise.height=120
  const ng=noise.getContext('2d')
  for(let i=0;i<2600;i++){ng.fillStyle=i%2?'black':'white';ng.fillRect(Math.random()*120,Math.random()*120,1,1)}
- let viewW=1,viewH=1
+ let viewW=1,viewH=1,sections=[]
  const style=()=>Studio.config
  document.fonts.load('700 56px "Space Grotesk"').then(()=>{if(open)resize()})
  document.fonts.load('700 56px "DM Sans"').then(()=>{if(open)resize()})
@@ -209,6 +209,10 @@ const Immersive=(()=>{
    $('previewPlay').textContent=running?'Ⅱ':'▶'
   }
   if(trackID!==generation||previous!==rows||revision!==Studio.rev){
+   if(previous!==rows){
+    sections=new Uint32Array(rows.length)
+    for(let j=1;j<rows.length;j++)sections[j]=sections[j-1]+(rows[j][0]-rows[j-1][0]>6?1:0)
+   }
    trackID=generation;previous=rows;revision=Studio.rev;history={};beats=0;token='';resize()
   }
   if(prior===t&&lastKey&&serial===shown&&!(Studio.pic===$('film')&&running))return
@@ -218,14 +222,14 @@ const Immersive=(()=>{
   const a=o.react&&mode==='local'&&!stream?SelaAudio.measure(audioEl,time):{active:false}
   if(a.onset){beats++;lastBeat=t}
   let idx=locate(rows,t),row=rows[idx],until=rows[idx+1]?.[0]??(duration||t+5)
-  let blank=!row||$('badge').textContent==='Sela'||$('badge').textContent.includes('tanpa lirik')||!row[1].trim()||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1])||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
+  let blank=!row||lyricKind!=='lyrics'||!row[1].trim()||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1])||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
   let changed=line!==idx||!lastKey
   line=idx
   if(changed)layout=null
   const seq=blank?[]:layout?.list||words(row,until,a.bpm)
   const active=locate(seq,t+o.wordShift)
   const sequence=idx*101+Math.max(0,active)
-  const section=rows.slice(1,idx+1).reduce((n,x,j)=>n+(x[0]-rows[j][0]>6?1:0),0)
+  const section=sections[idx]??0
   const letter=seq[active]?Math.floor(clamp((t-seq[active][0])/Math.max(.05,(seq[active+1]?.[0]??until)-seq[active][0]))*seq[active][1].length):0
   let trigger=({Song:0,Line:idx,Word:sequence,Letter:sequence+'-'+letter,Interval:Math.floor(t/o.interval),Section:section,Beat:a.active?beats:idx,Beats:a.active?Math.floor(beats/o.interval):idx})[o.trigger]
   let signature=o.seed+'|'+$('song').textContent+'|'+(o.random?trigger:idx)

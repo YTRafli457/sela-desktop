@@ -5,7 +5,7 @@ const select=xs=>matcher.choose(xs,'Tiba (Official Video)','Artis',90,'Satu')
 assert.equal(select([{...item,duration:203},{...item,artistName:'Lain'}]),undefined)
 assert.equal(select([{...item,albumName:'Lain'},item]),item)
 let nodes={},covers=[],count=0
-const context={matcher,window:{},$:id=>nodes[id]??={value:'',oninput(){},checked:false},performance,clearTimeout,setTimeout,mode:'win',time:0,key:'',epoch:1,version:0,custom:false,track(){count++},detectGenre(){},note(){},displayCover(c){covers.push(c)}}
+const context={matcher,window:{},$:id=>nodes[id]??={value:'',oninput(){},checked:false},performance,clearTimeout,setTimeout,manualLyrics:false,mode:'win',time:0,key:'',epoch:1,version:0,custom:false,track(){count++},detectGenre(){},note(){},displayCover(c){covers.push(c)}}
 vm.runInNewContext(fs.readFileSync('ui/desktop.js','utf8'),context)
 let x={app:'Player',title:'A',artist:'B',position:22,playing:true,cover:'one'}
 context.receive(x,100);context.receive({...x,title:'C'},500)
@@ -44,3 +44,107 @@ doc.getElementById('genre').options=[{}]
 vm.runInNewContext(code,{Audio:class{},document:doc,window:{},matchMedia:()=>({matches:false}),performance,requestAnimationFrame(){}})
 assert.equal(registry.song.textContent,'Selepas Senja')
 console.log('OK: player startup')
+
+// Exercise the actual player + desktop bridge using synthetic snapshots, no network or media.
+async function desktopChecks(){
+ const pending=new Map(),storage=new Map(),requests=[],fetches=[]
+ const bodyClasses=new Set()
+ const body={removeAttribute(){},classList:{
+  add:k=>bodyClasses.add(k),remove:k=>bodyClasses.delete(k),
+  toggle:(k,on)=>on?bodyClasses.add(k):bodyClasses.delete(k)
+ }}
+ const audio={...elem(),pause(){},load(){},removeAttribute(){}}
+ const ids={audio,modal:{close(){}},genre:{...elem(),options:[{}]}}
+ const document={...doc,body,getElementById:id=>ids[id]??=elem()}
+ const invoke=(name,args)=>new Promise(resolve=>requests.push({name,args,resolve}))
+ const env=vm.createContext({
+  window:{document,__TAURI__:{core:{invoke}}},document,Audio:class{},
+  localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
+  matchMedia:()=>({matches:false}),performance,requestAnimationFrame(){},
+  setTimeout:(f,ms)=>{pending.set(f,ms);return f},clearTimeout:f=>pending.delete(f),
+  fetch:(_,options)=>new Promise(resolve=>fetches.push({signal:options.signal,resolve})),
+  AbortController,AbortSignal,URLSearchParams
+ })
+ const run=s=>vm.runInContext(s,env)
+ const flush=()=>new Promise(resolve=>setImmediate(resolve))
+ const fire=ms=>{
+  const found=[...pending].filter(([,delay])=>delay===ms)
+  assert.equal(found.length,1,'timer '+ms)
+  const fn=found[0][0]
+  pending.delete(fn);fn()
+ }
+ run(code)
+ await flush()
+ assert.equal(run('mode'),'win')
+ assert(bodyClasses.has('waiting'))
+ assert.equal(ids.online.checked,false)
+ assert.equal(requests[0].name,'current_media')
+ assert.equal(requests[0].args.wantCover,true)
+ const one={title:'Track A',artist:'Artist',album:'A',duration:60,position:3,playing:true}
+ requests[0].resolve(one);await flush()
+ assert.equal(ids.song.textContent,one.title)
+ assert.deepEqual([...pending.values()],[500])
+ assert.equal(fetches.length,0)
+ assert(!bodyClasses.has('waiting'))
+ ids.online.checked=true;ids.online.onchange()
+ assert.equal(JSON.parse(storage.get('sela.media.v1')).online,true)
+ fire(650);await flush()
+ assert.equal(fetches.length,1)
+ ids.online.checked=false;ids.online.onchange()
+ assert(fetches[0].signal.aborted)
+ fetches[0].resolve({ok:true,json:async()=>[]});await flush()
+ assert.equal(fetches.length,1)
+ ids.online.checked=true;ids.online.onchange()
+ run("render([[0,'Old line']],'LRC')")
+ const covers=[]
+ env.displayCover=src=>covers.push(src)
+ env.receive({...one,cover:'first'},100)
+ const two={...one,title:'Track B',album:'B',cover:'first'}
+ env.receive(two,200)
+ assert.equal(run('lyricKind'),'status')
+ assert.notEqual(run('rows[0][1]'),'Old line')
+ env.receive(two,3900)
+ assert.deepEqual(covers,['first'])
+ env.receive({...two,cover:'second'},4000)
+ assert.deepEqual(covers,['first','second'])
+ env.receive({...two,title:'Track C',cover:'second'},4100)
+ env.receive({...two,title:'Track C',cover:'second'},8000)
+ assert.equal(covers.at(-1),'second')
+ assert.equal(covers.length,3)
+ await ids.lrc.onchange({target:{files:[{text:async()=>'[00:00]User line'}]}})
+ env.queueLyrics()
+ assert.equal(run('rows[0][1]'),'User line')
+ assert.deepEqual([...pending.values()],[500])
+ fire(500);await flush()
+ fire(8000);await flush()
+ assert.equal(run('running'),false)
+ assert.deepEqual([...pending.values()],[3000])
+ fire(3000);await flush()
+ requests[2].resolve({...two,title:'Track C',position:12});await flush()
+ requests[1].resolve(one);await flush()
+ assert.equal(ids.song.textContent,'Track C')
+ assert.equal(run('time'),12)
+ assert.equal(run('rows[0][1]'),'User line')
+ assert.deepEqual([...pending.values()],[500])
+ fire(500);await flush();fire(8000);await flush()
+ fire(3000);await flush();fire(8000);await flush()
+ fire(3000);await flush()
+ assert.equal(run('pendingReads'),2)
+ assert.equal(requests.length,5)
+ requests[3].resolve(one);await flush()
+ fire(3000);await flush()
+ ids.follow.onclick()
+ requests[4].resolve(one);requests[5].resolve(two);await flush()
+ assert.equal(run('mode'),'demo')
+ assert.equal(pending.size,0)
+ ids.autoFollow.checked=false;ids.autoFollow.onchange()
+ env.mediaPreferences()
+ assert.equal(run('mode'),'demo')
+ assert.equal(ids.online.checked,true)
+ ids.online.checked=false;ids.online.onchange()
+ run("change('local');track('Local','Artist',30);queueLyrics()")
+ assert.equal(pending.size,0)
+ assert.equal(fetches.length,1)
+ console.log('OK: Windows startup, privacy, covers, LRC priority, bounded retries and disconnect')
+}
+desktopChecks().catch(e=>{console.error(e);process.exitCode=1})

@@ -34,12 +34,11 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
 .mini #song,.mini #artist{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:16px;margin:0}
 .mini #screen{height:85px;mask-image:none}.mini #screen p{font-size:19px}.mini footer,.mini header{padding:5px 3vw}.mini #play{width:32px;height:32px}.mini #lines{transform:none!important;height:auto}
 </style><link rel="stylesheet" href="immersive.css">
-<dialog id="confirmWin"><h2>Ikuti pemutar Windows</h2><small>Sela membaca sesi media aktif untuk menampilkan judul, artis, waktu, dan sampul. Kendalikan musik di aplikasi asal.</small><label class="row"><input type="checkbox" id="online" style="width:auto" checked>Cari lirik di LRCLIB dengan judul, artis, album dan durasi</label><button id="startWin">Mulai</button><button data-action="close">Batal</button></dialog>
 <link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="studio.css">
 <div id="focusStage">
  <canvas id="rain" aria-hidden="true" hidden></canvas>
  <div id="verse"><div id="copies" aria-hidden="true"></div><div id="phrase"></div></div>
- <div id="notice"></div>
+ <div id="notice" role="status"></div>
 </div>
 <header>
  <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-9 5 18 3-9h5" stroke-width="2.8"/></svg>sela</b>
@@ -57,6 +56,11 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
  <button id="browse">Cari musik</button>
  <button id="source">Tautan &amp; sampul</button>
  <small id="status"></small>
+ <label id="startOption"><input type="checkbox" id="autoFollow"> Ikuti Windows saat SELA dibuka</label>
+ <small id="sessionInfo">SELA membaca judul, artis, posisi, dan sampul dari sesi media aktif di perangkat ini.</small>
+ <label><input type="checkbox" id="online" aria-describedby="onlineInfo"> Cari lirik otomatis di LRCLIB</label>
+ <small id="onlineInfo">Untuk Windows dan file lokal. Pencarian mengirim judul, artis, serta album dan durasi jika tersedia.</small>
+ <small id="prefError" role="status" hidden></small>
 </div>
 <div class="sheet" id="timeBox" popover><div class="clockMount"></div></div>
 <div class="sheet" id="moreBox" popover>
@@ -96,8 +100,8 @@ header{flex-wrap:wrap;gap:7px;padding:14px 3vw}header button{font-size:13px;padd
 <dialog id="library"><div class="row"><h2>Jelajah musik</h2><button data-action="close" aria-label="Tutup">×</button></div>
 <small>Streaming gratis · Domain publik dan CC0</small>
 <form id="find" class="row"><input type="search" id="query" aria-label="Cari rekaman" placeholder="Judul atau komposer" maxlength="80"><button>Cari</button></form>
-<button id="favorites" aria-pressed="false">♡ Favorit saya</button><small id="resultMsg" role="status"></small><div id="results"></div></dialog><dialog id="modal"><button data-action="close">Tutup ×</button><div id="sources"><button id="manualCover" data-action="picture">Pilih sampul sendiri</button><input type="file" id="picture" style="display:none" accept="image/jpeg,image/png,image/webp"><button data-action="file">Pilih audio dari perangkat</button><input hidden style="display:none" id="file" type="file" accept="audio/*"><small>File diputar di perangkatmu. Pencarian lirik mengirim judul dan artis ke LRCLIB.</small><input id="url" placeholder="Link Spotify, YouTube, atau Apple Music"><button id="go">Buka di pemutar asli ↗</button><small id="error"></small><button data-action="reload">Kembali ke demo visual</button></div>
-<div id="settings"><small>Sesuaikan pencarian LRCLIB</small><input id="titleInput" placeholder="Judul"><input id="nameInput" placeholder="Artis"><button id="search">Perbarui poster & cari lirik</button><button data-action="lrc">Buka file .lrc</button><input style="display:none" id="lrc" type="file" accept=".lrc,.txt"><div class="clockMount"></div></div></dialog>
+<button id="favorites" aria-pressed="false">♡ Favorit saya</button><small id="resultMsg" role="status"></small><div id="results"></div></dialog><dialog id="modal"><button data-action="close">Tutup ×</button><div id="sources"><button id="manualCover" data-action="picture">Pilih sampul sendiri</button><input type="file" id="picture" style="display:none" accept="image/jpeg,image/png,image/webp"><button data-action="file">Pilih audio dari perangkat</button><input hidden style="display:none" id="file" type="file" accept="audio/*"><small>File diputar di perangkatmu. Atur pencarian otomatis LRCLIB di menu Musik.</small><input id="url" placeholder="Link Spotify, YouTube, atau Apple Music"><button id="go">Buka di pemutar asli ↗</button><small id="error"></small><button data-action="reload">Kembali ke demo visual</button></div>
+<div id="settings"><small>Pencarian manual mengirim judul, artis, serta album dan durasi jika tersedia ke LRCLIB. Pilih .lrc untuk memakai lirik lokal.</small><input id="titleInput" placeholder="Judul"><input id="nameInput" placeholder="Artis"><button id="search">Perbarui poster & cari lirik</button><button data-action="lrc">Buka file .lrc</button><input style="display:none" id="lrc" type="file" accept=".lrc,.txt"><div class="clockMount"></div></div></dialog>
 <dialog id="preview"><small id="posterInfo" aria-live="polite"></small><img id="proof" alt="Pratinjau poster lagu" style="display:block;width:100%;max-height:60svh;object-fit:contain"><button data-action="close">Tutup ×</button><a id="save">Unduh PNG • 1080 × 1350</a><small>Atau klik kanan / tekan lama poster untuk menyimpan gambar.</small></dialog><audio id="audio"></audio>
 <input id="offset" type="hidden" value="0">
 <div id="immersive" hidden>
