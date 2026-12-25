@@ -34,6 +34,10 @@ window.SelaLanguage=(()=>{
  }
  function apply(){
   document.querySelectorAll('header,.sheet,#modal,#library,#preview,#visualPanel,#deck,.transport,#notice,.demoHint').forEach(tree)
+  // "Style" also means "Gaya" in Studio. Keep the quick panel and toolbar consistent.
+  for(const el of document.querySelectorAll('#lookMenu span,#lookBox .styleHeading strong')){
+   el.textContent=Experience.t('Style','Tema')
+  }
   if(lyricKind==='status'&&rows[0]&&rows[0][1]!==translate(rows[0][1]))note(translate(rows[0][1]))
   LyricClock.set(Number($('offset').value))
  }

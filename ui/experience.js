@@ -65,13 +65,39 @@ const Experience=(()=>{
  }
  function position(){
   const box=$('markSpot').getBoundingClientRect()
+  if(ad){
+   const ring=$('breakView').querySelector('.pulseRing')
+   const style=$('markSpot').style
+   style.setProperty('--breakX',(ring.offsetLeft+ring.offsetWidth/2-box.left-box.width/2)+'px')
+   style.setProperty('--breakY',(ring.offsetTop+ring.offsetHeight/2-box.top-box.height/2)+'px')
+   style.setProperty('--breakScale',ring.offsetWidth*.68/box.width)
+  }
   const offset=Math.min(innerHeight*.162,138)
   const style=$('markSpot').style
   style.setProperty('--mx',(innerWidth/2-box.left-box.width/2)+'px')
   style.setProperty('--my',(innerHeight/2-offset-box.top-box.height/2)+'px')
   style.setProperty('--ms',Math.min(5,innerHeight/157,innerWidth/113))
  }
- let introStarted=0
+ // All states share one SVG in the original header slot. Only schedule changes of expression.
+ let introStarted=0,pose='',moodTimer,returnAfter=0,hadTrack=false
+ function livingLogo(next){
+  if(pose===next)return
+  pose=next
+  clearTimeout(moodTimer)
+  const mark=$('livingMark')
+  mark.dataset.mood=''
+  if(next!=='idle'&&next!=='corner')return
+  const idle=next==='idle'
+  const sequence=idle?[['smile',2200],['',6200],['wave',2650],['',8200]]:
+   [['wave',2750],['',9300],['smile',2500],['',7500],['blink',1950],['',11300]]
+  let index=0
+  function step(){
+   const [mood,duration]=sequence[index++%sequence.length]
+   mark.dataset.mood=mood
+   moodTimer=setTimeout(step,duration)
+  }
+  moodTimer=setTimeout(step,idle?4700:5600)
+ }
  function finish(){
   body.classList.remove('intro')
   clearTimeout(bootTimer)
@@ -93,7 +119,13 @@ const Experience=(()=>{
   }
   // Give an already-running Windows session a short hello. The transport keeps playing.
   if(body.classList.contains('intro')&&(!intro||(!waiting&&performance.now()-introStarted>=1880)))finish()
-  const wait=waiting||body.classList.contains('intro')
+  // Ignore short gaps between Windows sessions. The full intro runs only once.
+  if(!windows||!waiting){
+   returnAfter=0
+   hadTrack=windows
+  }else if(hadTrack&&!returnAfter)returnAfter=performance.now()+2600
+  const opening=body.classList.contains('intro')
+  const wait=opening||(waiting&&performance.now()>=returnAfter)
   if(wait!==lastGreeting){
    lastGreeting=wait
    if(wait)position()
@@ -103,7 +135,10 @@ const Experience=(()=>{
   if(inBreak!==ad){
    ad=inBreak;$('breakView').hidden=!ad
    body.classList.toggle('onBreak',ad)
+   if(ad&&!out)position()
   }
+  const still=!focus||!p.living||$('lessMotion').checked||reduced.matches||Studio.config.reduce||Studio.config.safe||inBreak||opening
+  if(!out)livingLogo(still?'off':wait?'idle':'corner')
   if(lastMode!==mode){lastMode=mode;$('localVolume').hidden=mode!=='local'}
  }
  $('skipIntro').onclick=finish

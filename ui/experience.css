@@ -1,9 +1,18 @@
 /* The spectrum stays in its original header slot, even at the center of the welcome. */
 #markSpot{position:relative;display:block;flex:0 0 28px;width:28px;height:28px}
-#livingMark{display:block;overflow:visible;transform-origin:center;transition:transform .85s cubic-bezier(.22,.76,.17,1),color .6s}
+#livingMark{display:block;overflow:visible;transform-origin:center;transition:transform .86s cubic-bezier(.45,0,.18,1),color .6s,filter .56s,translate .35s}
 #face,#palm,#sleep,.greeting .wordmark,.greeting footer{opacity:0}
 .greeting footer{visibility:hidden}
-body.focus:not(.onBreak)>header{z-index:4}
+body.focus>header{z-index:4}
+.onBreak #livingMark #gesture{transform:scale(.96)}
+.wordmark{transition:opacity .22s .78s,transform .35s}
+:is(.greeting,.onBreak) .wordmark{opacity:0;transition-delay:0s}
+body:not(.greeting) #markSpot:has([data-mood=wave])+.wordmark{transform:translateX(14px)}
+body.onBreak #livingMark{transform:translate(var(--breakX),var(--breakY)) scale(var(--breakScale));color:#1d143d}
+body:not(.greeting) #greeting{opacity:0;transition:opacity .18s}
+body.greeting #focusStage,body.onBreak #focusStage{opacity:0}
+#focusStage{transition:opacity .45s}
+
 body.firstPaint #livingMark,body.firstPaint #welcome,body.firstPaint #face,body.firstPaint .wordmark{transition:none}
 body.intro #livingMark{animation:awaken 1.65s both}
 @keyframes awaken{
@@ -19,9 +28,20 @@ body.greeting:not(.intro,.staticLogo) #livingMark{animation:breathe 4.5s ease-in
 .intro #waitMusic{animation:rise .66s 2.77s both}
 .intro #skipIntro{z-index:3}
 
-#face,.wordmark,#palm{transition:opacity .45s}
-body.greeting #livingMark{transform:translate(var(--mx),var(--my)) scale(var(--ms));color:#e5dcff;filter:drop-shadow(0 1px 4px #bf8fff73)}
-.greeting #face{opacity:1}
+#face,#palm{transition:opacity .37s}
+#face{transform-origin:12px 12px;transform:scale(.88);transition:opacity .35s,transform .5s}
+#gesture{transform-origin:12px 12px;transition:transform .6s cubic-bezier(.22,.84,.32,1.25)}
+#livingMark[data-mood=wave] #gesture{transform:rotate(-6deg) scale(1.05)}
+#livingMark[data-mood=smile] #gesture{transform:rotate(5deg) scale(1.04)}
+#livingMark[data-mood]:not([data-mood=""]) #face,.greeting #face{opacity:1;transform:scale(1)}
+#livingMark[data-mood]:not([data-mood=""]) #eyes{animation:happyBlink 1.25s ease-in-out}
+#livingMark[data-mood=wave] #palm{animation:wave 2.24s .21s ease-in-out both}
+#livingMark[data-mood=smile] #smile{transform:scale(1.14)}
+#smile{transition:transform .42s}
+body:not(.greeting,.onBreak,.staticLogo,.calm) #spectrum{transform-origin:12px 12px;animation:logoBreath 4.8s ease-in-out infinite}
+@keyframes logoBreath{50%{scale:1.035}}
+
+body.greeting #livingMark{transform:translate(var(--mx),var(--my)) scale(var(--ms));color:#e5dcff;filter:drop-shadow(0 1px 4px color-mix(in srgb,var(--mark) 26%,#bf8fff47))}
 .greeting #eyes{animation:blink 6s ease-in-out 3s infinite}
 #eyes,#smile,#palm{transform-box:fill-box;transform-origin:center}
 #palm{transform-origin:center bottom}
@@ -29,7 +49,6 @@ body.greeting #livingMark{transform:translate(var(--mx),var(--my)) scale(var(--m
 .intro #sleep{animation:closeEyes .4s .56s both}
 .intro #eyes{animation:openEyes .42s .64s both}
 .intro #smile{animation:openEyes .42s .91s both}
-body:not(.greeting,.staticLogo,.calm) #face{animation:expression 23s ease-in-out 10s infinite}
 .staticLogo #face,.staticLogo #palm{display:none}
 #breakView,#welcome{position:fixed;inset:0;overflow:hidden;isolation:isolate;text-align:center}
 #welcome{z-index:2;opacity:0;visibility:hidden;transition:opacity .54s ease,visibility 0s .54s}
@@ -46,14 +65,14 @@ body:not(.greeting,.staticLogo,.calm) #face{animation:expression 23s ease-in-out
 #tagline{font-size:clamp(15px,2.6vh,30px);color:#e6d4ff;margin:1.6vh auto;letter-spacing:-.025em}
 #prompt{font-size:clamp(12px,1.85vh,20px);color:#c4bedb;margin:2.8vh auto;max-width:36em;line-height:1.4;text-wrap:balance}
 .greeting #notice,.onBreak #notice,.inShow #welcome,.inShow #breakView,.zen #welcome{display:none}
-.greeting .hi,#skipIntro{display:none}
+.hi,#skipIntro{display:none}
 .intro .hi{display:block;position:absolute;inset:0;animation:hi 1.02s ease 1.24s both;font:700 clamp(30px,7vh,92px) var(--heading);letter-spacing:-.06em}
 .intro #greetTitle{animation:rise .72s 2.2s both}
 .intro #tagline{animation:rise .6s 2.38s both}
 .intro #prompt{animation:rise .6s 2.55s both}
 .intro #skipIntro{display:inline-block;position:fixed;right:4vw;bottom:4vh;color:#fff;font-size:13px;background:#211a3977}
+@keyframes happyBlink{0%,62%,86%,100%{transform:scaleY(1)}73%{transform:scaleY(.06)}}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
-@keyframes expression{0%,11%,100%{opacity:0}2%,8%{opacity:1}}
 @keyframes closeEyes{from{opacity:1}to{opacity:0}}
 @keyframes openEyes{from{opacity:0;transform:scaleY(.1)}to{opacity:1;transform:scaleY(1)}}
 @keyframes wave{0%,100%{opacity:0;transform:translateY(2px) rotate(-25deg)}18%,54%,88%{opacity:1;transform:rotate(17deg)}36%,72%{opacity:1;transform:rotate(-14deg)}}
@@ -218,7 +237,8 @@ body.output.onBreak #breakView:not([hidden]){display:grid}
 }
 #options p{margin:5px auto 13px}
 #options .updateNotice{font-size:13px;display:grid;gap:6px;margin-top:8px}
-#breakView{z-index:2;animation:rise .5s ease both}
+#breakView{z-index:2;animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 #breakView p{font-size:clamp(15px,2vw,24px);line-height:1.4;color:#ece6ff;margin:1em auto}
 #breakView small{font-size:14px;color:#cec5ed}
 #breakView .pulseRing{background:linear-gradient(36deg,#8361fe,color-mix(in srgb,var(--mark) 60%,#ffd2ef))}
