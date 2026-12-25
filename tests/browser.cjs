@@ -227,6 +227,53 @@ const {pathToFileURL}=require('node:url')
  await p.locator('.demoHint').waitFor()
  assert.equal(await p.locator('#song').textContent(),'Selepas Senja')
  assert.deepEqual(metadataRequests,[])
+ // Three isolated Edge pages share the real BroadcastChannel. Only the native monitor API is stubbed.
+ const context=await browser.newContext({viewport:{width:900,height:560}})
+ const path=require('node:path')
+ await context.route('**/*',r=>{
+  const u=new URL(r.request().url())
+  if(u.origin!=='https://sela.test'||!/^\/(fonts\/)?[a-zA-Z0-9_.-]+$/.test(u.pathname))return r.abort()
+  return r.fulfill({path:path.resolve('ui',u.pathname.slice(1))})
+ })
+ const pages=[]
+ for(let n=0;n<3;n++){
+  const page=await context.newPage()
+  page.setDefaultTimeout(6000)
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)})
+  await page.addInitScript(slot=>{
+   if(slot)window.__SELA_OUTPUT=slot
+   else{
+    localStorage.setItem('sela.media.v1',JSON.stringify({auto:false}))
+    localStorage.setItem('sela.focus.1',JSON.stringify({theme:'aura',look:'still'}))
+    localStorage.setItem('sela.displays.v1',JSON.stringify({layout:'split',include:true,order:0,screens:{1:{order:1},2:{order:2,theme:'bratPink'}}}))
+   }
+   window.__TAURI__={core:{invoke:async cmd=>cmd==='screens'?['Main','Second','Third']:null}}
+  },n)
+  await page.goto('https://sela.test/index.html')
+  pages.push(page)
+ }
+ const [control,middle,side]=pages
+ const checkLine=async expected=>{
+  await Promise.all(pages.map((page,n)=>page.waitForFunction(word=>document.getElementById('phrase').textContent===word,expected[n])))
+ }
+ await checkLine(['Kota','menyalakan','lampu'])
+ assert.equal(await side.locator('#focusStage').getAttribute('data-theme'),'bratPink')
+ for(let n=0;n<3;n++)await pages[n].screenshot({path:'shots/display-'+n+'.png'})
+ await control.locator('#moreMenu').click()
+ await control.locator('#displays').click()
+ const layout=control.locator('#prefBody select').first()
+ await layout.selectOption('normal')
+ await checkLine(Array(3).fill('Kota menyalakan lampu'))
+ await layout.selectOption('sequence')
+ await checkLine(['Langit pelan memudar','Kota menyalakan lampu','Kita masih di sini'])
+ await layout.selectOption('wide')
+ await middle.waitForFunction(()=>document.getElementById('focusStage').style.transform.includes('scale(3'))
+ await layout.selectOption('split')
+ await control.locator('#closeOptions').click()
+ await control.locator('#seek').evaluate(el=>{el.value=1;el.dispatchEvent(new Event('input'))})
+ await checkLine(['Di','ujung','jalan'])
+ await context.close()
+ console.log('Three-page shared clock, split, mirror, sequence, extended canvas and seek passed')
  assert.deepEqual(errors,[])
  console.log('Browser checks OK')
  }finally{await browser.close()}
