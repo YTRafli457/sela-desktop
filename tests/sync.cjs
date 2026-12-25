@@ -45,6 +45,18 @@ vm.runInNewContext(code,{Audio:class{},document:doc,window:{},matchMedia:()=>({m
 assert.equal(registry.song.textContent,'Selepas Senja')
 console.log('OK: player startup')
 
+// A browser can paint between loading player.js and desktop.js.
+let earlyFrame
+doc.body.classList={contains:()=>false}
+registry.seek.style.setProperty=()=>{}
+const early=vm.createContext({Audio:class{},document:doc,window:{},matchMedia:()=>({matches:false}),performance,requestAnimationFrame(fn){earlyFrame=fn}})
+for(const file of ['timing','audio','sync','player']){
+ vm.runInContext(fs.readFileSync('ui/'+file+'.js','utf8'),early)
+}
+earlyFrame(33)
+assert.equal(registry.status.textContent,'Demo visual • tanpa audio')
+console.log('OK: player can paint before the desktop bridge loads')
+
 // Exercise the actual player + desktop bridge using synthetic snapshots, no network or media.
 async function desktopChecks(){
  const pending=new Map(),storage=new Map(),requests=[],fetches=[]

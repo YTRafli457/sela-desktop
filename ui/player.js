@@ -210,7 +210,7 @@ function tickMotion(){
  for(let a of timeline)a.currentTime=t
 }
 
-let lyricKind='status',manualLyrics=false
+let lyricKind='status',manualLyrics=false,sessionMessage=''
 function track(t,a,d){manualLyrics=false;detectGenre("");$('song').textContent=$('titleInput').value=t;$('artist').textContent=$('nameInput').value=a;duration=d||0;art(t.length);refreshPoster();time=0;version++}
 function render(data,label,kind='lyrics'){lyricKind=kind;rows=data;idx=-2;$('badge').textContent=label;$('lines').replaceChildren(...data.map(([ts,s])=>{let p=document.createElement('p');p.textContent=s;p.onclick=()=>jump(ts-Number($('offset').value));return p}));update()}
 function lyricTime(){return SelaTiming.adjust(time,Number($('offset').value))}

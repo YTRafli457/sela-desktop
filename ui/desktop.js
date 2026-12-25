@@ -33,7 +33,7 @@ async function lookup(automatic=false){
 }
 const offlineHint='Aktifkan pencarian lirik di Musik atau buka file .lrc di Sinkron lirik.'
 const waitingHint='Putar musik di Spotify, YouTube Music, atau pemutar Windows lainnya.'
-let automaticSearch=false,sessionMessage='',pendingReads=0,previousAlbum='',canLookup=false
+let automaticSearch=false,pendingReads=0,previousAlbum='',canLookup=false
 function queueLyrics(){
  clearTimeout(autoTimer)
  if(manualLyrics)return

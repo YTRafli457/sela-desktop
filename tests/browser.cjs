@@ -5,7 +5,7 @@ const {pathToFileURL}=require('node:url')
  const browser=await chromium.launch({channel:'msedge',headless:true})
  try{
  const p=await browser.newPage()
- let errors=[];p.on('pageerror',e=>errors.push(e.message))
+ let errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)})
  await p.goto(pathToFileURL(require('node:path').resolve('ui/index.html')).href)
  p.setDefaultTimeout(5000)
  const click=selector=>p.locator(selector).click()
