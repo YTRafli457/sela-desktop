@@ -42,9 +42,14 @@ window.Displays=(()=>{
  }
  if(channel)channel.onmessage=({data})=>{
   if(!out){
-   if(data.type==='hello'&&Number.isInteger(data.id)){targets.add(data.id);dirty=true;send()}
+   if((data.type==='hello'||data.type==='alive'&&!targets.has(data.id))&&Number.isInteger(data.id)){targets.add(data.id);dirty=true;send()}
    if(data.type==='bye'){targets.delete(data.id);dirty=true;send();refreshPanel()}
    return
+  }
+  if(data.type==='identify'&&id===data.id){
+   const flag=$('feedback')
+   flag.textContent='SELA · '+String(id+1);flag.hidden=false
+   clearTimeout(window.labelTimer);window.labelTimer=setTimeout(()=>flag.hidden=true,3500)
   }
   if(data.type==='scene'){
    const s=data.state,view=s.list.find(v=>v.id===id)
@@ -71,6 +76,7 @@ window.Displays=(()=>{
   document.body.classList.add('blankOutput')
   mode='display';running=false;rows=[]
   channel?.postMessage({type:'hello',id})
+  setInterval(()=>channel?.postMessage({type:'alive',id}),3000)
   window.addEventListener('beforeunload',()=>channel?.postMessage({type:'bye',id}))
   window.addEventListener('keydown',e=>{if(e.key==='Escape')invoke('project',{index:id,enabled:false}).catch(()=>{})},true)
  }else if(channel){
@@ -122,6 +128,7 @@ window.Displays=(()=>{
    const entry=config.screens[index]??={order:index+1,delay:0,theme:'',face:'',look:''}
    add(card,'b',description+'　')
    const b=add(card,'button',targets.has(index)?t('Close','Tutup'):t('Open','Buka'))
+   if(targets.has(index))add(card,'button',t('Identify','Identifikasi')).onclick=()=>channel.postMessage({type:'identify',id:index})
    const hint=add(card,'p','')
    b.onclick=async()=>{
     b.disabled=true
@@ -140,5 +147,5 @@ window.Displays=(()=>{
    range(card,t('Offset (s)','Selisih (d)'),entry,'delay',-2,2,.05)
   })
  }
- return {line,transform,panel}
+ return {line,transform,panel,get projecting(){return targets.size>0}}
 })()

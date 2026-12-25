@@ -1,6 +1,8 @@
 // Translate interface strings only. Never traverse lyrics, media metadata or user preset names.
 window.SelaLanguage=(()=>{
  const en={
+ 'Pemutar':'Player','Pilihan hanya berlaku sampai SELA ditutup.':'Settings last until you close SELA.','Putar musik di Spotify, YouTube Music, atau pemutar Windows lainnya.':'Play music on Spotify, YouTube Music or another Windows player.','Windows masih sibuk. Jika berlanjut, buka ulang SELA.':'Windows is busy. Reopen SELA if this continues.','Sesi Windows belum terbaca. SELA akan mencoba lagi.':'Could not read the Windows session. Retrying.','Volume lokal':'Local volume','Berikutnya':'Next','Sebelumnya':'Previous','Lirik layar penuh (F11)':'Fullscreen lyrics (F11)','LRCLIB · per baris':'LRCLIB · line timing',
+
  'Musik':'Music','Tema':'Style','Tema dan efek':'Themes & effects','Lirik':'Lyrics','Waktu lirik':'Lyric timing','Lebih awal':'Show earlier','Lebih lambat':'Show later','Tepat waktu':'On time',
  'Lainnya':'More','Pilihan lainnya':'More options','Sinkron lirik':'Sync lyrics','Unduh poster':'Save poster','Selalu di atas':'Always on top','Layar penuh dengan kontrol':'Fullscreen with controls','Sampul':'Cover','Gelap':'Dark','Terang':'Light','Hujan':'Rain','Variasi':'Mix','Stabilo':'Marker','Per kata':'Solo','Gema':'Echo','Halaman':'Paper','Tenang':'Still','Klasik':'Classic','Kurangi gerak':'Reduce motion','Mode lainnya':'Other modes','Studio visual':'Visual studio',
  'Ikuti Windows':'Follow Windows','Lepas Windows':'Disconnect Windows','Buka file lokal':'Open local file','Cari musik':'Find music','Tautan & sampul':'Links & artwork','Ikuti Windows saat SELA dibuka':'Follow Windows on startup','Cari lirik otomatis di LRCLIB':'Auto-search lyrics on LRCLIB',
@@ -31,7 +33,7 @@ window.SelaLanguage=(()=>{
   }
  }
  function apply(){
-  document.querySelectorAll('header,.sheet,#modal,#library,#preview,#visualPanel,#deck,.transport,#notice').forEach(tree)
+  document.querySelectorAll('header,.sheet,#modal,#library,#preview,#visualPanel,#deck,.transport,#notice,.demoHint').forEach(tree)
   if(lyricKind==='status'&&rows[0]&&rows[0][1]!==translate(rows[0][1]))note(translate(rows[0][1]))
   LyricClock.set(Number($('offset').value))
  }

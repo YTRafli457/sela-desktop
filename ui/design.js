@@ -1,6 +1,8 @@
 // Scene selection and lyric transforms are deterministic, so the same cue can be sought or projected.
 const Design=(()=>{
  const colors={
+  bubble:['#ff4da2','#29031a','#4c0828','#fff2fb'],coquette:['#fff1ea','#582432','#98264d','#fff4ee'],petal:['#ffbcce','#56152a','#651939','#ffe5f1'],pop:['#ff508e','#260721','#290522','#ffd1e9'],lilac:['#dbf8ff','#141833','#474170','#fff3fb'],
+  bass:['#190826','#ffeeff','#f065fb','#160418'],hard:['#160902','#fffaff','#ff7527','#260c01'],
   electric:['#241ce5','#ffffff','#e9ff55','#17152d'],editorial:['#ffd7eb','#39122c','#a80c50','#fff5fa'],
   cinema:['#0a101a','#fff6dc','#fad598','#291923'],acid:['#170e25','#d1ff49','#b5ff44','#171124'],
   aurora:['#10182f','#effff8','#7ffed7','#0e193e'],brutal:['#ff5926','#100d10','#161214','#fff6e8'],
@@ -15,11 +17,11 @@ const Design=(()=>{
   cyber:['#09192b','#ecffb9','#c8ff42','#14210f'],laser:['#18112d','#f5e9ff','#c9a6ff','#1b0b34']
  }
  const video=['ref','electric','editorial','cinema','acid','aurora','brutal','dreamy']
- const themes=['strawberry','rose','lavender','cherry','candy','peach','blush']
+ const themes=['strawberry','rose','lavender','cherry','candy','peach','blush','bubble','coquette','petal','pop','lilac']
  const brat=['brat','bratPink','bratBlack','bratBlue','bratCream','bratPurple','bratDynamic','bratBeat','bratRandom']
- const dj=['rave','neon','cyber','laser']
+ const dj=['rave','neon','cyber','laser','bass','hard']
  const scenes=[...video,...themes,...brat,...dj,'random']
- const typefaces={'Default':'var(--heading)','Arial Black':'"Arial Black","Segoe UI Black",var(--heading)','DM Sans':'"DM Sans",sans-serif','Space Grotesk':'"Space Grotesk",sans-serif',Georgia:'Georgia,serif',Impact:'Impact,"Arial Black",sans-serif',Consolas:'Consolas,monospace','System':'system-ui,sans-serif'}
+ const typefaces={'Default':'var(--heading)','Arial Black':'"Arial Black","Segoe UI Black",var(--heading)','DM Sans':'"DM Sans",sans-serif','Space Grotesk':'"Space Grotesk",sans-serif',Georgia:'Georgia,serif',Impact:'Impact,"Arial Black",sans-serif',Consolas:'Consolas,monospace','System':'system-ui,sans-serif','Inter Black':'Inter,"Inter Black",var(--heading)','Montserrat ExtraBold':'Montserrat,"Montserrat ExtraBold",var(--heading)','Poppins Bold':'Poppins,var(--heading)','Playfair Display':'"Playfair Display",Georgia,serif','Bebas Neue':'"Bebas Neue",Impact,sans-serif'}
  const vocal=/^(?:instrumental|bridge|intro|outro|verse|chorus|pre[- ]?chorus|hook|refrain|repeat|music|spoken|guitar|solo|fade|live|feat\b|prod\b|x\d+|ulang|musik|reff|interlude)/i
  function echo(row,prev){
   if(!row)return null

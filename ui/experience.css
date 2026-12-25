@@ -26,7 +26,7 @@ body:not(.greeting,.staticLogo,.calm) #face{animation:expression 23s ease-in-out
 #greeting h1{font:700 clamp(30px,min(6vw,8vh),94px)/1.04 var(--heading);margin:0;letter-spacing:-.065em;text-wrap:balance}
 #tagline{font-size:clamp(15px,2.6vh,30px);color:#e6d4ff;margin:1.6vh auto;letter-spacing:-.025em}
 #prompt{font-size:clamp(12px,1.85vh,20px);color:#c4bedb;margin:2.8vh auto;max-width:36em;line-height:1.4;text-wrap:balance}
-.greeting #notice,.onBreak #notice,.inShow #welcome,.inShow #breakView,.zen #welcome,.zen #breakView{display:none}
+.greeting #notice,.onBreak #notice,.inShow #welcome,.inShow #breakView,.zen #welcome{display:none}
 .greeting .hi,#skipIntro{display:none}
 .intro .hi{display:block;position:absolute;inset:0;animation:hi 1.25s ease .96s both;font:700 clamp(30px,7vh,92px) var(--heading);letter-spacing:-.06em}
 .intro #greetTitle{animation:rise .72s 2.05s both}
@@ -76,7 +76,7 @@ body:not(.greeting,.staticLogo,.calm) #face{animation:expression 23s ease-in-out
 #options a{margin:2px;background:#292633}
 #options .displayCard{margin:12px auto;border:1px solid #b8aee435;padding:10px 14px;border-radius:14px}
 #feedback{position:fixed;bottom:20%;left:50%;translate:-50%;padding:12px 20px;border-radius:14px;background:#171620;color:white;z-index:40}
-body.output header,body.output footer,body.output #notice,body.output #welcome,body.output #feedback,.focus.zen.pure>header,.focus.zen.pure>footer,.pure.zen #feedback{display:none!important}
+body.output header,body.output footer,body.output #notice,body.output #welcome,.focus.zen.pure>header,.focus.zen.pure>footer,.pure.zen #feedback{display:none!important}
 .output,.pure.zen{cursor:none}
 [hidden]{display:none!important}
 @media(max-height:430px){#greeting{top:43%}#prompt{margin:1vh auto}#tagline{margin:1vh auto}.ribbon,.halo{bottom:-79%}}
@@ -105,7 +105,7 @@ body.output header,body.output footer,body.output #notice,body.output #welcome,b
 #focusStage[data-motion=aurora]:before{background:radial-gradient(ellipse at 30% 45%,#34efbe36,transparent 32%),radial-gradient(ellipse at 55% 72%,#6454ff70,transparent 41%)}
 #focusStage[data-motion=dreamy]:after{content:"";background:radial-gradient(circle at center,#fff9 1.5px,transparent 2.5px) 0 0/160px 105px,radial-gradient(circle at center,#fff9 2px,transparent 3px) 18px 26px/270px 186px;animation:floatUp 24s linear infinite}
 #focusStage[data-motion=dreamy] #verse{animation:floatText calc(4 * var(--velocity)) ease-in-out alternate infinite}
-#focusStage[data-family=brat] #verse{text-transform:lowercase;filter:blur(calc(.8px * var(--intensity)));letter-spacing:-.05em;scale:calc(1 + var(--power,0) * .06)}
+#focusStage[data-family=brat] #verse{text-transform:lowercase;filter:blur(var(--bratBlur,.6px));letter-spacing:-.05em;scale:calc(1 + var(--power,0) * .06)}
 #focusStage[data-family=dj]:before{content:"";inset:-20%;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--mark) 24%,transparent),transparent 34%),repeating-conic-gradient(from 140deg at 50% 60%,transparent 0deg 18deg,color-mix(in srgb,var(--mark) 18%,transparent) 18.3deg 18.8deg,transparent 19.1deg 40deg);mask-image:radial-gradient(ellipse,transparent 10%,black 80%);animation:flow calc(10 * var(--velocity)) infinite alternate ease-in-out;scale:calc(1 + var(--power,0) * .18);transition:scale .18s}
 #focusStage[data-family=dj] #verse{scale:calc(.89 + var(--power,0) * .1);text-shadow:0 0 .42em var(--mark);transition:scale .13s}
 #focusStage[data-family=dj].accentBeat:after{content:"";background:radial-gradient(ellipse,transparent 41%,var(--mark));opacity:calc(var(--power,0) * .17);transition:opacity .4s}
@@ -125,3 +125,27 @@ body.calm *,body.calm :before,body.calm :after{animation:none!important;transiti
 body.output.onBreak #breakView:not([hidden]){display:grid}
 
 #moreMenu.available{box-shadow:inset 0 -3px var(--lilac)}
+/* Scope classic lyric styling to the player. Keep all surrounding labels readable. */
+#greeting p,#options p,#breakView p{transform:none;letter-spacing:normal;filter:none;opacity:1;font-weight:400;padding:0;transition:none}
+#greeting #prompt{font-size:clamp(14px,2.1vh,22px);color:#ded9f7}
+#options p{margin:5px auto 13px}
+#options .updateNotice{font-size:13px;display:grid;gap:6px;margin-top:8px}
+#breakView{z-index:2;animation:rise .5s ease both}
+#breakView p{font-size:clamp(15px,2vw,24px);line-height:1.4;color:#ece6ff;margin:1em auto}
+#breakView small{font-size:14px;color:#cec5ed}
+#breakView .pulseRing{background:linear-gradient(36deg,#8361fe,color-mix(in srgb,var(--mark) 60%,#ffd2ef))}
+#breakView[data-style=wave] .pulseRing{border-radius:26%;animation:softSpin 8s linear infinite}
+#breakView[data-style=wave] .pulseRing:before,#breakView[data-style=wave] .pulseRing:after{border-radius:33%}
+#breakView[data-style=orbit] .pulseRing{background:none;border:1px solid #ffdbff99;animation:softSpin 6s linear infinite}
+#breakView[data-style=orbit] .pulseRing:after{animation:none;background:var(--mark);width:30%;inset:0}
+#breakView[data-style=ambient] .pulseRing{filter:blur(24px);animation:floatText 3s ease-in-out infinite alternate}
+#breakView[data-style=minimal] .pulseRing{display:none}
+@keyframes softSpin{to{rotate:360deg}}
+#spectrumBars{position:absolute;inset:auto 10vw 12% 10vw;height:29vh;display:flex;gap:.45%;opacity:.35;mask-image:linear-gradient(#000 5%,#0009 85%,transparent)}
+#spectrumBars i{background:linear-gradient(var(--mark),transparent);border-radius:99px;flex:1;transform-origin:bottom;transition:transform .08s linear}
+#focusStage[data-theme=rave]:before{background:conic-gradient(from 50deg,#12fdff66,#fc00856b,#9b68ff65,#12fdff66);animation:softSpin calc(14 * var(--velocity)) linear infinite}
+#focusStage[data-theme=hard] #verse{text-transform:uppercase;rotate:-5deg;translate:0 calc(var(--power,0) * -3vh)}
+#focusStage[data-theme=bass] #verse{text-shadow:.03em 0 #ff45db,-.03em 0 #66f5fe;translate:0 calc(var(--power,0) * -2vh)}
+#focusStage:is([data-theme=coquette],[data-theme=petal]):after{content:"";background:radial-gradient(ellipse 3px 6px at 20% 33%,#d3438f80,transparent) 0 0/160px 105px,radial-gradient(ellipse 5px 10px,#f17cac99,transparent) 18px 26px/270px 186px;animation:floatUp 28s linear infinite reverse}
+.output #feedback{font:700 8vw var(--heading)}
+body.focus.zen.pure #notice{display:none}

@@ -1,4 +1,4 @@
-# SELA Desktop 0.5.0 Beta untuk Windows 11 x64
+# SELA Preview 0.5.1 Beta · Windows x64
 
 [Unduh versi terbaru (0.5.0)](https://github.com/YTRafli457/sela-desktop/releases/download/v0.5.0-beta/SELA-0.5.0-Beta-Setup.exe)
 
@@ -6,16 +6,16 @@ SELA menampilkan lirik tersinkron, sampul dari sesi media Windows, dan animasi l
 
 ## Pengembangan 0.5.1 Beta
 
-Tautan di atas membuka rilis publik 0.5.0. Cabang pengembangan ini masih memakai nomor paket 0.5.0. Jangan gunakan hasil build cabang ini untuk menggantikan rilis publik.
+Tautan di atas membuka rilis publik 0.5.0. Preview 0.5.1 memakai identitas paket terpisah agar pengujian tidak menggantikan rilis publik. Pengaturan 0.5.0 tidak otomatis disalin ke Preview. Simpan ekspor preset bila diperlukan.
 
-Saat SELA dibuka, aplikasi mencoba membaca sesi media aktif di Windows. Jika belum ada lagu, layar menampilkan petunjuk untuk mulai memutar musik. Buka **Musik** untuk berhenti mengikuti Windows atau mengatur perilaku saat startup. SELA mengikuti sesi yang dipilih Windows. Pemilihan di antara beberapa pemutar belum tersedia.
+Saat SELA dibuka, aplikasi mencoba membaca sesi media aktif di Windows. Jika belum ada lagu, layar menampilkan petunjuk untuk mulai memutar musik. Buka **Musik** untuk berhenti mengikuti Windows atau mengatur perilaku saat startup. Gunakan Music → Player untuk memilih sesi lain jika ada. English menjadi bahasa awal. Menu tiga titik → Settings → General → Language menyediakan Bahasa Indonesia.
 
 Pencarian otomatis di LRCLIB awalnya nonaktif, termasuk untuk file lokal. Aktifkan melalui **Musik → Cari lirik otomatis di LRCLIB**. Pilihan ini dan pilihan startup disimpan di perangkat. Pencarian manual di **Sinkron lirik** tetap dapat digunakan. Impor berkas .lrc untuk memakai lirik tanpa pencarian online.
 
 ## Membuat installer lewat GitHub Actions
 
 1. Fork repositori ini lalu aktifkan GitHub Actions pada fork milikmu.
-2. Buka Actions → SELA Windows → Run workflow pada branch utama. Proses berjalan saat push atau jika dipicu manual, dan memakai menit build sesuai paket GitHub.
+2. Buka Actions → SELA Windows → Run workflow pada branch pengembangan. Proses berjalan saat push atau jika dipicu manual, dan memakai menit build sesuai paket GitHub.
 3. Jika build berhasil, unduh artefak SELA-Windows-x64. Ekstrak untuk menemukan installer NSIS (.exe) dan MSI (.msi). Installer belum ditandatangani. Jangan menonaktifkan proteksi Windows.
 
 ## Build lokal
@@ -32,7 +32,7 @@ Hasil ada di src-tauri/target/release/bundle/nsis. Referensi [prasyarat Tauri](h
 ## Uji setelah instalasi
 
 - Putar lagu di Spotify atau pemutar lain. Periksa deteksi otomatis dan pilihan LRCLIB di menu Musik. Uji pindah lagu dengan album berbeda dan album sama, jeda, lanjut, geser posisi dan tutup pemutar.
-- Pemutar asal tetap mengontrol audio. Sela hanya membaca sesi Windows yang sedang aktif. Jika Windows tidak mengirim thumbnail, Sela menampilkan ilustrasi. Pilih sampul sendiri lewat menu tiga titik. Iklan dan beberapa pemutar mungkin tidak menyediakan waktu atau metadata yang akurat.
+- Pemutar asal tetap mengontrol audio. SELA meminta perintah play, pause, previous, next, seek, repeat atau shuffle melalui sesi Windows sesuai dukungan pemutar. Uji dua sesi bersamaan, termasuk dua tab dari browser yang sama. Volume hanya untuk file lokal. Jika Windows tidak mengirim thumbnail, Sela menampilkan ilustrasi. Pilih sampul sendiri lewat menu tiga titik. Iklan dan beberapa pemutar mungkin tidak menyediakan waktu atau metadata yang akurat.
 - Buka Sinkron untuk memilih LRC atau memperbaiki pencarian. LRC dengan waktu kata memakai penandanya. Tanpa penanda, waktu kata dan huruf hanya perkiraan. Untuk rekaman instrumental, lirik bisa tidak tersedia.
 - Coba Mini dan Selalu di atas. Aktifkan lagi tombol Mini untuk kembali. Lepas Windows mengembalikan demo. Mode File lokal dan Cari musik tetap tersedia.
 - Ketika pencarian otomatis diaktifkan, LRCLIB menerima judul, artis, album bila ada dan durasi. Pencarian manual mengirim informasi yang sama untuk lagu yang dipilih. Pencarian katalog menghubungi Wikimedia Commons. Audio pribadi dan gambar sesi tidak diunggah ke Vercel. Favorit disimpan di perangkat.
@@ -42,7 +42,7 @@ Hasil ada di src-tauri/target/release/bundle/nsis. Referensi [prasyarat Tauri](h
 
 Tekan F11 untuk masuk dan Esc untuk keluar. Gerakkan mouse untuk membuka kontrol sementara. Gunakan H untuk menyembunyikan atau menampilkan kontrol, S untuk pengaturan, M untuk berganti mode, R untuk mengacak, dan Spasi untuk menjeda atau melanjutkan audio lokal. Tutup dialog dan pindahkan fokus dari kolom isian sebelum memakai pintasan.
 
-Pilih efek, atur bobot pengacakan, lalu pilih latar RGB atau berkas lokal. Ekspor preset JSON untuk mencadangkan pengaturan. Simpan aset lokal secara terpisah. Jika gerakan terasa berlebihan, turunkan intensitas dan gunakan latar diam. Pemilih monitor memindahkan seluruh jendela. Belum ada jendela pengaturan kedua.
+Pilih efek, atur bobot pengacakan, lalu pilih latar RGB atau berkas lokal. Ekspor preset JSON untuk mencadangkan pengaturan. Simpan aset lokal secara terpisah. Jika gerakan terasa berlebihan, turunkan intensitas dan gunakan latar diam. Pemilih monitor di Studio memindahkan seluruh jendela. Menu Displays menyediakan keluaran terpisah untuk Immersive.
 
 Analisis Web Audio memakai audio lokal. Tempo adalah perkiraan. Sesi Windows mengikuti waktu yang dilaporkan pemutar tanpa merekam suara sistem. Jika posisi meleset, periksa versi lagu, koreksi waktu lewat Sinkron, atau impor LRC yang cocok. Deteksi chorus dan drop belum terverifikasi.
 
@@ -71,3 +71,21 @@ Buka Lirik di bagian atas pemutar atau tab Lirik di Studio visual. Geser ke kiri
 ## Studio visual 0.5
 
 Buka Tema → Studio visual. Pilih Orbit, Bloom, Laguna atau Mono untuk mengubah latar dan aksen. Font Space Grotesk dan DM Sans tersedia secara lokal dan disertai lisensi di ui/fonts. Pilih Gerak untuk mengubah transisi, atau Lainnya untuk preset, kenyamanan dan performa. Efek satu layar tersedia dari menu Tema. Pilih Aura untuk nuansa violet baru atau Sampul untuk mengikuti warna lagu.
+
+
+## Catatan versi Preview 0.5.1
+
+- Style membuka Video 1–8, dua belas tema pastel dan merah muda, sembilan varian Brat, enam DJ & Rave, serta Smart Random. Font awal tetap Space Grotesk dan DM Sans. Pilihan tambahan termasuk Arial Black menggunakan font terpasang dan kembali ke font cadangan bila tidak tersedia.
+- F11 dengan Pure Immersive menyembunyikan kontrol selama layar penuh. Esc mengembalikannya. Settings → Type menyimpan tipografi per mode. Effects mengatur empat baris Vocal Echo untuk bagian dalam kurung, spektrum audio lokal dan variasi acak. Penentuan vokal adalah perkiraan. Nonaktifkan Vocal Echo untuk melihat teks asli.
+- Saat menunggu sesi, logo spektrum menyapa pengguna. Matikan animasi di General. Deteksi iklan hanya memakai petunjuk metadata yang terbatas dan dapat salah. Pulse, Wave, Orbit, Ambient dan Minimal merupakan tampilan visual. SELA tidak melewati iklan.
+- Tampilan DJ memakai audio file lokal melalui Web Audio. Untuk sesi Windows dan layar tambahan, gerak latar bersifat ambient. Mode aman dan opsi kenyamanan Studio membatasi gerak.
+- Untuk layar kabel, atur Windows ke Extend lalu pilih menu tiga titik → Displays → Open pada monitor tambahan. Gunakan Identify, atur urutan dan selisih waktu. Normal menampilkan baris sama, Split membagi kata, Sequential membagi baris, Surround Echo memisahkan vokal, Extended meregangkan kanvas. Tutup layar tambahan sebelum melepaskan kabel. Uji ulang saat susunan monitor atau skala DPI berubah. Penerima Wi-Fi belum tersedia.
+- About menautkan situs, sumber, lisensi, pelaporan dan Trakteer Rafli Studio. Pemeriksaan rilis opsional menghubungi API GitHub. Tidak ada unggahan audio untuk pemeriksaan tersebut.
+
+### Pembaruan bertanda tangan
+
+Build standar cabang ini hanya memeriksa daftar rilis. Untuk distribusi terverifikasi, pengelola perlu memasukkan kunci **publik** Tauri melalui SELA_UPDATER_PUBLIC_KEY pada saat kompilasi, menyimpan kunci privat terpisah dari repositori dan menandatangani paket pengganti. Gunakan tag versi yang cocok dan manifest sela-preview.json untuk Windows x64 di aset rilis yang sama, termasuk signature dan URL installer EXE. Paket harus memakai identitas SELA Preview. Uji dahulu pada dua versi Preview yang berbeda, termasuk penolakan tanda tangan salah, migrasi preferensi dan pembatalan. Langkah unduh dan pasang dinonaktifkan tanpa kunci publik atau manifest. Tidak ada instalasi otomatis.
+
+### Batas pengujian
+
+Tes tampilan menggunakan Edge dengan data sintetis. Kompilasi di runner Windows tidak memverifikasi perilaku di Windows 10 22H2 atau Windows 11 pada perangkat pengguna. Periksa penginstalan, perubahan hak akses, WebView2, sinkronisasi pemutar nyata, layar fisik dan penggunaan RAM dalam sesi panjang sebelum rilis. Tampilan lama masih memiliki beberapa teks yang belum diterjemahkan. Pengguna bertanggung jawab atas izin untuk pemutaran dan tampilan lirik di tempat umum.

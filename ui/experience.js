@@ -1,6 +1,6 @@
 const Experience=(()=>{
  const body=document.body,out=Number.isInteger(window.__SELA_OUTPUT)
- const defaults={lang:'en',autoUpdate:false,channel:'beta',skip:'',welcome:true,living:true,pulse:true,adText:'',pure:false,vocal:true,echoSize:1,echoBlur:0,echoAlpha:.19,echoGap:1.1,echoMotion:true,echoColor:'',fonts:{},intensity:.75,speed:1,sensitivity:1,bass:1,palette:true,font:false,motion:true,effect:true,flash:false}
+ const defaults={lang:'en',autoUpdate:false,channel:'beta',skip:'',welcome:true,living:true,pulse:true,breakStyle:'pulse',bratBlur:.6,spectrum:true,remind:0,adText:'',pure:false,vocal:true,echoSize:1,echoBlur:0,echoAlpha:.19,echoGap:1.1,echoMotion:true,echoColor:'',fonts:{},intensity:.75,speed:1,sensitivity:1,bass:1,palette:true,font:false,motion:true,effect:true,flash:false}
  let p=structuredClone(defaults),activeTheme='aura',lastScene,echoAt=Infinity,tab='general',lastGreeting=false,ad=false,lastMode='',toastId,first=true,bootTimer
  try{
   const saved=JSON.parse(localStorage.getItem('sela.experience.1'))
@@ -9,7 +9,7 @@ const Experience=(()=>{
  const t=(en,id)=>p.lang==='id'?id:en
  const notice=msg=>{clearTimeout(toastId);$('feedback').textContent=msg;$('feedback').hidden=false;toastId=setTimeout(()=>$('feedback').hidden=true,3500)}
  const save=()=>{if(!out)try{localStorage.setItem('sela.experience.1',JSON.stringify(p))}catch{notice(t('Only saved until you close SELA.','Tersimpan sampai SELA ditutup.'))}}
- const names=['Video 1 · Original','Video 2 · Electric','Video 3 · Editorial','Video 4 · Cinematic','Video 5 · Acid','Video 6 · Aurora','Video 7 · Brutalist','Video 8 · Dreamy','Strawberry Milk','Midnight Rose','Lavender Dream','Cherry Blossom','Cotton Candy','Peach Sunset','Blush Pink','Original','Pink','Inverted','Blue','Cream','Purple','Dynamic','Beat','Random','RGB Rave','Pink Rave','Cyberpunk','Laser Party','Smart Random']
+ const names=['Video 1 · Original','Video 2 · Electric','Video 3 · Editorial','Video 4 · Cinematic','Video 5 · Acid','Video 6 · Aurora','Video 7 · Brutalist','Video 8 · Dreamy','Strawberry Milk','Midnight Rose','Lavender Dream','Cherry Blossom','Cotton Candy','Peach Sunset','Blush Pink','Bubble Pop','Coquette','Rose','Bold Pink','Pastel','Original','Pink','Inverted','Blue','Cream','Purple','Dynamic','Beat','Random','RGB Rave','Pink Rave','Cyberpunk','Laser Party','Neon Bass','Hardstyle','Smart Random']
  function fillScenes(el,inherit=false){
   el.replaceChildren(new Option(inherit?t('Follow main','Ikuti utama'):t('Classic','Klasik'),''))
   let j=0
@@ -33,6 +33,8 @@ const Experience=(()=>{
   $('tagline').textContent=t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.')
   $('prompt').textContent=t('Play a song on Spotify, YouTube Music, or another compatible player.','Putar lagu di Spotify, YouTube Music, atau pemutar musik lainnya.')
   $('skipIntro').textContent=t('Skip','Lewati')
+  $('breakView').dataset.style=p.breakStyle
+  $('waitingTrack').textContent=t('Waiting for the next track…','Menunggu lagu berikutnya…')
   $('breakTitle').textContent=t('Music will be back shortly.','Musik segera kembali.')
   $('breakNote').textContent=p.adText||t('This ad is from your music player, not SELA.','Iklan ini berasal dari pemutar musikmu, bukan dari SELA.')
   for(const [id,a,b] of [['preferences','Settings','Pengaturan'],['about','About SELA','Tentang SELA'],['displays','Displays','Layar'],['effectsTitle','Lyric effects','Efek lirik']])$(id).textContent=t(a,b)
@@ -79,10 +81,10 @@ const Experience=(()=>{
   stage.dataset.face=face
   const set=(key,value)=>stage.style.setProperty('--'+key,value)
   set('face',Design.typefaces[face]||'var(--heading)')
-  set('weight',type.weight||(face==='Arial Black'?900:700))
+  set('weight',type.weight||({'Arial Black':900,'Inter Black':900,'Montserrat ExtraBold':800,'Bebas Neue':400}[face]||700))
   set('space',type.space+'em');set('word',type.word+'em');set('lh',type.height)
   set('align',type.align);set('outline',type.outline+'px');set('shadow',type.shadow+'px')
-  set('intensity',p.intensity);set('velocity',1/p.speed+'s')
+  set('bratBlur',p.bratBlur+'px');set('intensity',p.intensity);set('velocity',1/p.speed+'s')
   set('echoAlpha',p.echoAlpha);set('echoBlur',p.echoBlur+'px');set('echoSize',p.echoSize)
   set('echoColor',p.echoColor||'currentColor');set('echoGap',p.echoGap)
   stage.classList.toggle('movingEcho',p.echoMotion)
@@ -104,15 +106,24 @@ const Experience=(()=>{
   echoAt=match.at
   return match.row
  }
+ let lastSpectrum=-100
  function motion(timecode,calm){
   const stage=$('focusStage'),echo=$('echoLayer')
   if((timecode<echoAt)!==echo.hidden)echo.hidden=timecode<echoAt
   const beat=lastScene?.family==='dj'||activeTheme==='bratBeat'
-  if(!beat)return
+  const bars=$('spectrumBars')
+  if(!beat){bars.hidden=true;stage.style.removeProperty('--power');return}
   const a=mode==='local'&&!stream&&Studio.config.react?SelaAudio.measure(audioEl,time):{active:false}
   const live=a.active&&running&&!a.silent
   const level=calm||!live?0:Math.min(1,(a.bass*p.bass*.55+a.pulse*p.sensitivity*.75)*p.intensity)
   stage.style.setProperty('--power',level.toFixed(3))
+  const draw=live&&p.spectrum&&lastScene.family==='dj'&&!calm&&Studio.config.quality!=='Low'
+  bars.hidden=!draw
+  if(draw&&performance.now()-lastSpectrum>45){
+   lastSpectrum=performance.now()
+   if(!bars.childElementCount)for(let i=0;i<42;i++)bars.append(document.createElement('i'))
+   for(let i=0;i<42;i++)bars.children[i].style.transform='scaleY('+(.05+p.intensity*a.fft[Math.floor(2**(1+i*.19))]/255)+')'
+  }
   stage.dataset.beat=live?'audio':'ambient'
   stage.classList.toggle('accentBeat',p.flash&&!calm&&!Studio.config.noFlash)
  }
@@ -133,7 +144,7 @@ const Experience=(()=>{
   tab=page
   const root=$('prefBody'),tabs=$('prefTabs')
   root.replaceChildren();tabs.replaceChildren()
-  const sections={general:t('General','Umum'),type:t('Type','Huruf'),fx:'Effects',screens:t('Displays','Layar'),about:t('About','Tentang')}
+  const sections={general:t('General','Umum'),type:t('Type','Huruf'),fx:t('Effects','Efek'),screens:t('Displays','Layar'),about:t('About','Tentang')}
   for(const [key,name] of Object.entries(sections)){
    const b=item(tabs,'button',name)
    b.setAttribute('aria-pressed',String(key===tab));b.onclick=()=>show(key)
@@ -166,6 +177,7 @@ const Experience=(()=>{
    hint(t('Pure hides all controls, even when you move the mouse. Press Esc to exit.','Pure menyembunyikan kontrol meski mouse bergerak. Tekan Esc untuk keluar.'))
    heading('Ad Break · Pulse')
    option(t('Show Pulse during known breaks','Tampilkan Pulse saat jeda dikenali'),'pulse')
+   field(t('Animation','Animasi'),'select',p.breakStyle,v=>{p.breakStyle=v;refresh()},{pulse:'Pulse',wave:'Wave',orbit:'Orbit',ambient:'Ambient',minimal:'Minimal'})
    option(t('Custom message','Pesan khusus'),'adText','text')
    hint(t('Ambiguous media stays neutral. No playback changes.','Metadata yang meragukan memakai tampilan netral. Pemutaran tetap berjalan.'))
    heading(t('Keyboard','Pintasan'))
@@ -180,7 +192,7 @@ const Experience=(()=>{
     ['space',t('Letter spacing','Spasi huruf'),[-.04,.16,.01]],['word',t('Word spacing','Spasi kata'),[0,.6,.02]],
     ['height',t('Line height','Tinggi baris'),[1,1.8,.02]],['outline','Outline',[0,3,.2]],['shadow',t('Shadow','Bayangan'),[0,30,1]]
    ])field(label,range,f[key],v=>setFont({[key]:v}))
-   field(t('Alignment','Perataan'),'select',f.align,v=>setFont({align:v}),{left:'Left',center:'Center',right:'Right'})
+   field(t('Alignment','Perataan'),'select',f.align,v=>setFont({align:v}),{left:t('Left','Kiri'),center:t('Center','Tengah'),right:t('Right','Kanan')})
    item(root,'button','Reset').onclick=()=>{delete p.fonts[activeTheme];refresh();show(tab)}
   }else if(tab==='fx'){
    heading('Vocal Echo')
@@ -191,8 +203,11 @@ const Experience=(()=>{
    field(t('Color','Warna'),'color',p.echoColor||'#ffb4df',v=>{p.echoColor=v;refresh()})
    item(root,'button',t('Use theme color','Ikuti warna tema')).onclick=()=>{p.echoColor='';refresh()}
    heading('Smart Random')
-   for(const [k,v] of Object.entries({palette:'Palette',font:'Font',motion:'Scene',effect:'Lyric effect'}))option(v,k)
+   for(const [k,v] of Object.entries({palette:t('Palette','Palet'),font:'Font',motion:t('Scene','Adegan'),effect:t('Lyric effect','Efek lirik')}))option(v,k)
+   heading('Brat')
+   option('Blur','bratBlur',[0,3,.1])
    heading('DJ & Rave')
+   option(t('Audio spectrum','Spektrum audio'),'spectrum')
    hint(t('Local files use audio analysis. Windows sessions use ambient motion.','File lokal memakai analisis audio. Sesi Windows memakai gerak ambient.'))
    option('Bass','bass',[0,2,.05]);option(t('Beat sensitivity','Sensitivitas beat'),'sensitivity',[0,2,.05])
    option(t('Intensity','Intensitas'),'intensity',[0,1,.05]);option(t('Speed','Kecepatan'),'speed',[.5,2,.05])
@@ -203,7 +218,8 @@ const Experience=(()=>{
    heading('SELA Preview · 0.5.1 Beta')
    hint('Rafli Studio   /   Windows x64   /   GPL-3.0-only')
    hint(t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.'))
-   hint(t('New in this preview: Living Logo, Video 1–8, Brat, DJ, Vocal Echo and extended displays.','Baru di versi ini mencakup Living Logo, Video 1–8, Brat, DJ, Vocal Echo dan layar tambahan.'))
+   hint(t('This preview includes Living Logo, Video 1–8, Brat, DJ, Vocal Echo and extended displays.','Baru di versi ini mencakup Living Logo, Video 1–8, Brat, DJ, Vocal Echo dan layar tambahan.'))
+   hint(t('Support Rafli Studio if you wish. SELA stays free.','Dukung Rafli Studio secara sukarela. SELA tetap gratis.'))
    const repo='https://github.com/YTRafli457/sela-desktop'
    for(const [label,url] of [['Support SELA · Trakteer','https://trakteer.id/rafli_firdaus11'],['Website','https://raflistudio.vercel.app/sela'],['GitHub',repo],['Changelog',repo+'/releases'],[t('Report a bug or request a feature','Lapor bug atau usulkan fitur'),repo+'/issues/new'],['GPL 3.0',repo+'/blob/main/LICENSE'],['Font licenses · OFL',repo+'/tree/main/ui/fonts']]){
     const a=item(root,'a',label+' ↗');a.href=url;a.target='_blank';a.rel='noreferrer noopener'
@@ -212,7 +228,7 @@ const Experience=(()=>{
    field(t('Release channel','Kanal rilis'),'select',p.channel,v=>{p.channel=v;save()},{beta:'Beta',stable:'Stable'})
    option(t('Check GitHub at startup','Periksa GitHub saat dibuka'),'autoUpdate')
    const check=item(root,'button',t('Check for updates','Periksa pembaruan'))
-   const status=hint('')
+   const status=item(root,'div','','updateNotice')
    check.onclick=async()=>{
     check.disabled=true
     status.textContent=t('Checking GitHub…','Memeriksa GitHub…')
@@ -242,9 +258,11 @@ const Experience=(()=>{
      item(status,'p',(latest.body||'').slice(0,400))
      const a=item(status,'a','GitHub Releases ↗')
      a.href='https://github.com/YTRafli457/sela-desktop/releases/tag/'+tag;a.target='_blank';a.rel='noreferrer'
+     window.SelaUpdates?.offer(status,latest,item)
+     item(status,'button',t('Remind tomorrow','Ingatkan besok')).onclick=()=>{p.remind=Date.now()+864e5;save();status.textContent=t('Reminder set.','Pengingat tersimpan.')}
      item(status,'button',t('Skip this release','Lewati versi ini')).onclick=()=>{p.skip=tag;save();status.textContent=t('Skipped','Dilewati')+' · '+tag}
     }
-   }else if(newer&&p.skip!==tag&&!body.classList.contains('zen')&&!body.classList.contains('inShow')){
+   }else if(newer&&Date.now()>p.remind&&p.skip!==tag&&!body.classList.contains('zen')&&!body.classList.contains('inShow')){
     $('moreMenu').classList.add('available')
     notice(t('Update available in About SELA','Pembaruan tersedia di Tentang SELA')+' · '+tag)
    }

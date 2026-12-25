@@ -45,7 +45,7 @@ assert.equal(T.pick([1,0],'pick-zero',[1]),0)
 console.log('OK: timed rests and weighted selection of effect zero')
 global.SelaTiming=T
 const D=require('../ui/design.js')
-assert.equal(D.scenes.length,29)
+assert.equal(D.scenes.length,36)
 for(const [name,[bg,ink,mark,on]] of Object.entries(D.colors)){
  assert(ratio(bg,ink)>4.5,name+' text')
  assert(ratio(mark,on)>4.5,name+' highlight')
@@ -65,4 +65,4 @@ for(const count of [2,3,4]){
  assert.equal(Array.from({length:count},(_,n)=>D.projectRow(r,n,count)[1]).join(' '),r[1])
 }
 assert.deepEqual(D.scene('random',7,{palette:true,motion:true},'seed'),D.scene('random',7,{palette:true,motion:true},'seed'))
-console.log('OK: 29 immersive choices, palettes, vocal timing, source preservation and splits')
+console.log('OK: 36 immersive choices, palettes, vocal timing, source preservation and splits')

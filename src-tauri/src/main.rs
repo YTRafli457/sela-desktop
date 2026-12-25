@@ -221,8 +221,77 @@ async fn project(window:tauri::WebviewWindow, index:usize, enabled:bool) -> Resu
     if result.is_err() {let _ = view.close();}
     result.map_err(|e|e.to_string())
 }
+// No signing secret belongs in the client. Unsigned builds keep release checking only.
+const UPDATE_PUBLIC_KEY: Option<&str> = option_env!("SELA_UPDATER_PUBLIC_KEY");
+const REPO: &str = "https://github.com/YTRafli457/sela-desktop";
+type PendingUpdate = std::sync::Mutex<Option<(tauri_plugin_updater::Update, Vec<u8>)>>;
+
+fn valid_tag(tag: &str) -> bool {
+    !tag.is_empty() && tag.len() <= 64 && tag.starts_with(|c:char| c=='v'||c.is_ascii_digit())
+        && tag.bytes().all(|c| c.is_ascii_alphanumeric() || b".-_".contains(&c))
+}
+
+#[tauri::command]
+fn open_link(window:tauri::WebviewWindow,url:String)->Result<(),String>{
+    let tag_link=url.strip_prefix(&format!("{REPO}/releases/tag/")).is_some_and(valid_tag);
+    let fixed=["", "/blob/main/LICENSE", "/tree/main/ui/fonts", "/issues/new", "/releases"]
+        .iter().any(|path| url==format!("{REPO}{path}"))
+        || matches!(url.as_str(),"https://trakteer.id/rafli_firdaus11"|"https://raflistudio.vercel.app/sela");
+    if window.label()!="main" || !(fixed||tag_link) {return Err("Invalid link".into())}
+    std::process::Command::new("explorer.exe").arg(url).spawn().map(|_|()).map_err(|e|e.to_string())
+}
+
+#[tauri::command]
+fn signed_updates() -> bool {
+    UPDATE_PUBLIC_KEY.is_some_and(|v|!v.trim().is_empty())
+}
+#[tauri::command]
+async fn prepare_update(window:tauri::WebviewWindow,tag:String) -> Result<u64,String> {
+    use tauri::{Emitter,Manager};
+    use tauri_plugin_updater::UpdaterExt;
+    if !signed_updates() || window.label()!="main" || !valid_tag(&tag) {return Err("Unavailable".into())}
+    let base=format!("{REPO}/releases/download/{tag}/");
+    let manifest = format!("{base}sela-preview.json").parse().map_err(|_| "Invalid URL")?;
+    let updater=window.app_handle().updater_builder()
+        .timeout(std::time::Duration::from_secs(65)).endpoints(vec![manifest])
+        .and_then(|b| b.build()).map_err(|e|e.to_string())?;
+    let update=updater.check().await.map_err(|e|e.to_string())?.ok_or("No newer build")?;
+    if update.version.trim_start_matches('v')!=tag.trim_start_matches('v')
+        || !update.download_url.as_str().starts_with(&base) || !update.download_url.path().to_lowercase().ends_with(".exe"){
+        return Err("Wrong installer".into())
+    }
+    let mut received=0u64;
+    let package=update.download(|chunk,total|{
+        received+=chunk as u64;
+        let _=window.emit("update-progress",(received,total));
+    },||{}).await.map_err(|e|e.to_string())?;
+    update.verify(&package).map_err(|e|e.to_string())?;
+    let bytes=package.len() as u64;
+    *window.state::<PendingUpdate>().lock().map_err(|_|"Busy")?=Some((update,package));
+    Ok(bytes)
+}
+#[tauri::command]
+fn finish_update(window:tauri::WebviewWindow,tag:String,install:bool)->Result<(),String>{
+    if window.label()!="main"||!signed_updates(){return Err("Unavailable".into())}
+    if install && window.webview_windows().keys().any(|key| key.starts_with("output-")){
+        return Err("Displays active".into())
+    }
+    let (update,package)=window.state::<PendingUpdate>().lock().map_err(|_|"Busy")?.take().ok_or("No package")?;
+    if !install {return Ok(())}
+    if update.version.trim_start_matches('v')!=tag.trim_start_matches('v'){return Err("Wrong version".into())}
+    update.verify(&package).map_err(|e|e.to_string())?;
+    update.install(package).map_err(|e|e.to_string())
+}
+
 fn main(){
     tauri::Builder::default()
+        .manage(PendingUpdate::default())
+        .setup(|app|{
+            if let Some(key)=UPDATE_PUBLIC_KEY.filter(|v|!v.trim().is_empty()){
+                app.handle().plugin(tauri_plugin_updater::Builder::new().pubkey(key.to_string()).build())?;
+            }
+            Ok(())
+        })
         .on_window_event(|window,event|{
             if window.label()=="main" && matches!(event,tauri::WindowEvent::Destroyed) {
                 for (label,view) in window.webview_windows() {
@@ -230,6 +299,6 @@ fn main(){
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![current_media,media_sources,media_control,project,pin,mini,immersive,screens,move_screen])
+        .invoke_handler(tauri::generate_handler![open_link,signed_updates,prepare_update,finish_update,current_media,media_sources,media_control,project,pin,mini,immersive,screens,move_screen])
         .run(tauri::generate_context!()).expect("SELA gagal dimulai");
 }
