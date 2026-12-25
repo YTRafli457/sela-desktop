@@ -22,6 +22,14 @@ const Design=(()=>{
  const dj=['rave','neon','cyber','laser','bass','hard']
  const scenes=[...video,...themes,...brat,...dj,'random']
  const basics=['aura','album','dark','light','rain']
+ const backgrounds=[...basics,...scenes]
+ function selectionOfBackgrounds(prefs){
+  const values=Array.isArray(prefs?.backgrounds)?prefs.backgrounds:[prefs?.theme]
+  return [...new Set(values.filter(name=>backgrounds.includes(name)))]
+ }
+ function backgroundFor(list,index){
+  return list.length?list[Math.max(0,index)%list.length]:'aura'
+ }
  // Cue numbers (not a timer) keep a custom rotation in sync on seek and on remote screens.
  const styles={marker:'marker',solo:'solo',echo:'echo',paper:'paper',still:'still',
   electric:'solo',editorial:'marker',cinema:'still',acid:'solo',aurora:'marker',brutal:'marker',dreamy:'marker'}
@@ -81,6 +89,6 @@ const Design=(()=>{
   const face=random&&opts.font?pick(['DM Sans','Space Grotesk','Georgia','Arial Black'],'f'):'Default'
   return {family,motion,tone,face,effect}
  }
- return {basics,looks,selection,effectFor,colors,video,themes,brat,dj,scenes,typefaces,echo,projectRow,scene}
+ return {backgrounds,selectionOfBackgrounds,backgroundFor,basics,looks,selection,effectFor,colors,video,themes,brat,dj,scenes,typefaces,echo,projectRow,scene}
 })()
 if(typeof module!=='undefined')module.exports=Design

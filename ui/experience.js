@@ -10,22 +10,71 @@ const Experience=(()=>{
  const notice=msg=>{clearTimeout(toastId);$('feedback').textContent=msg;$('feedback').hidden=false;toastId=setTimeout(()=>$('feedback').hidden=true,3500)}
  const save=()=>{if(!out)try{localStorage.setItem('sela.experience.1',JSON.stringify(p))}catch{notice(t('Only saved until you close SELA.','Tersimpan sampai SELA ditutup.'))}}
  const names=['Video 1 · Original','Video 2 · Electric','Video 3 · Editorial','Video 4 · Cinematic','Video 5 · Acid','Video 6 · Aurora','Video 7 · Brutalist','Video 8 · Dreamy','Strawberry Milk','Midnight Rose','Lavender Dream','Cherry Blossom','Cotton Candy','Peach Sunset','Blush Pink','Bubble Pop','Coquette','Rose','Bold Pink','Pastel','Original','Pink','Inverted','Blue','Cream','Purple','Dynamic','Beat','Random','RGB Rave','Pink Rave','Cyberpunk','Laser Party','Neon Bass','Hardstyle','Smart Random']
+ function families(){
+  return [[t('Classic','Klasik'),Design.basics],['Video',Design.video],['Pastel',Design.themes],['Brat',Design.brat],['DJ & Rave',Design.dj],[t('Mix','Variasi'),['random']]]
+ }
+ function sceneName(key){
+  const labels=['Aura',t('Cover','Sampul'),t('Dark','Gelap'),t('Light','Terang'),t('Rain','Hujan')]
+  return labels[Design.basics.indexOf(key)]||names[Design.scenes.indexOf(key)]||'Aura'
+ }
  function fillScenes(el,inherit=false){
-  const current=el.value
   el.replaceChildren()
   if(inherit)el.add(new Option(t('Follow main','Ikuti utama'),''))
-  const base=document.createElement('optgroup')
-  base.label=t('Background','Latar')
-  const baseNames=['Aura',t('Cover','Sampul'),t('Dark','Gelap'),t('Light','Terang'),t('Rain','Hujan')]
-  Design.basics.forEach((value,i)=>base.append(new Option(baseNames[i],value)))
-  el.append(base)
-  let j=0
-  for(const [label,values] of [['Video',Design.video],['Pastel',Design.themes],['Brat',Design.brat],['DJ & Rave',Design.dj],['Mix',['random']]]){
+  for(const [label,values] of families()){
    const group=document.createElement('optgroup');group.label=label
-   for(const key of values)group.append(new Option(names[j++],key))
+   for(const key of values)group.append(new Option(sceneName(key),key))
    el.append(group)
   }
-  el.value=current||(inherit?'':'aura')
+ }
+ function describeBackgrounds(list){
+  const first=sceneName(list[0])
+  $('sceneName').textContent=list.length>1?first+' +'+(list.length-1):first
+  $('sceneList').setAttribute('aria-label',t('Choose backgrounds','Pilih latar')+' · '+$('sceneName').textContent)
+ }
+ function backgroundPanel(panel){
+  const toolbar=item(panel,'div','','sceneTools')
+  const count=item(toolbar,'span','','count')
+  count.setAttribute('aria-live','polite')
+  const all=item(toolbar,'button',t('Select all','Pilih semua'))
+  const clear=item(toolbar,'button',t('Clear','Kosongkan'))
+  all.id='allScenes';clear.id='clearScenes'
+  item(panel,'p',t('Backgrounds rotate in the order you tick them, one per line. The first sets the type.','Latar berganti setiap baris sesuai urutan centang. Font mengikuti latar pertama.'))
+  const selected=()=>FocusView.settings.backgrounds
+  const tiles=[]
+  function update(){
+   const list=selected()
+   count.textContent=list.length?list.length+t(' selected',' dipilih'):t('Default · Aura','Bawaan · Aura')
+   all.disabled=list.length===Design.backgrounds.length
+   clear.disabled=!list.length
+   for(const box of tiles){
+    const n=list.indexOf(box.dataset.bg)
+    box.checked=n!==-1
+    box.parentElement.querySelector('small').textContent=n!==-1?String(n+1):''
+   }
+  }
+  const choose=list=>{FocusView.selectBackgrounds(list);update()}
+  all.onclick=()=>choose([...new Set([...selected(),...Design.backgrounds])])
+  clear.onclick=()=>choose([])
+  for(const [label,choices] of families()){
+   item(panel,'h3',label,'groupName')
+   const grid=item(panel,'div','','sceneGrid')
+   for(const key of choices){
+    const tile=item(grid,'label','','sceneTile')
+    const swatch=item(tile,'span','','swatch')
+    const scene=Design.scene(key,0,p,'SELA')
+    const palette=Design.colors[scene.tone]||FocusPalette.palette(scene.tone,meanCover,0)
+    swatch.style.setProperty('--bg',palette[0])
+    swatch.style.setProperty('--accent',palette[2])
+    swatch.dataset.sample=key
+    item(tile,'span',sceneName(key).replace(/^Video (\d+) · /,'$1 · '),'sceneCaption')
+    item(tile,'small','','rank').setAttribute('aria-hidden','true')
+    const box=item(tile,'input','','check')
+    box.type='checkbox';box.dataset.bg=key;box.setAttribute('aria-label',sceneName(key))
+    box.onchange=()=>choose(box.checked?[...selected(),key]:selected().filter(x=>x!==key))
+    tiles.push(box)
+   }
+  }
+  update()
  }
  function effectNames(){
   return {marker:t('Marker','Stabilo'),solo:t('Solo','Per kata'),echo:t('Echo','Gema'),paper:t('Paper','Halaman'),still:t('Still','Tenang'),
@@ -83,9 +132,8 @@ const Experience=(()=>{
   $('greetTitle').textContent=t('Welcome to SELA.','Selamat datang di SELA.')
   $('tagline').textContent=t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.')
   $('waitMusic').textContent=t('Waiting for your music…','Menunggu musik diputar…')
-  $('settingsTitle').textContent=t('Settings','Pengaturan')
-  $('styleSettings').title=$('settingsTitle').textContent
-  $('styleSettings').setAttribute('aria-label',$('settingsTitle').textContent)
+  $('styleSettings').title=t('Settings','Pengaturan')
+  $('styleSettings').setAttribute('aria-label',$('styleSettings').title)
   $('closeOptions').setAttribute('aria-label',t('Close','Tutup'))
   syncSize(fontOptions(activeTheme).size)
   selectionLabels(window.FocusView?.settings.effects.length||0)
@@ -97,6 +145,7 @@ const Experience=(()=>{
   $('breakNote').textContent=p.adText||t('This ad is from your music player, not SELA.','Iklan ini berasal dari pemutar musikmu, bukan dari SELA.')
   for(const [id,a,b] of [['preferences','Settings','Pengaturan'],['about','About SELA','Tentang SELA'],['displays','Displays','Layar'],['effectsTitle','Lyric effects','Efek lirik']])$(id).textContent=t(a,b)
   window.SelaLanguage?.apply()
+  describeBackgrounds(window.FocusView?.settings.backgrounds||[])
  }
  function position(){
   const box=$('markSpot').getBoundingClientRect()
@@ -113,25 +162,15 @@ const Experience=(()=>{
   style.setProperty('--my',(innerHeight/2-offset-box.top-box.height/2)+'px')
   style.setProperty('--ms',Math.min(5,innerHeight/157,innerWidth/113))
  }
- // All states share one SVG in the original header slot. Only schedule changes of expression.
- let pose='',moodTimer,returnAfter=0,hadTrack=false
- function livingLogo(next){
-  if(pose===next)return
-  pose=next
-  clearTimeout(moodTimer)
+ // One persistent SVG. The greeting, playback mark and pause bars never overlap.
+ let returnAfter=0,hadTrack=false,demoStarted=false
+ function playbackMark(home,intermission){
+  if(mode!=='demo')demoStarted=false
+  else if(running)demoStarted=true
+  const loaded=mode==='win'?key&&key!=='idle'&&!sessionMessage:mode==='local'?duration>0:demoStarted
+  const state=!home&&!intermission&&!window.selaAd&&loaded&&!running?'paused':'playing'
   const mark=$('livingMark')
-  mark.dataset.mood=''
-  if(next!=='idle'&&next!=='corner')return
-  const idle=next==='idle'
-  const sequence=idle?[['smile',2200],['',6200],['wave',2650],['',8200]]:
-   [['wave',2750],['',9300],['smile',2500],['',7500],['blink',1950],['',11300]]
-  let index=0
-  function step(){
-   const [mood,duration]=sequence[index++%sequence.length]
-   mark.dataset.mood=mood
-   moodTimer=setTimeout(step,duration)
-  }
-  moodTimer=setTimeout(step,idle?4700:5600)
+  if(mark.dataset.state!==state)mark.dataset.state=state
  }
  function finish(){
   body.classList.remove('intro')
@@ -171,8 +210,7 @@ const Experience=(()=>{
    body.classList.toggle('onBreak',ad)
    if(ad&&!out)position()
   }
-  const still=!focus||!p.living||$('lessMotion').checked||reduced.matches||Studio.config.reduce||Studio.config.safe||inBreak||opening
-  if(!out)livingLogo(still?'off':wait?'idle':'corner')
+  if(!out)playbackMark(wait,inBreak)
   if(lastMode!==mode){lastMode=mode;$('localVolume').hidden=mode!=='local'}
  }
  $('skipIntro').onclick=finish
@@ -181,10 +219,10 @@ const Experience=(()=>{
  })
  window.addEventListener('resize',position)
  document.fonts.ready.then(position)
- function appearance(theme,i,seed){
-  const changed=theme!==activeTheme
-  activeTheme=theme
-  const scene=Design.scene(theme,i,p,seed),type=fontOptions(theme)
+ function appearance(theme,i,seed,fontTheme){
+  const changed=fontTheme!==activeTheme
+  activeTheme=fontTheme
+  const scene=Design.scene(theme,i,p,seed),type=fontOptions(activeTheme)
   if(out&&window.outputFont)type.face=window.outputFont
   const face=type.face==='Default'?scene.face:type.face
   const stage=$('focusStage')
@@ -202,7 +240,6 @@ const Experience=(()=>{
   stage.classList.toggle('movingEcho',p.echoMotion)
   if(changed||lastScene?.size!==type.size)syncSize(type.size)
   $('faceList').value=type.face
-  $('sceneList').value=theme
   lastScene={...scene,size:type.size}
   return lastScene
  }
@@ -223,7 +260,7 @@ const Experience=(()=>{
  function motion(timecode,calm){
   const stage=$('focusStage'),echo=$('echoLayer')
   if((timecode<echoAt)!==echo.hidden)echo.hidden=timecode<echoAt
-  const beat=lastScene?.family==='dj'||activeTheme==='bratBeat'
+  const beat=lastScene?.family==='dj'||stage.dataset.theme==='bratBeat'
   const bars=$('spectrumBars')
   if(!beat){bars.hidden=true;stage.style.removeProperty('--power');return}
   const a=mode==='local'&&!stream&&Studio.config.react?SelaAudio.measure(audioEl,time):{active:false}
@@ -248,9 +285,18 @@ const Experience=(()=>{
    $('looks').append(label)
   }
   addSizeControl($('quickSize'))
-  labels();fillScenes($('sceneList'))
+  labels()
   for(const face of Object.keys(Design.typefaces))$('faceList').add(new Option(face,face))
-  $('sceneList').onchange=e=>window.FocusView.select(e.target.value||'aura')
+  $('sceneList').onclick=()=>{
+   show('backgrounds')
+   $('options').showModal()
+   $('options').addEventListener('close',()=>{
+    if(!document.querySelector('dialog[open],:popover-open')){
+     $('lookBox').showPopover()
+     $('sceneList').focus({preventScroll:true})
+    }
+   },{once:true})
+  }
   $('faceList').onchange=e=>setFont({face:e.target.value})
   for(const k of ['pure','vocal'])$(k).onchange=e=>{p[k]=e.target.checked;refresh()}
   $('volume').oninput=e=>{audioEl.volume=+e.target.value}
@@ -262,14 +308,10 @@ const Experience=(()=>{
  const item=(parent,tag,text,cls='')=>{const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el}
  function show(page){
   tab=page
-  const panel=$('prefBody'),tabs=$('prefTabs')
+  const panel=$('prefBody')
   let root=panel
-  root.replaceChildren();tabs.replaceChildren()
-  const sections={general:t('General','Umum'),type:t('Type','Huruf'),fx:t('Effects','Efek'),screens:t('Displays','Layar'),about:t('About','Tentang')}
-  for(const [key,name] of Object.entries(sections)){
-   const b=item(tabs,'button',name)
-   b.setAttribute('aria-pressed',String(key===tab));b.onclick=()=>{show(key);tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
-  }
+  root.replaceChildren()
+  Preferences.nav(tab,show,t,item)
   const hint=text=>item(root,'p',text)
   function heading(label,open=false){
    const group=item(panel,'details','')
@@ -296,10 +338,10 @@ const Experience=(()=>{
   }
   const option=(label,k,spec='checkbox')=>field(label,spec,p[k],v=>{p[k]=v;refresh()})
   if(tab==='general'){
-   field('Language / Bahasa','select',p.lang,v=>{p.lang=v;refresh();fillScenes($('sceneList'));show(tab)},{en:'English',id:'Indonesia'})
+   field(t('Language','Bahasa'),'select',p.lang,v=>{p.lang=v;refresh();show(tab)},{en:'English',id:'Indonesia'})
    heading(t('Welcome & display','Sambutan dan tampilan'),true)
    option(t('Opening animation','Animasi pembuka'),'welcome')
-   option('Living Logo','living')
+   option(t('Animate the logo','Animasi logo'),'living')
    option('Pure Immersive · F11','pure')
    hint(t('Pure hides all controls, even when you move the mouse. Press Esc to exit.','Pure menyembunyikan kontrol meski mouse bergerak. Tekan Esc untuk keluar.'))
    heading(t('Ad breaks','Jeda iklan'))
@@ -309,9 +351,11 @@ const Experience=(()=>{
    hint(t('Ambiguous media stays neutral. No playback changes.','Metadata yang meragukan memakai tampilan netral. Pemutaran tetap berjalan.'))
    heading(t('Keyboard','Pintasan'))
    hint('F11 · Immersive   /   Esc · '+t('Exit','Keluar')+'   /   S · '+t('Style','Tema')+'   /   M · Mode   /   R · Mix   /   Space · Play')
+  }else if(tab==='backgrounds'){
+   backgroundPanel(root)
   }else if(tab==='type'){
    const f=fontOptions(activeTheme)
-   heading($('sceneList').selectedOptions[0]?.textContent||activeTheme,true)
+   heading(sceneName(activeTheme),true)
    field('Font','select',f.face,v=>setFont({face:v}),Object.fromEntries(Object.keys(Design.typefaces).map(v=>[v,v])))
    addSizeControl(item(root,'div','','sizeRow'))
    hint(t('Saved per background. Long lines shrink to fit. Select the percentage to reset. System fonts depend on your PC.','Tersimpan per latar. Baris panjang mengecil agar muat. Tekan persentase untuk mengatur ulang. Font sistem mengikuti PC.'))
@@ -327,6 +371,10 @@ const Experience=(()=>{
    item(panel,'button',t('Reset type','Atur ulang huruf')).onclick=()=>{delete p.fonts[activeTheme];refresh();show(tab)}
   }else if(tab==='fx'){
    heading(t('Motion','Gerakan'),true)
+   field(t('Reduce motion','Kurangi gerak'),'checkbox',$('lessMotion').checked,v=>{
+    $('lessMotion').checked=v
+    $('lessMotion').dispatchEvent(new Event('change'))
+   })
    option(t('Intensity','Intensitas'),'intensity',[0,1,.05]);option(t('Speed','Kecepatan'),'speed',[.5,2,.05])
    heading('Vocal Echo')
    option('Vocal Echo','vocal')
@@ -346,16 +394,9 @@ const Experience=(()=>{
    option(t('Soft beat accent · respects Studio safety','Aksen beat lembut · mengikuti mode aman Studio'),'flash')
   }else if(tab==='screens'){
    window.Displays?.panel(root)
-  }else if(tab==='about'){
-   item(root,'h3','SELA Preview · 0.5.1 Beta · R2')
-   hint('Rafli Studio   /   Windows x64   /   GPL-3.0-only')
-   hint(t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.'))
-   hint(t('Support Rafli Studio if you wish. SELA stays free.','Dukung Rafli Studio secara sukarela. SELA tetap gratis.'))
-   const repo='https://github.com/YTRafli457/sela-desktop'
-   for(const [label,url] of [['Support SELA · Trakteer','https://trakteer.id/rafli_firdaus11'],['Website','https://raflistudio.vercel.app/sela'],['GitHub',repo],['Changelog',repo+'/releases'],[t('Report a bug or request a feature','Lapor bug atau usulkan fitur'),repo+'/issues/new'],['GPL 3.0',repo+'/blob/main/LICENSE'],['Font licenses · OFL',repo+'/tree/main/ui/fonts']]){
-    const a=item(root,'a',label+' ↗');a.href=url;a.target='_blank';a.rel='noreferrer noopener'
-   }
-   heading(t('Updates','Pembaruan'))
+  }else if(tab==='updates'){
+   heading(t('Software updates','Pembaruan aplikasi'),true)
+   hint('SELA Preview · 0.5.1 Beta · R3')
    field(t('Release channel','Kanal rilis'),'select',p.channel,v=>{p.channel=v;save()},{beta:'Beta',stable:'Stable'})
    option(t('Check GitHub at startup','Periksa GitHub saat dibuka'),'autoUpdate')
    const check=item(root,'button',t('Check for updates','Periksa pembaruan'))
@@ -365,6 +406,8 @@ const Experience=(()=>{
     status.textContent=t('Checking GitHub…','Memeriksa GitHub…')
     await updates(status);check.disabled=false
    }
+  }else if(tab==='about'){
+   Preferences.about(panel,t,item)
    heading(t('Privacy & credits','Privasi dan kredit'))
    hint(t('Windows supplies media information. SELA automatically sends the title, artist, and available album and duration to LRCLIB when no matching local lyrics are loaded. Local analysis stays on this device.','Windows menyediakan informasi media. Tanpa lirik lokal yang cocok, SELA otomatis mengirim judul, artis, serta album dan durasi yang tersedia ke LRCLIB. Analisis lokal tetap di perangkat.'))
    hint('Tauri · WebView2 · Space Grotesk · DM Sans · LRCLIB · Wikimedia Commons')
@@ -401,5 +444,5 @@ const Experience=(()=>{
  }
  bind()
  if(!out&&p.autoUpdate)updates()
- return {get prefs(){return p},get scene(){return lastScene},get out(){return out},get pure(){return p.pure},get tab(){return tab},t,ready,labels,save,refresh,notice,fillScenes,effectNames,selectionLabels,appearance,rowFor,motion,show}
+ return {get prefs(){return p},get scene(){return lastScene},get out(){return out},get pure(){return p.pure},get tab(){return tab},t,ready,labels,save,refresh,notice,fillScenes,describeBackgrounds,effectNames,selectionLabels,appearance,rowFor,motion,show}
 })()

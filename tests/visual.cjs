@@ -82,3 +82,10 @@ for(let mask=1;mask<2**D.looks.length;mask++){
  }
 }
 console.log('OK: 4095 effect combinations, legacy settings, deterministic rotation and reduced motion')
+
+assert.equal(D.backgrounds.length,41)
+assert.deepEqual(D.selectionOfBackgrounds({theme:'rain'}),['rain'])
+assert.deepEqual(D.selectionOfBackgrounds({backgrounds:['light','acid','acid','invalid','dark']}),['light','acid','dark'])
+assert.equal(D.backgroundFor([],24),'aura')
+for(let i=0;i<123;i++)assert.equal(D.backgroundFor(D.backgrounds,i),D.backgrounds[i%41])
+console.log('OK: 41 backgrounds, legacy migration, invalid input and independent rotation')

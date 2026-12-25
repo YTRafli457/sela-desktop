@@ -186,6 +186,12 @@ fn screens(window:tauri::WebviewWindow)->Result<Vec<String>,String>{
     Ok(window.available_monitors().map_err(|e|e.to_string())?.iter().enumerate().map(|(i,m)|format!("{} · {}×{}",i+1,m.size().width,m.size().height)).collect())
 }
 #[tauri::command]
+fn screen_index(window:tauri::WebviewWindow)->Result<Option<usize>,String>{
+    let current=window.current_monitor().map_err(|e|e.to_string())?;
+    let displays=window.available_monitors().map_err(|e|e.to_string())?;
+    Ok(displays.iter().position(|m|Some(m.position())==current.as_ref().map(|c|c.position())))
+}
+#[tauri::command]
 fn move_screen(window:tauri::WebviewWindow,index:usize)->Result<(),String>{
     let list=window.available_monitors().map_err(|e|e.to_string())?;
     let m=list.get(index).ok_or("Monitor tidak tersedia")?;
@@ -299,6 +305,6 @@ fn main(){
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![open_link,signed_updates,prepare_update,finish_update,current_media,media_sources,media_control,project,pin,mini,immersive,screens,move_screen])
+        .invoke_handler(tauri::generate_handler![open_link,signed_updates,prepare_update,finish_update,current_media,media_sources,media_control,project,pin,mini,immersive,screens,screen_index,move_screen])
         .run(tauri::generate_context!()).expect("SELA gagal dimulai");
 }

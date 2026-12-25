@@ -62,9 +62,15 @@ Fork proyek ini dan buat branch untuk perubahanmu. Sertakan langkah reproduksi u
 
 Copyright (C) 2026 YTRafli457. SELA Desktop didistribusikan berdasarkan [GNU General Public License versi 3](LICENSE) (GPL-3.0-only), tanpa jaminan. Dependensi dan konten dari layanan eksternal tetap mengikuti lisensi masing-masing.
 
+## Pengaturan Preview R3
+
+- Saat menyapa, SELA membuka dua mata dan melambaikan tangan. Sesudah lambaian, mata berubah menjadi spektrum. Ikon jeda mengikuti status pemutar dan kembali ke spektrum saat lagu dilanjutkan.
+- Di **Pengaturan → Layar**, centang monitor yang diinginkan pada desktop Windows yang memakai Extend. Buka pengaturan tiap layar aktif untuk menyesuaikan urutan, waktu, font, latar dan efek. Tekan Esc pada layar keluaran untuk menutupnya.
+- **Tentang SELA** menampilkan versi, kredit, privasi, GitHub dan Trakteer. **Pembaruan** memiliki halaman sendiri.
+
 ## Satu layar
 
-Pilih Musik untuk membuka berkas atau mengikuti sesi Windows. Di **Tema → Latar**, pilih latar seperti Sampul, Hujan, atau Video 1–8. Di **Efek lirik**, centang satu efek untuk semua baris, atau beberapa untuk berganti sesuai urutan centang. Pilih semua memakai 12 efek. Kosongkan pilihan atau tekan Variasi untuk kembali ke rotasi otomatis. Pilihan tetap disimpan saat berganti latar dan membuka ulang aplikasi. Layar tambahan mengikuti rotasi utama kecuali jika efeknya diatur sendiri.
+Pilih Musik untuk membuka berkas atau mengikuti sesi Windows. Di **Tema → Latar**, centang satu atau beberapa dari 41 latar. Jika beberapa dicentang, latar berganti setiap baris sesuai nomor centang. Font dan ukuran mengikuti latar pertama. Kosongkan pilihan untuk kembali ke Aura. Di **Efek lirik**, centang satu efek untuk semua baris, atau beberapa untuk berganti sesuai urutan centang. Pilih semua memakai 12 efek. Kosongkan pilihan atau tekan Variasi untuk kembali ke rotasi otomatis. Pilihan tetap disimpan saat berganti latar dan membuka ulang aplikasi. Layar tambahan mengikuti rotasi utama kecuali jika efeknya diatur sendiri.
 
 Di **Tema → Ukuran lirik** atau **Pengaturan → Huruf**, geser ukuran dari 50% sampai 200% per latar. Klik angka untuk kembali ke 100%. Baris yang terlalu panjang otomatis diperkecil agar muat di layar.
 

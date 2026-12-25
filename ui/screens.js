@@ -58,7 +58,7 @@ window.Displays=(()=>{
    window.outputFont=view.face||''
    Object.assign(Experience.prefs,s.settings)
    Experience.labels()
-   Object.assign(FocusView.settings,s.theme,{theme:view.theme||s.theme.theme,effects:view.look?Design.selection(view):s.theme.effects})
+   Object.assign(FocusView.settings,s.theme,{theme:view.theme||s.theme.theme,backgrounds:view.theme?[view.theme]:s.theme.backgrounds,effects:view.look?Design.selection(view):s.theme.effects})
    Studio.config.wordShift=s.wordShift
    meanCover=s.mean;$('song').textContent=s.title;generation=s.version
    lyricKind=s.kind;rows=data.rows;FocusView.refresh()
@@ -97,7 +97,10 @@ window.Displays=(()=>{
   }
   return row
  }
+ let panelRevision=0
+ const pending=new Set()
  async function panel(root){
+  const revision=++panelRevision
   const add=(at,tag,label)=>{const e=document.createElement(tag);e.textContent=label;at.append(e);return e}
   const label=(at,title,tag)=>add(add(at,'label',title),tag,'')
   const item=(at,title,items,record,k)=>{
@@ -111,35 +114,62 @@ window.Displays=(()=>{
    v.type='range';v.min=min;v.max=max;v.step=step;v.value=record[k]||0
    v.oninput=()=>{record[k]=+v.value;n.textContent=v.value;save()}
   }
-  add(root,'h3','Display Canvas')
-  add(root,'p',t('Extend your desktop in Windows. Select a second screen connected by HDMI or DisplayPort. Esc closes an output.','Pilih Extend di Windows. Pilih layar lain melalui HDMI atau DisplayPort. Esc menutup layar keluaran.'))
+  add(root,'p',t('Use Extend in Windows. Check each display you want to use.','Pilih Extend di Windows, lalu centang layar yang ingin digunakan.'))
   if(!invoke||!channel){add(root,'p',t('Available in SELA for Windows.','Tersedia di SELA untuk Windows.'));return}
-  item(root,'Layout',{normal:'Normal · Mirror',split:'Split Lyrics',sequence:'Sequential',surround:'Surround Echo',wide:'Extended ↔',tall:'Extended ↕'},config,'layout')
-  const include=label(root,t('Include main window','Sertakan jendela utama'),'input')
-  include.type='checkbox';include.checked=config.include;include.onchange=()=>{config.include=include.checked;save()}
-  range(root,t('Main order','Urutan utama'),config,'order',0,10,1)
-  range(root,'Bezel %',config,'bezel',0,6,.25)
-  const refresh=add(root,'button',t('Refresh screens','Muat ulang layar'));refresh.onclick=refreshPanel
-  let screens
-  try{screens=await invoke('screens')}catch{}
-  if(!Array.isArray(screens)||screens.length<2){add(root,'p',t('Waiting for another monitor.','Menunggu monitor tambahan.'));return}
-  screens.forEach((description,index)=>{
-   const card=add(root,'section','');card.className='displayCard'
-   const entry=config.screens[index]??={order:index+1,delay:0,theme:'',face:'',look:''}
-   add(card,'b',description+'　')
-   const b=add(card,'button',targets.has(index)?t('Close','Tutup'):t('Open','Buka'))
-   if(targets.has(index))add(card,'button',t('Identify','Identifikasi')).onclick=()=>channel.postMessage({type:'identify',id:index})
-   const hint=add(card,'p','')
-   b.onclick=async()=>{
-    b.disabled=true
-    const enabled=!targets.has(index)
+  const grid=add(root,'div','');grid.className='monitorGrid'
+  const hint=add(root,'p','');hint.setAttribute('role','status')
+  const refresh=add(root,'button',t('Refresh displays','Muat ulang layar'));refresh.onclick=refreshPanel
+  const controls=add(root,'div','');controls.className='prefGroup'
+  item(controls,t('Layout','Susunan'),{normal:t('Mirror','Cermin'),split:t('Split lyrics','Lirik terpisah'),sequence:t('Sequential','Berurutan'),surround:'Surround Echo',wide:'Extended ↔',tall:'Extended ↕'},config,'layout')
+  range(controls,t('Main order','Urutan utama'),config,'order',0,10,1)
+  range(controls,'Bezel %',config,'bezel',0,6,.25)
+  let screens,mainIndex
+  try{
+   [screens,mainIndex]=await Promise.all([invoke('screens'),invoke('screen_index').catch(()=>null)])
+  }catch{}
+  if(revision!==panelRevision||!grid.isConnected)return
+  if(!Array.isArray(screens)||!screens.length){
+   hint.textContent=t('No display found. Try refreshing.','Layar belum terdeteksi. Coba muat ulang.')
+   return
+  }
+  if(screens.length===1)hint.textContent=t('Connect another monitor via HDMI or DisplayPort.','Hubungkan monitor tambahan lewat HDMI atau DisplayPort.')
+  function tile(name,sub,index,main){
+   const label=add(grid,'label','');label.className='monitorTile'
+   label.append(Preferences.icon('screens'))
+   const box=add(label,'input','');box.type='checkbox';box.className='check'
+   box.dataset.monitor=String(index)
+   box.checked=main?config.include:targets.has(index)
+   box.disabled=pending.has(index)
+   add(label,'b',name)
+   add(label,'small',sub)
+   box.onchange=async()=>{
+    if(main){config.include=box.checked;save();return}
+    const enabled=box.checked
+    pending.add(index);box.disabled=true
+    hint.textContent=''
     try{
      await invoke('project',{index,enabled})
      if(enabled)targets.add(index);else targets.delete(index)
-     dirty=true;send();refreshPanel()
-    }catch{hint.textContent=t('Choose a connected monitor other than this one.','Pilih monitor lain yang tersambung.')}
-    finally{b.disabled=false}
+     dirty=true;send()
+    }catch{
+     box.checked=targets.has(index)
+     hint.textContent=t('Cannot change this display. Check Extend mode and refresh.','Layar tidak bisa diubah. Periksa mode Extend dan muat ulang.')
+     return
+    }finally{pending.delete(index);box.disabled=false}
+    refreshPanel()
    }
+  }
+  if(!Number.isInteger(mainIndex))tile(t('Main window','Jendela utama'),'SELA',-1,true)
+  screens.forEach((description,index)=>{
+   const main=mainIndex===index
+   const name=t('Display ','Layar ')+(index+1)
+   const dims=description.split(' · ').pop()
+   tile(name,main?t('Main · ','Utama · ')+dims:dims,index,main)
+   if(main||!targets.has(index))return
+   const card=add(root,'details','');card.className='displayCard'
+   const entry=config.screens[index]??={order:index+1,delay:0,theme:'',face:'',look:''}
+   add(card,'summary',name+' · '+t('Adjust','Sesuaikan'))
+   add(card,'button',t('Identify','Identifikasi')).onclick=()=>channel.postMessage({type:'identify',id:index})
    item(card,'Mode',null,entry,'theme')
    item(card,'Font',{'':'Auto',...Object.fromEntries(Object.keys(Design.typefaces).map(k=>[k,k]))},entry,'face')
    item(card,t('Effect','Efek'),{'':t('Follow main','Ikuti utama'),...Experience.effectNames()},entry,'look')

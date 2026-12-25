@@ -37,26 +37,28 @@ window.FocusPalette=FocusPalette
 window.FocusView=(()=>{
  const {locate,words,rand}=SelaTiming,body=document.body,stage=$('focusStage'),phrase=$('phrase'),copies=$('copies')
  const main=document.querySelector('main'),rain=$('rain'),pen=rain.getContext('2d')
- const settings={theme:'aura',effects:[],reduce:false}
+ const settings={theme:'aura',backgrounds:[],effects:[],reduce:false}
  const boxes=Array.from($('looks').querySelectorAll('input[data-look]'))
  try{
   const prefs=JSON.parse(localStorage.getItem('sela.focus.1')||'{}')
-  if(Design.basics.includes(prefs.theme)||Design.scenes.includes(prefs.theme))settings.theme=prefs.theme
+  settings.backgrounds=Design.selectionOfBackgrounds(prefs)
+  settings.theme=Design.backgroundFor(settings.backgrounds,0)
   settings.effects=Design.selection(prefs)
   settings.reduce=prefs.reduce===true
  }catch{}
  let trackShift=0,enabled=false,zen=false,timer,stamp='',track,cache,seq=[],active=-1,which='',lastTS=-1,rainT=-1,themeKey='',rainDirty=true,calm=false,hot=null
  let entrance
  function newTheme(i){
-  const id=settings.theme+':'+meanCover+':'+generation+':'+i
+  const theme=Design.backgroundFor(settings.backgrounds,i)
+  const id=theme+':'+meanCover+':'+generation+':'+i
   if(id===themeKey)return
-  themeKey=id;stage.dataset.theme=settings.theme
+  themeKey=id;stage.dataset.theme=theme
   const root=document.documentElement.style
-  const scene=Experience.appearance(settings.theme,i,$('song').textContent)
+  const scene=Experience.appearance(theme,i,$('song').textContent,settings.theme)
   let colors=Design.colors[scene.tone]||FocusPalette.palette(scene.tone,meanCover,i)
   ;['--paper','--ink','--mark','--on-mark'].forEach((v,j)=>root.setProperty(v,colors[j]))
   root.setProperty('--average',meanCover?'rgb('+meanCover.join(',')+')':'#a28dff')
-  rain.hidden=settings.theme!=='rain'
+  rain.hidden=theme!=='rain'
   rainDirty=true
  }
  const drops=Array.from({length:240},(_,i)=>[rand('x'+i),rand('y'+i),rand('z'+i)])
@@ -191,7 +193,7 @@ window.FocusView=(()=>{
   }
  }
  function sync(){
-  $('sceneList').value=settings.theme
+  Experience.describeBackgrounds(settings.backgrounds)
   for(const box of boxes)box.checked=settings.effects.includes(box.dataset.look)
   Experience.selectionLabels(settings.effects.length)
   $('lessMotion').checked=settings.reduce
@@ -278,8 +280,9 @@ window.FocusView=(()=>{
   else if(k===' '&&(zen||!e.target.matches('button'))){e.preventDefault();$('play').click()}
  },true)
  enable(true)
- return {tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},select(theme){
-  settings.theme=theme
+ return {tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},selectBackgrounds(values){
+  settings.backgrounds=Design.selectionOfBackgrounds({backgrounds:values})
+  settings.theme=Design.backgroundFor(settings.backgrounds,0)
   if(!enabled)enable(true);else sync()
  },get enabled(){return enabled},get zen(){return zen},exit:()=>fullscreen(false)}
 })()
