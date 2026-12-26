@@ -35,12 +35,16 @@ public final class MainActivity extends Activity {
         access = new ComponentName(this, MediaAccess.class);
         view = new WebView(this);
         view.setBackgroundColor(0xff100f19);
-        view.setOnApplyWindowInsetsListener((v,insets)->{
+        if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
+        android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
+        frame.setBackgroundColor(0xff100f19);
+        frame.addView(view);
+        frame.setOnApplyWindowInsetsListener((v,insets)->{
             v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
                 insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
             return insets.consumeSystemWindowInsets();
         });
-        setContentView(view);
+        setContentView(frame);
         WebSettings s = view.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

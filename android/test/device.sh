@@ -8,23 +8,14 @@ sleep 4
 adb exec-out screencap -p > checks/start.png
 adb shell uiautomator dump /sdcard/start.xml
 adb pull /sdcard/start.xml checks/
-grep -q 'Coba demo' checks/start.xml
-python3 - <<'PY'
-from xml.etree import ElementTree
-import subprocess,re
-for n in ElementTree.parse("checks/start.xml").iter("node"):
-    if 'Coba demo' in n.get('text',''):
-        x,y,r,b=map(int,re.findall(r'\d+',n.get('bounds')))
-        subprocess.check_call(['adb','shell','input','tap',str((x+r)//2),str((y+b)//2)])
-        break
-PY
-sleep 1
+# Pixel 5 emulator, 1080 x 2340. WebView is a single node on headless Android.
+grep -q 'android.webkit.WebView' checks/start.xml
+adb shell input tap 540 1620
+sleep 2
 adb exec-out screencap -p > checks/demo.png
-adb shell uiautomator dump /sdcard/demo.xml
-adb pull /sdcard/demo.xml checks/
-grep -q 'Rafli Studio' checks/demo.xml
-adb shell input tap 945 170
+adb shell input tap 950 175
 sleep 1
 adb exec-out screencap -p > checks/prefs.png
 adb shell input keyevent 4
-adb shell pm list packages | grep "$app"
+adb shell dumpsys activity activities | grep -F "$app/.MainActivity" > /dev/null
+bash android/test/session.sh
