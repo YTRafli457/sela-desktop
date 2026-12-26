@@ -19,7 +19,7 @@ const Preferences=(()=>{
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
   svg.setAttribute('viewBox','0 0 24 24')
   svg.setAttribute('aria-hidden','true')
-  path.setAttribute('d',paths[key])
+  path.setAttribute('d',paths[key]||paths.fx)
   svg.append(path)
   return svg
  }
@@ -27,7 +27,19 @@ const Preferences=(()=>{
   const tabs=$('prefTabs')
   tabs.replaceChildren()
   tabs.setAttribute('aria-label',t('Settings','Pengaturan'))
-  const sections={general:t('General','Umum'),backgrounds:t('Backgrounds','Latar'),type:t('Typography','Huruf'),fx:t('Lyric effects','Efek lirik'),screens:t('Displays','Layar'),updates:t('Updates','Pembaruan'),about:t('About SELA','Tentang SELA')}
+  const sections={general:t('General','Umum'),backgrounds:t('Backgrounds','Latar'),type:t('Typography','Huruf'),fx:t('Lyric effects','Efek lirik'),mix:'Smart Mix',art:t('Gradients','Gradasi'),filters:t('Filters','Filter'),presets:t('Presets','Preset'),limits:t('Safety & quality','Batas & kualitas'),screens:t('Displays','Layar'),updates:t('Updates','Pembaruan'),about:t('About SELA','Tentang SELA')}
+  const docked=['backgrounds','type','fx','mix','art','filters','presets','limits'].includes(tab)
+  $('options').classList.toggle('visualDock',docked)
+  let picker=$('visualSection')
+  if(!picker){
+   picker=document.createElement('select')
+   picker.id='visualSection'
+   $('settingsTitle').after(picker)
+   picker.onchange=()=>{show(picker.value);(picker.hidden?tabs.querySelector('[aria-pressed=true]'):picker).focus()}
+  }
+  picker.hidden=!docked
+  picker.setAttribute('aria-label',t('Settings section','Bagian pengaturan'))
+  picker.replaceChildren(...Object.entries(sections).map(([id,name])=>new Option(name,id,false,id===tab)))
   $('settingsTitle').textContent=sections[tab]
   $('prefBody').dataset.section=tab
   for(const [key,name] of Object.entries(sections)){
@@ -40,18 +52,19 @@ const Preferences=(()=>{
    item(button,'span',name,'railLabel')
    button.onclick=()=>{
     show(key)
-    tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+    const target=picker.hidden?tabs.querySelector('[aria-pressed=true]'):picker
+    target.focus({preventScroll:true})
    }
   }
  }
  function about(root,t,item){
-  const repo='https://github.com/YTRafli457/sela-desktop'
+  const repo='https://github.com/YTRafli457/SELA-Lyrics'
   const hero=item(root,'div','','aboutHero')
   const logo=item(hero,'img','')
   logo.src='mark.svg';logo.alt=''
-  item(hero,'strong','SELA')
+  item(hero,'strong','SELA Lyrics')
   item(hero,'div',t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.'),'aboutTag')
-  item(hero,'small','0.5.1 Beta · R3  /  Windows x64')
+  item(hero,'small','0.5.3 Beta 1  /  Windows x64')
   const rows=item(root,'div','','infoRows')
   function row(key,label,value,url){
    const el=item(rows,url?'a':'div','','infoRow')

@@ -41,21 +41,27 @@ window.FocusView=(()=>{
  const boxes=Array.from($('looks').querySelectorAll('input[data-look]'))
  try{
   const prefs=JSON.parse(localStorage.getItem('sela.focus.1')||'{}')
-  settings.backgrounds=Design.selectionOfBackgrounds(prefs)
+  settings.backgrounds=('backgrounds'in prefs||prefs.theme)?Design.selectionOfBackgrounds(prefs):['aura']
   settings.theme=Design.backgroundFor(settings.backgrounds,0)
-  settings.effects=Design.selection(prefs)
+  settings.effects=('effects'in prefs||prefs.look)?Design.selection(prefs):['marker']
   settings.reduce=prefs.reduce===true
  }catch{}
  let trackShift=0,enabled=false,zen=false,timer,stamp='',track,cache,seq=[],active=-1,which='',lastTS=-1,rainT=-1,themeKey='',rainDirty=true,calm=false,hot=null
  let entrance
  function newTheme(i){
-  const theme=Design.backgroundFor(settings.backgrounds,i)
-  const id=theme+':'+meanCover+':'+generation+':'+i
+  const mix=window.Director?.picks
+  const theme=mix?(mix.backgrounds||'neutral'):Design.backgroundFor(settings.backgrounds,i)
+  const id=theme+':'+mix?.themes+':'+mix?.fonts+':'+meanCover+':'+generation+':'+i
   if(id===themeKey)return
   themeKey=id;stage.dataset.theme=theme
   const root=document.documentElement.style
   const scene=Experience.appearance(theme,i,$('song').textContent,settings.theme)
-  let colors=Design.colors[scene.tone]||FocusPalette.palette(scene.tone,meanCover,i)
+  if(theme==='bratMono'&&!settings.reduce&&!reduced.matches&&!Studio.config.safe&&!Studio.config.reduce){
+   const period=Studio.config.noFlash?12:6
+   if(Math.floor((rows[i]?.[0]||0)/period)%2)scene.tone='monoDark'
+  }
+  const tone=mix?.themes||scene.tone
+  let colors=tone==='neutral'?['#14131b','#fff','#dccaff','#171424']:Design.colors[tone]||FocusPalette.palette(tone,meanCover,i)
   ;['--paper','--ink','--mark','--on-mark'].forEach((v,j)=>root.setProperty(v,colors[j]))
   root.setProperty('--average',meanCover?'rgb('+meanCover.join(',')+')':'#a28dff')
   rain.hidden=theme!=='rain'
@@ -83,9 +89,12 @@ window.FocusView=(()=>{
  function fit(){
   // Measure the entire phrase, including unrevealed words, so lines never reflow on a new syllable.
   const mode=stage.dataset.effect
-  const w=innerWidth,h=innerHeight
+  const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight
   const room=zen?.79:h<490?.45:w<=810?.46:.61
   let size=Math.min(h*(mode==='solo'?.37:mode==='echo'?.135:.159),w*(mode==='solo'?.23:mode==='paper'?.064:mode==='echo'?.119:.087))
+  if(mode==='bratPaper')size=Math.min(w*.132,h*.145)
+  if(mode==='bratMono')size=Math.min(w*.06,h*.072)
+  if(mode==='bratStack')size=Math.min(w*.119,h*.127)
   const box=$('verse')
   size*=Experience.scene?.size||1
   for(let n=0;n<40;n++){
@@ -105,7 +114,8 @@ window.FocusView=(()=>{
  function renderRow(row,i,until){
   row=Experience.rowFor(row,i)
   seq=row?words(row,until):[]
-  const style=Design.effectFor(settings.effects,i,calm,Experience.scene.effect)
+  const selected=window.Director?.picks.effects
+  const style=Design.effectFor(selected?[selected]:[],i,calm)
   which=style.mode
   stage.dataset.look=style.name
   stage.dataset.typeMotion=style.motion
@@ -120,7 +130,15 @@ window.FocusView=(()=>{
   active=-2;hot=null;copies.replaceChildren();phrase.replaceChildren()
   const status=lyricKind!=='lyrics'
   $('notice').textContent=status?(rows[0]?.[1]||''):''
-  if(!row){if(!status&&!zen&&rows.length&&i<0)$('notice').textContent='···';return}
+  if(!row){
+   if(!status&&rows.length&&i<0)$('notice').textContent='···'
+   if(zen&&!$('notice').textContent)$('notice').textContent=$('song').textContent
+   return
+  }
+  if(which.startsWith('brat')){
+   if(calm)phrase.textContent=row[1]
+   fit();return
+  }
   if(which==='still')phrase.textContent=row[1]
   if(which==='solo'||which==='echo')return
   if(which==='paper'){
@@ -142,6 +160,18 @@ window.FocusView=(()=>{
   if(hot)hot.removeAttribute('style')
   active=k
   if(which==='still'||!seq.length)return
+  if(which.startsWith('brat')){
+   if(!calm){
+    const text=seq.slice(0,k+1).map(pair=>pair[1]).join('').trim()
+    phrase.textContent=text
+    fit()
+    if(which==='bratStack'&&Experience.prefs.intensity&&!Studio.config.noCamera){
+     entrance?.cancel()
+     entrance=phrase.animate({transform:['translateY(.035em)','none']},{duration:130/Experience.prefs.speed})
+    }
+   }
+   return
+  }
   if(which==='marker'||which==='paper'){
    Array.from(phrase.children).forEach((s,j)=>s.className=j===k?'hot':which==='marker'&&!calm&&j>k?'future':'')
    hot=phrase.children[k]
@@ -156,16 +186,17 @@ window.FocusView=(()=>{
   if(!enabled)return
   Experience.ready()
   const o=Studio.config,t=lyricTime()
-  const safe=settings.reduce||reduced.matches||o.safe||o.reduce
+  const safe=settings.reduce||reduced.matches||o.safe||o.reduce||['background','static'].includes(window.Director?.opt.motion)
   const paused=lastTS===t&&stamp&&cache===rows&&track===generation&&safe===calm&&o.wordShift===trackShift
   const index=locate(rows,t)
   const i=window.Displays?.line(index)??index
   const row=window.Displays?.transform(rows[i],i)??rows[i],until=rows[i+1]?.[0]??(duration||t+5)
+  const activeMix=window.Director?.update(ts,i,row,until,t)
   newTheme(i)
-  weather(t)
+  weather(['lyrics','static'].includes(window.Director?.opt.motion)?0:t)
   const progress=(duration?Math.min(100,Math.max(0,time/duration*100)):0).toFixed(2)+'%'
   if($('seek').style.getPropertyValue('--progress')!==progress)$('seek').style.setProperty('--progress',progress)
-  if(paused){if(!running&&stage.dataset.beat==='audio')Experience.motion(t,calm);return}
+  if(paused&&stage.dataset.look===(activeMix?.effects||"none")){if(!running&&stage.dataset.beat==='audio')Experience.motion(t,calm);return}
   const demo=$('trackInfo').querySelector('.demoHint')
   if(mode==='demo'&&!demo){
    const tag=document.createElement('span');tag.className='demoHint';tag.textContent=Experience.t('Silent demo','Demo tanpa audio');$('artist').after(tag)
@@ -173,7 +204,7 @@ window.FocusView=(()=>{
   trackShift=o.wordShift
   if(safe!==calm){calm=safe;body.classList.toggle('calm',calm);rainDirty=true;stamp=''}
   const missing=!row||!row[1].trim()||lyricKind!=='lyrics'||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1].trim())||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
-  const signature=i+':'+missing
+  const signature=i+':'+missing+':'+activeMix?.effects
   if(stamp!==signature||track!==generation||rows!==cache){
    stamp=signature;track=generation;cache=rows
    renderRow(missing?null:row,i,until)
@@ -186,13 +217,14 @@ window.FocusView=(()=>{
    const elapsed=t+o.wordShift-seq[k][0],span=Math.max(.04,(seq[k+1]?.[0]??until)-seq[k][0])
    const x=calm?1:Math.min(1,elapsed/Math.min(.22,span*.55))
    const tail=(1-x)**3
-   const kick=stage.dataset.typeMotion==='electric'&&!calm&&!Studio.config.noCamera?Math.sin(elapsed*72)*tail*Experience.prefs.intensity:0
+   const kick=stage.dataset.typeMotion==='electric'&&!calm&&!Studio.config.noCamera?Math.sin(elapsed*72)*tail*Experience.prefs.intensity*(window.Director?.opt.shake??1):0
    hot.style.transform=kick?'translate('+kick*.05+'em,'+kick*.11+'em) rotate('+kick*3+'deg) scale('+(1+.28*tail)+')':which==='solo'?'translateY('+tail*.13+'em) scale('+(1-.13*tail)+')':'translateY('+tail*.08+'em)'
    hot.style.opacity=1-.53*tail
    if(which==='marker')hot.style.setProperty('--wipe',1-.055*tail)
   }
  }
  function sync(){
+  window.Director?.sync()
   Experience.describeBackgrounds(settings.backgrounds)
   for(const box of boxes)box.checked=settings.effects.includes(box.dataset.look)
   Experience.selectionLabels(settings.effects.length)
@@ -217,31 +249,47 @@ window.FocusView=(()=>{
  }
  function peek(show=true){
   clearTimeout(timer)
-  if(Experience.pure)show=false
   body.classList.toggle('peek',show&&zen)
-  if(show&&zen)timer=setTimeout(()=>peek(!!document.querySelector(':popover-open,dialog[open]')),2000)
+  if(show&&zen)timer=setTimeout(()=>{
+   const busy=document.querySelector(':popover-open,dialog[open],header:hover,footer:hover,header :focus-visible,footer :focus-visible')
+   peek(!!busy)
+  },Experience.pure?2000:3500)
  }
- async function fullscreen(flag){
-  if(!flag&&!zen)return
+ const native=!!(invoke&&window.__TAURI__?.window&&!Experience.out)
+ let switching=false,resizeTimer,started=false
+ const remember=state=>{if(native)try{localStorage.setItem('sela.window.v1',state)}catch{}}
+ async function recordState(){
+  if(!native||!started||switching||Immersive.active||document.hidden||document.querySelector('dialog[open]'))return
+  try{
+   const state=await invoke('window_state',{maximize:false})
+   if(!switching&&!zen&&['windowed','maximized'].includes(state))remember(state)
+  }catch{}
+ }
+ async function fullscreen(flag,start=false){
+  if(switching||flag===zen)return
+  switching=true
   try{
    if(invoke)await invoke('immersive',{enabled:flag})
    else if(flag&&!document.fullscreenElement)await document.documentElement.requestFullscreen()
    else if(!flag&&document.fullscreenElement)await document.exitFullscreen()
-  }catch{if(flag){$('notice').textContent='Layar penuh tidak tersedia.';return}}
-  zen=flag;body.classList.toggle('zen',flag);peek(false);stamp=''
+  }catch{Experience.notice(Experience.t('Fullscreen unavailable','Layar penuh tidak tersedia'));return}
+  finally{switching=false}
+  zen=flag;body.classList.toggle('zen',flag);peek(start);stamp=''
+  if(flag)remember('fullscreen')
+  else{remember('windowed');recordState()}
   $('big').title=flag?'Keluar (Esc)':'Lirik layar penuh (F11)'
   $('big').setAttribute('aria-label',$('big').title)
  }
  $('big').onclick=()=>enabled?fullscreen(!zen):$('showNow').click()
  function choose(effects){
-  settings.effects=effects
+  settings.effects=window.Director?.available("effects",effects)||effects
   if(!enabled)enable(true);else sync()
  }
  for(const box of boxes)box.onchange=()=>{
   const key=box.dataset.look
   choose(box.checked?[...settings.effects,key]:settings.effects.filter(v=>v!==key))
  }
- $('allEffects').onclick=()=>choose(settings.effects.length===Design.looks.length?[]:[...Design.looks])
+ $('allEffects').onclick=()=>choose(settings.effects.length===(window.Director?.available('effects',Design.looks).length??Design.looks.length)?[]:[...Design.looks])
  $('autoEffects').onclick=()=>choose([])
  $('lessMotion').onchange=e=>{settings.reduce=e.target.checked;sync()}
  for(const id of ['musicBox','moreBox','lookBox']){
@@ -257,10 +305,13 @@ window.FocusView=(()=>{
   },true)
   sheet.addEventListener('beforetoggle',e=>{if(e.newState==='open')$('moreInfo').textContent=$('badge').textContent})
  }
- for(const type of ['pointermove','pointerdown','focusin'])document.addEventListener(type,()=>{if(zen)peek()})
+ for(const type of ['pointermove','pointerdown','focusin','mousemove','pointerenter','wheel'])document.addEventListener(type,()=>{if(zen)peek()})
+ // Refit without reselecting effects or restarting the current lyric.
+ new ResizeObserver(()=>{if(enabled&&phrase.childNodes.length)fit()}).observe(stage)
  document.addEventListener('fullscreenchange',()=>{if(!invoke&&zen&&!document.fullscreenElement)fullscreen(false)})
  document.fonts.ready.then(()=>{stamp='';idx=-2})
- window.addEventListener('resize',()=>{stamp='';rainDirty=true})
+ window.addEventListener('focus',()=>{if(zen)peek()})
+ window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(recordState,240);stamp='';rainDirty=true})
  window.addEventListener('keydown',e=>{
   if(Experience.out||Immersive.active)return
   if(!enabled)return
@@ -272,16 +323,31 @@ window.FocusView=(()=>{
   const k=e.key.toLowerCase()
   if(k==='f11'||zen&&k==='escape'){e.preventDefault();e.stopImmediatePropagation();fullscreen(!zen);return}
   if(e.target.matches('input,textarea,select')&&e.target.id!=='seek')return
-  if(zen&&Experience.pure&&k==='s'){e.stopImmediatePropagation();return}
+  if(k==='q'||k==='s'){
+   e.preventDefault();e.stopImmediatePropagation();$('lookBox').showPopover();peek()
+   $('styleSettings').focus({preventScroll:true});return
+  }
+  if(k==='tab'&&zen)peek()
   if(k==='m'||k==='r'){
-   const {looks}=Design
-   choose(k==='r'?[]:[looks[(looks.indexOf(stage.dataset.look)+1)%looks.length]])
-  }else if(k==='s'){e.stopImmediatePropagation();$('lookBox').showPopover();peek()}
+   window.Director?.next()
+  }
   else if(k===' '&&(zen||!e.target.matches('button'))){e.preventDefault();$('play').click()}
  },true)
  enable(true)
- return {tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},selectBackgrounds(values){
-  settings.backgrounds=Design.selectionOfBackgrounds({backgrounds:values})
+ if(native)window.addEventListener('load',()=>requestAnimationFrame(async()=>{
+  let startup=Experience.prefs.startup
+  if(startup==='remember'){
+   try{startup=localStorage.getItem('sela.window.v1')||'windowed'}catch{startup='windowed'}
+  }
+  if(!zen&&!Immersive.active&&!switching){
+   if(startup==='fullscreen')await fullscreen(true,true)
+   else if(startup==='maximized')try{await invoke('window_state',{maximize:true});remember('maximized')}catch{remember('windowed')}
+   else remember('windowed')
+  }
+  started=true
+ }),{once:true})
+ return {wake:()=>{if(zen)peek()},show:()=>enable(true),tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},selectBackgrounds(values){
+  settings.backgrounds=Design.selectionOfBackgrounds({backgrounds:window.Director?.available("backgrounds",values)||values})
   settings.theme=Design.backgroundFor(settings.backgrounds,0)
   if(!enabled)enable(true);else sync()
  },get enabled(){return enabled},get zen(){return zen},exit:()=>fullscreen(false)}

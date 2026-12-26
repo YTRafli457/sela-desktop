@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod analysis;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::Serialize;
 use tauri::Manager;
@@ -87,14 +88,26 @@ fn select(manager: &Sessions, source: &str) -> windows::core::Result<Option<Sess
     }
     Ok(if source.is_empty() {current} else {None})
 }
+// Some Windows sessions identify an ad only through the artist field.
+fn session_has_metadata(title: &str, artist: &str) -> bool {
+    !title.trim().is_empty() || artist.trim().eq_ignore_ascii_case("Spotify")
+}
+#[test]
+fn recognize_artist_only_breaks() {
+    assert!(session_has_metadata("", " Spotify "));
+    assert!(session_has_metadata(" ", "sPoTiFy"));
+    assert!(session_has_metadata("Track", "Artist"));
+    assert!(!session_has_metadata("", "Spotify Sessions"));
+    assert!(!session_has_metadata(" ", ""));
+}
 fn snapshot(want_cover: bool, source: &str) -> windows::core::Result<Option<Media>> {
     let (_guard, manager) = sessions()?;
     let Some(session) = select(&manager,source)? else {return Ok(None)};
     let app = session.SourceAppUserModelId()?.to_string();
     let m = session.TryGetMediaPropertiesAsync()?.get()?;
     let title = m.Title()?.to_string();
-    if title.trim().is_empty() {return Ok(None)}
     let artist = m.Artist()?.to_string();
+    if !session_has_metadata(&title, &artist) {return Ok(None)}
     let album = m.AlbumTitle()?.to_string();
     let genre = m.Genres().and_then(|v|v.GetAt(0)).map(|x|x.to_string()).unwrap_or_default();
     let playing = session.GetPlaybackInfo()?.PlaybackStatus()? == Status::Playing;
@@ -179,7 +192,21 @@ fn mini(window: tauri::WebviewWindow, enabled: bool) -> Result<(),String> {
 }
 #[tauri::command]
 fn immersive(window: tauri::WebviewWindow, enabled:bool)->Result<(),String>{
-    window.set_fullscreen(enabled).map_err(|e|e.to_string())
+    window.set_fullscreen(enabled).map_err(|e|e.to_string())?;
+    if window.label()=="main" { let _=window.set_focus(); }
+    Ok(())
+}
+#[tauri::command]
+fn window_state(window:tauri::WebviewWindow, maximize:bool)->Result<String,String>{
+    if window.label()!="main" {return Err("Main window only".into())}
+    if maximize {
+        window.maximize().map_err(|e|e.to_string())?;
+        let _=window.set_focus();
+        return Ok("maximized".into())
+    }
+    if window.is_fullscreen().map_err(|e|e.to_string())? {return Ok("fullscreen".into())}
+    if window.is_maximized().map_err(|e|e.to_string())? {return Ok("maximized".into())}
+    Ok("windowed".into())
 }
 #[tauri::command]
 fn screens(window:tauri::WebviewWindow)->Result<Vec<String>,String>{
@@ -229,7 +256,7 @@ async fn project(window:tauri::WebviewWindow, index:usize, enabled:bool) -> Resu
 }
 // No signing secret belongs in the client. Unsigned builds keep release checking only.
 const UPDATE_PUBLIC_KEY: Option<&str> = option_env!("SELA_UPDATER_PUBLIC_KEY");
-const REPO: &str = "https://github.com/YTRafli457/sela-desktop";
+const REPO: &str = "https://github.com/YTRafli457/SELA-Lyrics";
 type PendingUpdate = std::sync::Mutex<Option<(tauri_plugin_updater::Update, Vec<u8>)>>;
 
 fn valid_tag(tag: &str) -> bool {
@@ -305,6 +332,6 @@ fn main(){
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![open_link,signed_updates,prepare_update,finish_update,current_media,media_sources,media_control,project,pin,mini,immersive,screens,screen_index,move_screen])
+        .invoke_handler(tauri::generate_handler![analysis::visual_audio,open_link,signed_updates,prepare_update,finish_update,current_media,media_sources,media_control,project,pin,mini,immersive,window_state,screens,screen_index,move_screen])
         .run(tauri::generate_context!()).expect("SELA gagal dimulai");
 }

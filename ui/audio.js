@@ -7,7 +7,7 @@ const SelaAudio=(()=>{
    if(!ctx){
     ctx=new AudioContext()
     const input=ctx.createMediaElementSource(el)
-    node=ctx.createAnalyser();node.fftSize=2048
+    node=ctx.createAnalyser();node.fftSize=8192
     input.connect(node);node.connect(ctx.destination)
     fft=new Uint8Array(node.frequencyBinCount);wave=new Float32Array(node.fftSize)
    }
@@ -38,7 +38,7 @@ const SelaAudio=(()=>{
   }
   if(t-tap>2)intervals=[]
   let bpm=intervals.length>=4?Math.round(60/[...intervals].sort((a,b)=>a-b)[Math.floor(intervals.length/2)]):0
-  return info={active:true,bpm,peak,rms,bass,mid,treble,silent:rms<.004,onset,energy:Math.min(1,3*rms+.4*bass),pulse:tap?Math.max(0,1-4*(t-tap)):0,fft,wave}
+  return info={active:true,rate:ctx.sampleRate,bpm,peak,rms,bass,mid,treble,silent:rms<.004,onset,energy:Math.min(1,3*rms+.4*bass),pulse:tap?Math.max(0,1-4*(t-tap)):0,fft,wave}
  }
  return {enable,measure,reset}
 })()

@@ -5,6 +5,7 @@ window.Displays=(()=>{
  const targets=new Set(),keyName='sela.displays.v1'
  let config={layout:'normal',include:true,order:0,bezel:0,screens:{}},snapshotRows=null,dirty=true,lastSettings='',suspended=false
  try{const data=JSON.parse(localStorage.getItem(keyName));if(data?.screens)config={...config,...data}}catch{}
+ let vizRev=-1,sharedTemplate=null
  let assignment={layout:'normal',slot:0,count:1,bezel:0}
  const save=()=>{try{localStorage.setItem(keyName,JSON.stringify(config))}catch{Experience.notice(t('Cannot save display settings.','Pengaturan layar gagal disimpan.'))}dirty=true;send()}
  function arrange(){
@@ -29,20 +30,24 @@ window.Displays=(()=>{
   const list=arrange()
   assign(list.find(s=>s.id===-1))
   if(!targets.size)return
-  const state={list,theme:FocusView.settings,mean:meanCover,title:$('song').textContent,kind:lyricKind,version:generation,settings:Experience.prefs,wordShift:Studio.config.wordShift}
+  for(const v of list)if(v.preset){const saved=window.MixPresets?.entries.find(e=>e.id===v.preset);if(saved)v.localMix=MixPresets.valid(saved.value)}
+  const state={list,mix:window.Director?.snapshot(),viz:window.Templates?.policy(),theme:FocusView.settings,mean:meanCover,title:$('song').textContent,kind:lyricKind,version:generation,settings:Experience.prefs,wordShift:Studio.config.wordShift}
+  if(window.Templates&&Templates.revision!==vizRev){
+   channel.postMessage({type:'template',value:Templates.snapshot()});vizRev=Templates.revision
+  }
   const fingerprint=JSON.stringify(state)
   if(dirty||snapshotRows!==rows||fingerprint!==lastSettings){
    channel.postMessage({type:'scene',state,rows})
    lastSettings=fingerprint;snapshotRows=rows;dirty=false
   }
-  channel.postMessage({type:'time',at:Date.now(),time,running,duration,offset:Number($('offset').value),ad:window.selaAd})
+  channel.postMessage({type:'time',frame:window.Director?.frame,clock:window.StageArt?.clock,at:Date.now(),time,running,duration,offset:Number($('offset').value),ad:window.selaAd})
  }
  function refreshPanel(){
   if($('options').open&&Experience.tab==='screens')Experience.show('screens')
  }
  if(channel)channel.onmessage=({data})=>{
   if(!out){
-   if((data.type==='hello'||data.type==='alive'&&!targets.has(data.id))&&Number.isInteger(data.id)){targets.add(data.id);dirty=true;send()}
+   if((data.type==='hello'||data.type==='alive'&&!targets.has(data.id))&&Number.isInteger(data.id)){targets.add(data.id);vizRev=-1;dirty=true;send()}
    if(data.type==='bye'){targets.delete(data.id);dirty=true;send();refreshPanel()}
    return
   }
@@ -51,20 +56,40 @@ window.Displays=(()=>{
    flag.textContent='SELA · '+String(id+1);flag.hidden=false
    clearTimeout(window.labelTimer);window.labelTimer=setTimeout(()=>flag.hidden=true,3500)
   }
+  if(data.type==='template'){sharedTemplate=data.value;if(!assignment.localMix)window.Templates?.receive(data.value)}
+  if(data.type==='vizFrame')window.Templates?.receiveAudio(data.frame)
   if(data.type==='scene'){
    const s=data.state,view=s.list.find(v=>v.id===id)
    if(!view)return
+   const prev=assignment.localMix
    assign(view)
+   if(prev&&!view.localMix&&sharedTemplate)window.Templates?.receive(sharedTemplate)
+   if(view.localMix&&window.Templates){
+    Templates.configure({mode:view.localMix.play})
+    if(view.localMix.cfg.templates.order==='off'&&(!prev||prev.active!==view.localMix.active)){
+     if(view.localMix.active)Templates.load(view.localMix.active).catch(()=>Templates.use(null))
+     else Templates.use(null)
+    }
+   }
+   window.templateOverride=!view.localMix&&!!view.theme;window.Templates?.receivePolicy(s.viz)
    window.outputFont=view.face||''
    Object.assign(Experience.prefs,s.settings)
    Experience.labels()
    Object.assign(FocusView.settings,s.theme,{theme:view.theme||s.theme.theme,backgrounds:view.theme?[view.theme]:s.theme.backgrounds,effects:view.look?Design.selection(view):s.theme.effects})
+   if(view.localMix){
+    const m=view.localMix
+    FocusView.settings.effects=m.cfg.effects.items;FocusView.settings.backgrounds=m.cfg.backgrounds.items
+    Experience.prefs.fonts=m.fonts
+    if(!view.face)window.outputFont=''
+   }
+   window.Director?.receive(view.localMix||s.mix,view.localMix||view.theme||view.look||view.face,!!view.localMix)
    Studio.config.wordShift=s.wordShift
    meanCover=s.mean;$('song').textContent=s.title;generation=s.version
    lyricKind=s.kind;rows=data.rows;FocusView.refresh()
    document.body.classList.remove('blankOutput')
   }
   if(data.type==='time'){
+   window.Director?.follow(data.frame,data.clock)
    time=Math.max(0,data.time+(data.running?(Date.now()-data.at)/1000:0)+(assignment.delay||0))
    duration=data.duration;running=data.running;last=performance.now()
    $('offset').value=String(data.offset);window.selaAd=!!data.ad
@@ -170,6 +195,7 @@ window.Displays=(()=>{
    const entry=config.screens[index]??={order:index+1,delay:0,theme:'',face:'',look:''}
    add(card,'summary',name+' · '+t('Adjust','Sesuaikan'))
    add(card,'button',t('Identify','Identifikasi')).onclick=()=>channel.postMessage({type:'identify',id:index})
+   item(card,t('Mix preset','Preset mix'),{'':t('Follow main','Ikuti utama'),...Object.fromEntries((window.MixPresets?.entries||[]).map(e=>[e.id,e.name]))},entry,'preset')
    item(card,'Mode',null,entry,'theme')
    item(card,'Font',{'':'Auto',...Object.fromEntries(Object.keys(Design.typefaces).map(k=>[k,k]))},entry,'face')
    item(card,t('Effect','Efek'),{'':t('Follow main','Ikuti utama'),...Experience.effectNames()},entry,'look')
@@ -177,5 +203,5 @@ window.Displays=(()=>{
    range(card,t('Offset (s)','Selisih (d)'),entry,'delay',-2,2,.05)
   })
  }
- return {line,transform,panel,get projecting(){return targets.size>0}}
+ return {line,transform,panel,sendLevels:frame=>channel?.postMessage({type:'vizFrame',frame}),get projecting(){return targets.size>0}}
 })()

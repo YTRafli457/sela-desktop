@@ -26,13 +26,13 @@ const Immersive=(()=>{
   if(o.random){
    fx=[]
    for(let k=0;k<2;k++){
-    let pool=o.allowed.filter(n=>!fx.includes(n)&&(!fx.length||[0,14,16,18,26,30,31,39].includes(n)))
+    let pool=o.allowed.filter(n=>o.weights[n]!==0&&!fx.includes(n)&&(!fx.length||[0,14,16,18,26,30,31,39].includes(n)))
     if(pool.length)fx.push(select(o,'fx'+k,pool,seed,o.weights))
    }
-   if(o.backs.length)bg=select(o,'bg',o.backs,seed)
+   bg=o.backs.length?select(o,'bg',o.backs,seed):-1
    if(o.outs.length)exit=select(o,'out',o.outs,seed)
    lay=select(o,'layout',layouts,seed)
-  }else if(o.visual==='Adaptive')fx=energy>.52?[21,14,8,18]:[26,0,16]
+  }else if(o.visual==='Adaptive')fx=(energy>.52?[21,14,8,18]:[26,0,16]).filter(n=>o.allowed.includes(n)&&o.weights[n]!==0)
   if(o.safe||o.reduce||reduced.matches){fx=[];exit=0;lay='Horizontal'}
   if(o.quality==='Low'||!o.heavy)fx=fx.filter(n=>![15,16,31,32,33,42,48].includes(n))
   if(o.noCamera)fx=fx.filter(n=>n!==11)
@@ -132,8 +132,8 @@ const Immersive=(()=>{
   if(['Wave','Spectrum'].includes(o.idle)&&a.active){
    g.strokeStyle=g.fillStyle=o.highlight;g.lineWidth=2;g.beginPath()
    for(let i=0;i<128;i++){
-    const h=a.fft[i*3]*H/510
-    if(o.idle==='Wave')g.lineTo(W*i/127,H/2+a.wave[i*12]*H*.4)
+    const h=a.fft[Math.floor(i*3*a.fft.length/1024)]*H/510
+    if(o.idle==='Wave')g.lineTo(W*i/127,H/2+a.wave[Math.floor(i*a.wave.length/128)]*H*.4)
     else g.fillRect(W*i/128,H/2-h/2,W/180,h)
    }
    g.stroke()
@@ -219,7 +219,7 @@ const Immersive=(()=>{
   let dt=t-prior
   if(dt<0||dt>1){history={};token='';beats=0;lastColor=''}
   prior=t;serial=shown
-  const a=o.react&&mode==='local'&&!stream?SelaAudio.measure(audioEl,time):{active:false}
+  const a=o.react&&window.Templates?Templates.levels():{active:false}
   if(a.onset){beats++;lastBeat=t}
   let idx=locate(rows,t),row=rows[idx],until=rows[idx+1]?.[0]??(duration||t+5)
   let blank=!row||lyricKind!=='lyrics'||!row[1].trim()||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1])||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
@@ -247,8 +247,9 @@ const Immersive=(()=>{
    if(movie.duration&&Math.abs(movie.currentTime-time%movie.duration)>.6)movie.currentTime=time%movie.duration
   }
   g.clearRect(0,0,viewW,viewH)
-  scenery(o,t,sequence,a,blank,dt)
-  if(!blank)drawText(o,t,a,active,until)
+  const visual=window.Templates?.studio(b,viewW,viewH)
+  if(!visual)scenery(o,t,sequence,a,blank,dt)
+  if(!blank&&(!visual||!Templates.only()))drawText(o,t,a,active,until)
   if(now-lastMetrics>380||changed){
    $('stats').textContent=(blank?'Tanpa lirik':row[2]?.length?'Timing LRC asli':'Timing kata estimasi')+' · '+(a.active?(a.silent?'Hening':'RMS '+a.rms.toFixed(2)+(a.bpm?' · ~'+a.bpm+' BPM':'')):'Tanpa analisis audio')
    lastMetrics=now

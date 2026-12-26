@@ -111,7 +111,10 @@ function queueLyrics(){
  },650)
 }
 function receive(x,now){
- window.selaAd=!!x&&/^(iklan|advertisement|ad break)$/i.test(x.title.trim())&&(!x.artist?.trim()||/^(spotify|youtube music|advertisement|iklan)$/i.test(x.artist.trim()))&&!x.album
+ const artist=x?.artist?.trim()||''
+ const spot=/^spotify$/i.test(artist)
+ const generic=/^(iklan|advertisement|ad break)$/i.test(x?.title?.trim()||'')
+ window.selaAd=spot||(generic&&(!artist||/^(youtube music|advertisement|iklan)$/i.test(artist))&&!x.album)
  connectControls(window.selaAd?null:x)
  if(!x){
   if(key!=='idle'){

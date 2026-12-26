@@ -133,8 +133,8 @@ body.greeting #livingMark{transform:translate(var(--mx),var(--my)) scale(var(--m
 #lookBox .sceneRow,#playerLabel{justify-content:space-between}
 .sheet select,#options select{background:#2b2939;color:#f9f7ff;min-width:0;max-width:65%;border-radius:10px;padding:7px 10px;font-size:14px}
 #feedback{position:fixed;bottom:20%;left:50%;translate:-50%;padding:12px 20px;border-radius:14px;background:#171620;color:white;z-index:40}
-body.output header,body.output footer,body.output #notice,body.output #welcome,.focus.zen.pure>header,.focus.zen.pure>footer,.pure.zen #feedback{display:none!important}
-.output,.pure.zen{cursor:none}
+body.output header,body.output footer,body.output #notice,body.output #welcome,.pure.zen #feedback{display:none!important}
+.output{cursor:none}
 [hidden]{display:none!important}
 @media(max-height:430px){#greeting{top:43%}#prompt{margin:1vh auto}#tagline{margin:1vh auto}.ribbon,.halo{bottom:-79%}}
 /* Immersive surfaces. All copy remains live, user-selectable typography. */
@@ -214,4 +214,23 @@ body.output.onBreak #breakView:not([hidden]){display:grid}
 #focusStage[data-theme=bass] #verse{text-shadow:.03em 0 #ff45db,-.03em 0 #66f5fe;translate:0 calc(var(--power,0) * -2vh)}
 #focusStage:is([data-theme=coquette],[data-theme=petal]):after{content:"";background:radial-gradient(ellipse 3px 6px at 20% 33%,#d3438f80,transparent) 0 0/160px 105px,radial-gradient(ellipse 5px 10px,#f17cac99,transparent) 18px 26px/270px 186px;animation:floatUp 28s linear infinite reverse}
 .output #feedback{font:700 8vw var(--heading)}
-body.focus.zen.pure #notice{display:none}
+body.focus.zen:not(.output,.greeting,.onBreak) #focusStage:not(.vizOnly,.usingTemplate) #notice:not(:empty){
+ display:block;inset:50% 10% auto;transform:translateY(-50%);text-wrap:balance;overflow-wrap:anywhere
+}
+
+/* The welcome and break share the header mark, also at native fullscreen startup. */
+body.focus.zen.greeting #welcome{display:grid}
+body.focus.zen:is(.greeting,.onBreak)>header{display:flex!important;visibility:visible;opacity:1;pointer-events:auto}
+body.focus.zen:is(.greeting,.onBreak){cursor:auto}
+body.focus.zen:is(.greeting,.onBreak)>header,body.focus.zen.peek>header{pointer-events:auto}
+body.zen:has(dialog[open],:popover-open),body.zen dialog,body.zen .sheet{cursor:auto}
+#welcome,#livingMark,#breakView,#feedback{pointer-events:none}
+.greeting #skipIntro{pointer-events:auto}
+body.focus.zen:has(dialog[open],:popover-open)>header{visibility:visible;opacity:1;pointer-events:auto}
+
+/* Narrow live typesetting. Keep custom faces and the user's size multiplier. */
+#focusStage[data-effect^=brat] #verse{scale:1;letter-spacing:-.025em;word-spacing:normal;text-align:left;line-height:1.02;filter:blur(var(--bratBlur,.6px));text-wrap:wrap;overflow-wrap:anywhere;transform:scaleX(.78);text-transform:lowercase}
+#focusStage[data-effect^=brat][data-face=Default] #phrase{font-family:Arial,sans-serif;font-weight:400}
+#focusStage[data-effect=bratPaper] #verse{width:min(74vw,57vh);text-align:justify;text-transform:none;filter:blur(calc(var(--bratBlur,.6px) * 2.4))}
+#focusStage[data-effect=bratMono] #verse{width:min(78vw,55vh);text-align:center;text-wrap:balance;letter-spacing:-.014em}
+#focusStage[data-effect=bratStack] #verse{width:min(59vw,43vh);text-align:justify}

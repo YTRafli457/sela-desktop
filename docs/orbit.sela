@@ -1,0 +1,74 @@
+{
+  "schema": "sela.visualizer",
+  "version": 1,
+  "name": "Orbit",
+  "author": "Rafli Studio",
+  "background": "#070912",
+  "fadeIn": 0.7,
+  "fadeOut": 1.2,
+  "layers": [
+    {
+      "kind": "fill",
+      "form": "orb",
+      "color": "#306383",
+      "end": "#10153a",
+      "sx": 1.82,
+      "sy": 1.82,
+      "zoom": 0.16
+    },
+    {
+      "kind": "particles",
+      "count": 125,
+      "color": "#a9fff2",
+      "end": "#9ec0ff",
+      "particleSize": 2.1,
+      "life": 13,
+      "trail": 1.2
+    },
+    {
+      "kind": "group",
+      "source": 1,
+      "name": "Ring",
+      "zoom": 0.065,
+      "color": "#ffffff"
+    },
+    {
+      "kind": "spectrum",
+      "group": 1,
+      "low": 36,
+      "high": 450,
+      "count": 174,
+      "color": "#85fbfe",
+      "end": "#9574ff",
+      "glow": 7,
+      "radius": 0.281,
+      "mirror": true,
+      "repeat": 3,
+      "height": 0.18,
+      "spin": 4,
+      "angle": 58,
+      "width": 2.6
+    },
+    {
+      "kind": "wave",
+      "group": 1,
+      "form": "circle",
+      "color": "#e4ffff",
+      "end": "#a898ff",
+      "count": 480,
+      "height": 0.09,
+      "width": 1.7,
+      "radius": 0.263,
+      "glow": 4
+    },
+    {
+      "kind": "cover",
+      "group": 1,
+      "color": "#ffffff",
+      "end": "#80bbf3",
+      "sx": 0.49,
+      "sy": 0.49,
+      "spin": -3
+    }
+  ]
+}
