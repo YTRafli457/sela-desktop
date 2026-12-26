@@ -19,7 +19,7 @@ const Preferences=(()=>{
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
   svg.setAttribute('viewBox','0 0 24 24')
   svg.setAttribute('aria-hidden','true')
-  path.setAttribute('d',paths[key])
+  path.setAttribute('d',paths[key]||paths.fx)
   svg.append(path)
   return svg
  }
@@ -27,7 +27,7 @@ const Preferences=(()=>{
   const tabs=$('prefTabs')
   tabs.replaceChildren()
   tabs.setAttribute('aria-label',t('Settings','Pengaturan'))
-  const sections={general:t('General','Umum'),backgrounds:t('Backgrounds','Latar'),type:t('Typography','Huruf'),fx:t('Lyric effects','Efek lirik'),screens:t('Displays','Layar'),updates:t('Updates','Pembaruan'),about:t('About SELA','Tentang SELA')}
+  const sections={general:t('General','Umum'),backgrounds:t('Backgrounds','Latar'),type:t('Typography','Huruf'),fx:t('Lyric effects','Efek lirik'),mix:'Smart Mix',art:t('Gradients','Gradasi'),filters:t('Filters','Filter'),presets:t('Presets','Preset'),limits:t('Safety & quality','Batas & kualitas'),screens:t('Displays','Layar'),updates:t('Updates','Pembaruan'),about:t('About SELA','Tentang SELA')}
   $('settingsTitle').textContent=sections[tab]
   $('prefBody').dataset.section=tab
   for(const [key,name] of Object.entries(sections)){
@@ -49,7 +49,7 @@ const Preferences=(()=>{
   const hero=item(root,'div','','aboutHero')
   const logo=item(hero,'img','')
   logo.src='mark.svg';logo.alt=''
-  item(hero,'strong','SELA')
+  item(hero,'strong','SELA Lyrics')
   item(hero,'div',t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.'),'aboutTag')
   item(hero,'small','0.5.3 Beta 1  /  Windows x64')
   const rows=item(root,'div','','infoRows')

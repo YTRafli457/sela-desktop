@@ -62,7 +62,7 @@
   select(bar,t('Playback','Pemutaran'),{hybrid:t('Hybrid · with lyrics','Hybrid · dengan lirik'),only:t('Visualizer Only','Hanya visualizer'),
    fallback:t('Auto · when lyrics are missing','Otomatis · tanpa lirik'),dj:'DJ & Rave',off:t('Off · use theme','Nonaktif · gunakan tema')},
    T.prefs.mode,v=>T.configure({mode:v})).id='vtMode'
-  check(bar,'Smart Random',T.prefs.random,v=>T.configure({random:v}))
+  button(bar,'Smart Mix',()=>{dialog.close();MixUI.open('mix','templates')})
   check(bar,t('Analyze Windows audio','Analisis audio Windows'),T.prefs.mix,v=>T.configure({mix:v})).id='vtAudio'
   add(p,'small',t('Windows uses all sound on the default output. Nothing is recorded. Local files work independently.',
    'Windows memakai semua suara di output utama. Audio tidak disimpan. File lokal bekerja terpisah.'))
@@ -135,7 +135,7 @@
    await S.put({...m,name:doc.name,id:crypto.randomUUID(),date:Date.now(),used:0,star:false},doc);await home()
   })
   button(tools,t('Export','Ekspor'),async()=>download((await read()).doc))
-  button(tools,t('Set as default','Jadikan bawaan'),async()=>{await T.load(m.id,true);if(T.prefs.mode==='off')T.configure({mode:'hybrid'});await home()})
+  button(tools,t('Set as default','Jadikan bawaan'),async()=>{await T.load(m.id,true);Director.linked(m.id);if(T.prefs.mode==='off')T.configure({mode:'hybrid'});await home()})
   button(tools,t('Delete','Hapus'),()=>{
    tools.replaceChildren();add(tools,'span',t('Delete permanently?','Hapus permanen?'))
    button(tools,cancel(),()=>home())
@@ -217,7 +217,7 @@
  async function activate(entry){
   const {doc,meta}=entry
   if(T.prefs.mode==='off')T.configure({mode:'hybrid'})
-  await T.use(doc,meta?.id)
+  await T.use(doc,meta?.id);Director.linked(meta?.id)
   if(meta)await S.put({...meta,used:Date.now()})
   if(!FocusView.enabled&&!Immersive.active)FocusView.show()
   dialog.close();if($('options').open)$('options').close()

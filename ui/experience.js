@@ -12,7 +12,7 @@ const Experience=(()=>{
  const save=()=>{if(!out)try{localStorage.setItem('sela.experience.1',JSON.stringify(p))}catch{notice(t('Only saved until you close SELA.','Tersimpan sampai SELA ditutup.'))}}
  const names=['Video 1 · Original','Video 2 · Electric','Video 3 · Editorial','Video 4 · Cinematic','Video 5 · Acid','Video 6 · Aurora','Video 7 · Brutalist','Video 8 · Dreamy','Strawberry Milk','Midnight Rose','Lavender Dream','Cherry Blossom','Cotton Candy','Peach Sunset','Blush Pink','Bubble Pop','Coquette','Rose','Bold Pink','Pastel','Original','Pink','Inverted','Blue','Cream','Purple','Dynamic','Beat','Random','Brat Paper','Brat Mono','Brat Stack','RGB Rave','Pink Rave','Cyberpunk','Laser Party','Neon Bass','Hardstyle','Smart Random']
  function families(){
-  return [[t('Classic','Klasik'),Design.basics],['Video',Design.video],['Pastel',Design.themes],['Brat',Design.brat],['DJ & Rave',Design.dj],[t('Mix','Variasi'),['random']]]
+  return [[t('Classic','Klasik'),Design.basics],['Video',Design.video],['Pastel',Design.themes],['Brat',Design.brat],['DJ & Rave',Design.dj]]
  }
  function sceneName(key){
   const labels=['Aura',t('Cover','Sampul'),t('Dark','Gelap'),t('Light','Terang'),t('Rain','Hujan')]
@@ -23,12 +23,12 @@ const Experience=(()=>{
   if(inherit)el.add(new Option(t('Follow main','Ikuti utama'),''))
   for(const [label,values] of families()){
    const group=document.createElement('optgroup');group.label=label
-   for(const key of values)group.append(new Option(sceneName(key),key))
+   for(const key of window.Director?.available('backgrounds',values)||values)group.append(new Option(sceneName(key),key))
    el.append(group)
   }
  }
  function describeBackgrounds(list){
-  const first=sceneName(list[0])
+  const first=list.length?sceneName(list[0]):t('Neutral','Netral')
   $('sceneName').textContent=list.length>1?first+' +'+(list.length-1):first
   $('sceneList').setAttribute('aria-label',t('Choose backgrounds','Pilih latar')+' · '+$('sceneName').textContent)
  }
@@ -39,13 +39,13 @@ const Experience=(()=>{
   const all=item(toolbar,'button',t('Select all','Pilih semua'))
   const clear=item(toolbar,'button',t('Clear','Kosongkan'))
   all.id='allScenes';clear.id='clearScenes'
-  item(panel,'p',t('Backgrounds rotate in the order you tick them, one per line. The first sets the type.','Latar berganti setiap baris sesuai urutan centang. Font mengikuti latar pertama.'))
+  item(panel,'p',t('Only checked backgrounds play. Adjust their order and timing in Smart Mix.','Hanya latar tercentang yang tampil. Atur urutan dan waktu di Smart Mix.'))
   const selected=()=>FocusView.settings.backgrounds
   const tiles=[]
   function update(){
    const list=selected()
-   count.textContent=list.length?list.length+t(' selected',' dipilih'):t('Default · Aura','Bawaan · Aura')
-   all.disabled=list.length===Design.backgrounds.length
+   count.textContent=list.length?list.length+t(' selected',' dipilih'):t('Neutral','Netral')
+   all.disabled=list.length===tiles.length
    clear.disabled=!list.length
    for(const box of tiles){
     const n=list.indexOf(box.dataset.bg)
@@ -60,7 +60,7 @@ const Experience=(()=>{
    item(panel,'h3',label,'groupName')
    if(choices===Design.dj)item(panel,'button',t('Visualizer Templates','Template Visualizer')).onclick=()=>window.Templates.open()
    const grid=item(panel,'div','','sceneGrid')
-   for(const key of choices){
+   for(const key of window.Director?.available('backgrounds',choices)||choices){
     const tile=item(grid,'label','','sceneTile')
     const swatch=item(tile,'span','','swatch')
     const scene=Design.scene(key,0,p,'SELA')
@@ -83,9 +83,9 @@ const Experience=(()=>{
    electric:'Electric',editorial:'Editorial',cinema:'Cinematic',acid:'Acid',aurora:'Aurora',brutal:'Brutalist',dreamy:'Dreamy',bratPaper:'Brat Paper',bratMono:'Brat Mono',bratStack:'Brat Stack'}
  }
  function selectionLabels(count){
-  $('allEffects').textContent=count===Design.looks.length?t('Clear','Kosongkan'):t('Select all','Pilih semua')
+  $('allEffects').textContent=count===(window.Director?.available('effects',Design.looks).length??Design.looks.length)?t('Clear','Kosongkan'):t('Select all','Pilih semua')
   $('autoEffects').setAttribute('aria-pressed',String(count===0))
-  $('effectCount').textContent=count===0?t('Auto mix · changes by line','Otomatis berganti tiap baris'):count===1?t('1 effect · every line','1 efek untuk semua baris'):count+t(' selected · rotate by line',' dipilih · bergantian tiap baris')
+  $('effectCount').textContent=count===0?t('Plain lyrics','Lirik polos'):count===1?t('1 effect · every line','1 efek untuk semua baris'):count+t(' selected',' dipilih')
  }
  const generalFont={face:'Default',weight:0,size:1,space:0,word:0,height:1.12,outline:0,shadow:0,align:'center'}
  function fontOptions(theme){return {...generalFont,...p.fonts[theme]}}
@@ -227,7 +227,7 @@ const Experience=(()=>{
   activeTheme=fontTheme
   const scene=Design.scene(theme,i,p,seed),type=fontOptions(activeTheme)
   if(out&&window.outputFont)type.face=window.outputFont
-  const face=type.face==='Default'?scene.face:type.face
+  const face=window.outputFont||window.Director?.picks.fonts||(type.face==='Default'?scene.face:type.face)
   const stage=$('focusStage')
   stage.dataset.family=scene.family;stage.dataset.motion=scene.motion
   stage.dataset.parity=String(Math.max(i,0)%2)
@@ -340,6 +340,7 @@ const Experience=(()=>{
    return control
   }
   const option=(label,k,spec='checkbox')=>field(label,spec,p[k],v=>{p[k]=v;refresh()})
+  if(window.MixUI?.show(tab,panel))return
   if(tab==='general'){
    field(t('Language','Bahasa'),'select',p.lang,v=>{p.lang=v;refresh();show(tab)},{en:'English',id:'Indonesia'})
    heading(t('Welcome & display','Sambutan dan tampilan'),true)
@@ -390,10 +391,9 @@ const Experience=(()=>{
    option(t('Movement','Gerak'),'echoMotion')
    field(t('Color','Warna'),'color',p.echoColor||'#ffb4df',v=>{p.echoColor=v;refresh()})
    item(root,'button',t('Use theme color','Ikuti warna tema')).onclick=()=>{p.echoColor='';refresh()}
-   heading('Smart Random')
-   for(const [k,v] of Object.entries({palette:t('Palette','Palet'),font:'Font',motion:t('Scene','Adegan'),effect:t('Lyric effect','Efek lirik')}))option(v,k)
+   item(panel,'button','Smart Mix').onclick=()=>show('mix')
    heading('Brat')
-   hint(t('Paper, Mono and Stack use their own type in Auto mix. Pick an effect to override it.','Paper, Mono dan Stack punya gaya teks sendiri di mode otomatis. Pilih efek untuk menggantinya.'))
+   hint(t('Choose Paper, Mono or Stack separately in Lyric Effects.','Pilih Paper, Mono atau Stack secara terpisah di Efek lirik.'))
    option('Blur','bratBlur',[0,3,.1])
    heading('DJ & Rave')
    option(t('Audio spectrum','Spektrum audio'),'spectrum')
@@ -452,5 +452,5 @@ const Experience=(()=>{
  }
  bind()
  if(!out&&p.autoUpdate)updates()
- return {get prefs(){return p},get scene(){return lastScene},get out(){return out},get pure(){return p.pure},get tab(){return tab},t,ready,labels,save,refresh,notice,fillScenes,describeBackgrounds,effectNames,selectionLabels,appearance,rowFor,motion,show}
+ return {get prefs(){return p},get scene(){return lastScene},get out(){return out},get pure(){return p.pure},get tab(){return tab},t,ready,labels,save,refresh,notice,fillScenes,describeBackgrounds,sceneName,effectNames,selectionLabels,appearance,rowFor,motion,show}
 })()

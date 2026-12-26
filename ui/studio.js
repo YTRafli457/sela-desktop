@@ -22,7 +22,7 @@ const Studio=(()=>{
   for(const [k,v] of Object.entries(data)){
    if(!Object.hasOwn(o,k))continue
    if(groups[k]){if(Array.isArray(v))o[k]=[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<groups[k].length))];continue}
-   if(k==='weights'){for(const [id,w] of Object.entries(v||{}))if(/^\d{1,2}$/.test(id)&&Number.isFinite(w))o.weights[id]=clamp(w,1,10);continue}
+   if(k==='weights'){for(const [id,w] of Object.entries(v||{}))if(/^\d{1,2}$/.test(id)&&Number.isFinite(w))o.weights[id]=clamp(w,0,100);continue}
    if(limits[k]){if(Number.isFinite(v))o[k]=clamp(v,...limits[k]);continue}
    if(options[k]&&!options[k].includes(v))continue
    if(['shade','ink','highlight'].includes(k)&&!/^#[a-f0-9]{6}$/i.test(v))continue
@@ -109,7 +109,7 @@ const Studio=(()=>{
      groups[k].forEach((title,i)=>{
       let l=el('label','',box),input=el('input','',l);input.type='checkbox';input.checked=c[k].includes(i);l.append(title)
       input.onchange=()=>{c[k]=input.checked?[...c[k],i]:c[k].filter(x=>x!==i);if(k==='mixer'){c.visual='Custom';c.random=false;build()}changed()}
-      if(k==='allowed'){let num=el('input','',l);num.type='number';num.min=1;num.max=10;num.value=c.weights[i]||1;num.onchange=()=>{num.value=c.weights[i]=clamp(+num.value,1,10);changed()}}
+      if(k==='allowed'){let num=el('input','',l);num.type='number';num.min=0;num.max=100;num.value=c.weights[i]??1;num.onchange=()=>{num.value=c.weights[i]=clamp(+num.value,0,100);changed()}}
      });continue
     }
     const label=el('label',names[k]||k,d),f=el(options[k]?'select':'input','',label),v=el('output','',label)

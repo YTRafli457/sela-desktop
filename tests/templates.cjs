@@ -84,7 +84,7 @@ module.exports=async browser=>{
    FocusView.settings.effects=[]
   })
   for(const preset of ['bratPaper','bratMono','bratStack']){
-   await p.evaluate(k=>FocusView.selectBackgrounds([k]),preset)
+   await p.evaluate(k=>{FocusView.settings.effects=[k];FocusView.selectBackgrounds([k])},preset)
    await p.waitForSelector('#focusStage[data-effect="'+preset+'"]')
    await p.waitForTimeout(500)
    await p.screenshot({path:'shots/'+preset+'.png'})

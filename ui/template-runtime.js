@@ -119,11 +119,6 @@ window.Templates=(()=>{
   w=Math.max(1,Math.round(w*f));h=Math.max(1,Math.round(h*f))
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
  }
- async function shuffle(k){
-  shuffleKey=k
-  const list=(await TemplateStore.list()).filter(m=>m.id!==active?.id)
-  if(shuffleKey===k&&list.length&&prefs.random)await load(list[crypto.getRandomValues(new Uint32Array(1))[0]%list.length].id)
- }
  function tick(now){
   requestAnimationFrame(tick)
   const studio=Immersive.active
@@ -131,7 +126,7 @@ window.Templates=(()=>{
   const stage=$('focusStage'),visible=show&&!studio
   stage.classList.toggle('usingTemplate',visible);stage.classList.toggle('vizOnly',visible&&only())
   if(canvas.hidden===visible)canvas.hidden=!visible
-  const need=show||preview||studio||FocusView.enabled&&(Experience.scene?.family==='dj'||stage.dataset.theme==='bratBeat')
+  const need=show||preview||studio||window.Director?.audio||FocusView.enabled&&(Experience.scene?.family==='dj'||stage.dataset.theme==='bratBeat')
   if(!out){
    if(acceptedCover!==lastCover){lastCover=acceptedCover;rev++}
    if(need&&running&&!window.selaAd&&mode==='win'&&invoke&&prefs.mix&&!fault&&Studio.config.react){
@@ -142,11 +137,6 @@ window.Templates=(()=>{
     const a=levels()
     Displays.sendLevels(a.active?{active:true,rate:a.rate,bass:a.bass,pulse:a.pulse,rms:a.rms,silent:a.silent,energy:a.energy,
      fft:a.fft,wave:a.wave.length>256?Float32Array.from({length:256},(_,i)=>a.wave[Math.floor(i*a.wave.length/256)]):a.wave}:R.silent)
-   }
-   if(show&&running&&prefs.random){
-    const k=generation+'|'+Math.floor(time/24)
-    if(!shuffleKey)shuffleKey=k
-    else if(k!==shuffleKey)shuffle(k).catch(()=>{})
    }
   }
   if(!show&&!preview)return

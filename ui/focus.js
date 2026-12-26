@@ -41,16 +41,17 @@ window.FocusView=(()=>{
  const boxes=Array.from($('looks').querySelectorAll('input[data-look]'))
  try{
   const prefs=JSON.parse(localStorage.getItem('sela.focus.1')||'{}')
-  settings.backgrounds=Design.selectionOfBackgrounds(prefs)
+  settings.backgrounds=('backgrounds'in prefs||prefs.theme)?Design.selectionOfBackgrounds(prefs):['aura']
   settings.theme=Design.backgroundFor(settings.backgrounds,0)
-  settings.effects=Design.selection(prefs)
+  settings.effects=('effects'in prefs||prefs.look)?Design.selection(prefs):['marker']
   settings.reduce=prefs.reduce===true
  }catch{}
  let trackShift=0,enabled=false,zen=false,timer,stamp='',track,cache,seq=[],active=-1,which='',lastTS=-1,rainT=-1,themeKey='',rainDirty=true,calm=false,hot=null
  let entrance
  function newTheme(i){
-  const theme=Design.backgroundFor(settings.backgrounds,i)
-  const id=theme+':'+meanCover+':'+generation+':'+i
+  const mix=window.Director?.picks
+  const theme=mix?(mix.backgrounds||'neutral'):Design.backgroundFor(settings.backgrounds,i)
+  const id=theme+':'+mix?.themes+':'+mix?.fonts+':'+meanCover+':'+generation+':'+i
   if(id===themeKey)return
   themeKey=id;stage.dataset.theme=theme
   const root=document.documentElement.style
@@ -59,7 +60,8 @@ window.FocusView=(()=>{
    const period=Studio.config.noFlash?12:6
    if(Math.floor((rows[i]?.[0]||0)/period)%2)scene.tone='monoDark'
   }
-  let colors=Design.colors[scene.tone]||FocusPalette.palette(scene.tone,meanCover,i)
+  const tone=mix?.themes||scene.tone
+  let colors=tone==='neutral'?['#14131b','#fff','#dccaff','#171424']:Design.colors[tone]||FocusPalette.palette(tone,meanCover,i)
   ;['--paper','--ink','--mark','--on-mark'].forEach((v,j)=>root.setProperty(v,colors[j]))
   root.setProperty('--average',meanCover?'rgb('+meanCover.join(',')+')':'#a28dff')
   rain.hidden=theme!=='rain'
@@ -112,9 +114,8 @@ window.FocusView=(()=>{
  function renderRow(row,i,until){
   row=Experience.rowFor(row,i)
   seq=row?words(row,until):[]
-  const preset=stage.dataset.theme
-  const effects=!settings.effects.length&&Design.looks.includes(preset)&&preset.startsWith('brat')?[preset]:settings.effects
-  const style=Design.effectFor(effects,i,calm,Experience.scene.effect)
+  const selected=window.Director?.picks.effects
+  const style=Design.effectFor(selected?[selected]:[],i,calm)
   which=style.mode
   stage.dataset.look=style.name
   stage.dataset.typeMotion=style.motion
@@ -181,16 +182,17 @@ window.FocusView=(()=>{
   if(!enabled)return
   Experience.ready()
   const o=Studio.config,t=lyricTime()
-  const safe=settings.reduce||reduced.matches||o.safe||o.reduce
+  const safe=settings.reduce||reduced.matches||o.safe||o.reduce||['background','static'].includes(window.Director?.opt.motion)
   const paused=lastTS===t&&stamp&&cache===rows&&track===generation&&safe===calm&&o.wordShift===trackShift
   const index=locate(rows,t)
   const i=window.Displays?.line(index)??index
   const row=window.Displays?.transform(rows[i],i)??rows[i],until=rows[i+1]?.[0]??(duration||t+5)
+  const activeMix=window.Director?.update(ts,i,row,until,t)
   newTheme(i)
-  weather(t)
+  weather(['lyrics','static'].includes(window.Director?.opt.motion)?0:t)
   const progress=(duration?Math.min(100,Math.max(0,time/duration*100)):0).toFixed(2)+'%'
   if($('seek').style.getPropertyValue('--progress')!==progress)$('seek').style.setProperty('--progress',progress)
-  if(paused){if(!running&&stage.dataset.beat==='audio')Experience.motion(t,calm);return}
+  if(paused&&stage.dataset.look===(activeMix?.effects||"none")){if(!running&&stage.dataset.beat==='audio')Experience.motion(t,calm);return}
   const demo=$('trackInfo').querySelector('.demoHint')
   if(mode==='demo'&&!demo){
    const tag=document.createElement('span');tag.className='demoHint';tag.textContent=Experience.t('Silent demo','Demo tanpa audio');$('artist').after(tag)
@@ -198,7 +200,7 @@ window.FocusView=(()=>{
   trackShift=o.wordShift
   if(safe!==calm){calm=safe;body.classList.toggle('calm',calm);rainDirty=true;stamp=''}
   const missing=!row||!row[1].trim()||lyricKind!=='lyrics'||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1].trim())||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
-  const signature=i+':'+missing
+  const signature=i+':'+missing+':'+activeMix?.effects
   if(stamp!==signature||track!==generation||rows!==cache){
    stamp=signature;track=generation;cache=rows
    renderRow(missing?null:row,i,until)
@@ -218,6 +220,7 @@ window.FocusView=(()=>{
   }
  }
  function sync(){
+  window.Director?.sync()
   Experience.describeBackgrounds(settings.backgrounds)
   for(const box of boxes)box.checked=settings.effects.includes(box.dataset.look)
   Experience.selectionLabels(settings.effects.length)
@@ -273,14 +276,14 @@ window.FocusView=(()=>{
  }
  $('big').onclick=()=>enabled?fullscreen(!zen):$('showNow').click()
  function choose(effects){
-  settings.effects=effects
+  settings.effects=window.Director?.available("effects",effects)||effects
   if(!enabled)enable(true);else sync()
  }
  for(const box of boxes)box.onchange=()=>{
   const key=box.dataset.look
   choose(box.checked?[...settings.effects,key]:settings.effects.filter(v=>v!==key))
  }
- $('allEffects').onclick=()=>choose(settings.effects.length===Design.looks.length?[]:[...Design.looks])
+ $('allEffects').onclick=()=>choose(settings.effects.length===(window.Director?.available('effects',Design.looks).length??Design.looks.length)?[]:[...Design.looks])
  $('autoEffects').onclick=()=>choose([])
  $('lessMotion').onchange=e=>{settings.reduce=e.target.checked;sync()}
  for(const id of ['musicBox','moreBox','lookBox']){
@@ -318,8 +321,7 @@ window.FocusView=(()=>{
   }
   if(k==='tab'&&zen)peek()
   if(k==='m'||k==='r'){
-   const {looks}=Design
-   choose(k==='r'?[]:[looks[(looks.indexOf(stage.dataset.look)+1)%looks.length]])
+   window.Director?.next()
   }
   else if(k===' '&&(zen||!e.target.matches('button'))){e.preventDefault();$('play').click()}
  },true)
@@ -337,7 +339,7 @@ window.FocusView=(()=>{
   started=true
  }),{once:true})
  return {show:()=>enable(true),tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},selectBackgrounds(values){
-  settings.backgrounds=Design.selectionOfBackgrounds({backgrounds:values})
+  settings.backgrounds=Design.selectionOfBackgrounds({backgrounds:window.Director?.available("backgrounds",values)||values})
   settings.theme=Design.backgroundFor(settings.backgrounds,0)
   if(!enabled)enable(true);else sync()
  },get enabled(){return enabled},get zen(){return zen},exit:()=>fullscreen(false)}

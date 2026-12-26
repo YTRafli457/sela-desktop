@@ -1,0 +1,12 @@
+#options #prefTabs button{flex-shrink:0}
+#options .mixRow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0}
+#options .mixRow label,#options .mixRow input[type=search]{flex:1;min-width:100px;overflow-wrap:anywhere}
+#options #prefBody .mixRow label{justify-content:flex-start;min-height:32px;padding:4px}
+#options #prefBody .mixRow button{padding:6px 10px;margin:0}
+#options .mixRow input[type=search]{background:#292838;color:white;border:1px solid #ffffff18;padding:8px;border-radius:10px}
+#options .mixRow input[type=range]{width:23%}
+#options .mixChoices{padding:2px 13px;background:#22212b;border:1px solid #ffffff09;border-radius:15px;margin:10px 0}
+#options .mixChoices .mixRow+.mixRow{border-top:1px solid #ffffff0d}
+.mixRow small{min-width:46px;font-variant-numeric:tabular-nums}
+#lookBox #quickMix{width:100%;font-weight:700;background:#b59af919;color:#d3c2fc;margin-top:7px}
+#looks label[hidden]{display:none!important}

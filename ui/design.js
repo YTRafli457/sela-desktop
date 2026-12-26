@@ -40,11 +40,10 @@ const Design=(()=>{
   const values=Array.isArray(prefs?.effects)?prefs.effects:[prefs?.look]
   return [...new Set(values.filter(v=>looks.includes(v)))]
  }
- const schedule=['echo','solo','marker','marker','cinema','electric','paper','editorial','still','acid','aurora','brutal','dreamy']
- function effectFor(effects,index,calm,randomEffect){
+ function effectFor(effects,index,calm){
   const i=Math.max(0,index)
-  const name=effects.length?effects[i%effects.length]:calm?'marker':randomEffect||schedule[i%schedule.length]
-  return {name,mode:styles[name],motion:!calm&&styles[name]!==name?name:'plain'}
+  const name=effects.length?effects[i%effects.length]:'none'
+  return {name,mode:styles[name]||'still',motion:name!=='none'&&!calm&&styles[name]!==name?name:'plain'}
  }
  const typefaces={'Default':'var(--heading)','Arial Black':'"Arial Black","Segoe UI Black",var(--heading)','DM Sans':'"DM Sans",sans-serif','Space Grotesk':'"Space Grotesk",sans-serif',Georgia:'Georgia,serif',Impact:'Impact,"Arial Black",sans-serif',Consolas:'Consolas,monospace','System':'system-ui,sans-serif','Inter Black':'Inter,"Inter Black",var(--heading)','Montserrat ExtraBold':'Montserrat,"Montserrat ExtraBold",var(--heading)','Poppins Bold':'Poppins,var(--heading)','Playfair Display':'"Playfair Display",Georgia,serif','Bebas Neue':'"Bebas Neue",Impact,sans-serif'}
  const vocal=/^(?:instrumental|bridge|intro|outro|verse|chorus|pre[- ]?chorus|hook|refrain|repeat|music|spoken|guitar|solo|fade|live|feat\b|prod\b|x\d+|ulang|musik|reff|interlude)/i
@@ -78,7 +77,7 @@ const Design=(()=>{
   return [row[0],parts.slice(left,right).join('').trim(),tokens]
  }
  function scene(theme,index,opts,seed){
-  const i=Math.max(0,index),random=theme==='random'
+  const i=Math.max(0,index),random=false
   const pick=(items,tag)=>items[Math.floor(SelaTiming.rand(seed+':'+tag+':'+i)*items.length)]
   const family=dj.includes(theme)?'dj':brat.includes(theme)?'brat':themes.includes(theme)?'pastel':theme
   let tone=theme

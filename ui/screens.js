@@ -30,7 +30,7 @@ window.Displays=(()=>{
   const list=arrange()
   assign(list.find(s=>s.id===-1))
   if(!targets.size)return
-  const state={list,viz:window.Templates?.policy(),theme:FocusView.settings,mean:meanCover,title:$('song').textContent,kind:lyricKind,version:generation,settings:Experience.prefs,wordShift:Studio.config.wordShift}
+  const state={list,mix:window.Director?{...Director.snapshot(),frame:Director.frame}:null,viz:window.Templates?.policy(),theme:FocusView.settings,mean:meanCover,title:$('song').textContent,kind:lyricKind,version:generation,settings:Experience.prefs,wordShift:Studio.config.wordShift}
   if(window.Templates&&Templates.revision!==vizRev){
    channel.postMessage({type:'template',value:Templates.snapshot()});vizRev=Templates.revision
   }
@@ -66,6 +66,7 @@ window.Displays=(()=>{
    Object.assign(Experience.prefs,s.settings)
    Experience.labels()
    Object.assign(FocusView.settings,s.theme,{theme:view.theme||s.theme.theme,backgrounds:view.theme?[view.theme]:s.theme.backgrounds,effects:view.look?Design.selection(view):s.theme.effects})
+   window.Director?.receive(s.mix,view.theme||view.look||view.face)
    Studio.config.wordShift=s.wordShift
    meanCover=s.mean;$('song').textContent=s.title;generation=s.version
    lyricKind=s.kind;rows=data.rows;FocusView.refresh()

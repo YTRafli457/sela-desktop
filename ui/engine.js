@@ -26,13 +26,13 @@ const Immersive=(()=>{
   if(o.random){
    fx=[]
    for(let k=0;k<2;k++){
-    let pool=o.allowed.filter(n=>!fx.includes(n)&&(!fx.length||[0,14,16,18,26,30,31,39].includes(n)))
+    let pool=o.allowed.filter(n=>o.weights[n]!==0&&!fx.includes(n)&&(!fx.length||[0,14,16,18,26,30,31,39].includes(n)))
     if(pool.length)fx.push(select(o,'fx'+k,pool,seed,o.weights))
    }
-   if(o.backs.length)bg=select(o,'bg',o.backs,seed)
+   bg=o.backs.length?select(o,'bg',o.backs,seed):-1
    if(o.outs.length)exit=select(o,'out',o.outs,seed)
    lay=select(o,'layout',layouts,seed)
-  }else if(o.visual==='Adaptive')fx=energy>.52?[21,14,8,18]:[26,0,16]
+  }else if(o.visual==='Adaptive')fx=(energy>.52?[21,14,8,18]:[26,0,16]).filter(n=>o.allowed.includes(n)&&o.weights[n]!==0)
   if(o.safe||o.reduce||reduced.matches){fx=[];exit=0;lay='Horizontal'}
   if(o.quality==='Low'||!o.heavy)fx=fx.filter(n=>![15,16,31,32,33,42,48].includes(n))
   if(o.noCamera)fx=fx.filter(n=>n!==11)

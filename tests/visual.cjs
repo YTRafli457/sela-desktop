@@ -67,7 +67,7 @@ for(const count of [2,3,4]){
 assert.deepEqual(D.scene('random',7,{palette:true,motion:true},'seed'),D.scene('random',7,{palette:true,motion:true},'seed'))
 console.log('OK: 39 immersive choices, palettes, vocal timing, source preservation and splits')
 
-// Every possible subset is allowed. Only an empty selection delegates to Auto.
+// Every possible subset is allowed. An empty selection leaves lyrics plain.
 assert.deepEqual(D.selection({look:'mix'}),[])
 assert.deepEqual(D.selection({look:'still'}),['still'])
 assert.deepEqual(D.selection({effects:['echo','still','echo',false,'bad']}),['echo','still'])
@@ -91,3 +91,4 @@ for(let i=0;i<123;i++)assert.equal(D.backgroundFor(D.backgrounds,i),D.background
 console.log('OK: 44 backgrounds, legacy migration, invalid input and independent rotation')
 
 require('./template-format.cjs')
+require('./mix.cjs')
