@@ -1,5 +1,5 @@
 #templateStage{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;box-shadow:none;z-index:-1}
-#focusStage.usingTemplate:is(:before,:after),#focusStage.usingTemplate #rain,#focusStage.usingTemplate #spectrumBars,#focusStage.vizOnly :is(#verse,#echoLayer,#notice){display:none}
+#focusStage.usingTemplate::before,#focusStage.usingTemplate::after,#focusStage.usingTemplate #rain,#focusStage.usingTemplate #spectrumBars,#focusStage.vizOnly :is(#verse,#echoLayer,#notice){display:none}
 #focusStage.usingTemplate #verse{color:white;text-shadow:0 2px .12em #000b}
 #templates{--vt:#d1beff;--muted:#ada9c3;color:#f6f3ff;color-scheme:dark;accent-color:var(--vt);background:#16151f;border:1px solid #ffffff1c;border-radius:22px;width:min(1070px,96vw);height:min(790px,94svh);max-width:none;max-height:none;padding:0;box-shadow:0 30px 85px #0008;font:14px/1.45 "DM Sans","Segoe UI",sans-serif;text-align:left;overflow:hidden}
 #templates[open]{display:flex;flex-direction:column}
@@ -89,3 +89,10 @@
  #templates .vt-top small{font-size:9px}
  #templates .vt-main .vt-list{flex:none}
 }
+
+#templates p{transform:none;letter-spacing:normal;filter:none;font:inherit;opacity:1;padding:0}
+#templates .vt-empty p{margin:8px auto 18px}
+#templates .vt-report p{margin:7px 0}
+#templates .vt-screen canvas{pointer-events:none}
+#templates .vt-panel>select{margin:5px 6px 6px 0}
+#templates .vt-card .vt-thumb:focus-visible{outline-offset:1px}

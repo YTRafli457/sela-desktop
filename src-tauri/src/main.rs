@@ -88,14 +88,26 @@ fn select(manager: &Sessions, source: &str) -> windows::core::Result<Option<Sess
     }
     Ok(if source.is_empty() {current} else {None})
 }
+// Some Windows sessions identify an ad only through the artist field.
+fn session_has_metadata(title: &str, artist: &str) -> bool {
+    !title.trim().is_empty() || artist.trim().eq_ignore_ascii_case("Spotify")
+}
+#[test]
+fn recognize_artist_only_breaks() {
+    assert!(session_has_metadata("", " Spotify "));
+    assert!(session_has_metadata(" ", "sPoTiFy"));
+    assert!(session_has_metadata("Track", "Artist"));
+    assert!(!session_has_metadata("", "Spotify Sessions"));
+    assert!(!session_has_metadata(" ", ""));
+}
 fn snapshot(want_cover: bool, source: &str) -> windows::core::Result<Option<Media>> {
     let (_guard, manager) = sessions()?;
     let Some(session) = select(&manager,source)? else {return Ok(None)};
     let app = session.SourceAppUserModelId()?.to_string();
     let m = session.TryGetMediaPropertiesAsync()?.get()?;
     let title = m.Title()?.to_string();
-    if title.trim().is_empty() {return Ok(None)}
     let artist = m.Artist()?.to_string();
+    if !session_has_metadata(&title, &artist) {return Ok(None)}
     let album = m.AlbumTitle()?.to_string();
     let genre = m.Genres().and_then(|v|v.GetAt(0)).map(|x|x.to_string()).unwrap_or_default();
     let playing = session.GetPlaybackInfo()?.PlaybackStatus()? == Status::Playing;

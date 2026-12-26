@@ -207,6 +207,8 @@
   if(r?.skipped)add(info,'p',r.skipped+t(' unused entries skipped',' entri tidak dipakai dilewati'))
   if(unused.length)add(info,'p',t('Unlinked groups · ','Grup terpisah · ')+unused.join(', '))
   const approx=r?.warnings.filter(k=>k!=='unused').map(k=>hints[k]||k)
+  if(r?.warnings.includes('unsupported'))add(info,'p',t('Unknown effects use the source group or a soft glow.','Efek asing memakai grup sumber atau pijar lembut.'))
+  if(r?.warnings.includes('asset'))add(info,'p',t('Missing images use a cover or soft fill.','Gambar yang hilang memakai sampul atau warna pengganti.'))
   if(approx?.length){
    info.open=true
    add(info,'p',t('Approximated or substituted · ','Didekati atau diganti · ')+approx.join(', '))
@@ -226,6 +228,7 @@
   thumb.width=320;thumb.height=180
   const r=TemplateRender.create(thumb)
   r.paint(doc,temp.images,TemplateRender.demo(20),20,{length:160,quality:'Balanced',noFlash:true});r.clear()
+  if(temp.meta&&!await S.get(temp.meta.id))throw Error('storage')
   const meta={star:false,used:0,id:crypto.randomUUID(),...temp.meta,date:Date.now(),name:doc.name,thumb:thumb.toDataURL('image/jpeg',.85),report:temp.report}
   await S.put(meta,doc)
   if(T.id===meta.id)await T.use(doc,meta.id)
@@ -337,10 +340,18 @@
   if(groups.size>1)select(layers,t('Composition','Komposisi'),Object.fromEntries([...groups.keys()].map(i=>[i,t('Group ','Grup ')+i])),l.group,
    v=>{sel=d.layers.findIndex(x=>x.group===+v);draw()})
   const kinds=Object.fromEntries(Object.entries(names).slice(0,7))
+  // Only list compositions that can be linked here without creating a cycle.
+  const targets=[...groups.keys()].filter(source=>{
+   try{IO.graph([...d.layers,IO.layer('group',{group:l.group,source})]);return true}catch{return false}
+  })
+  for(const source of targets)kinds['link'+source]=t('Group ','Grup ')+source
   const kind=select(layers,t('Layer type','Jenis lapisan'),kinds,'spectrum',()=>{})
   function insert(k,data={}){
    if(d.layers.length>=96)throw Error('limit')
    const options={group:l.group,...data}
+   if(k.startsWith('link')){
+    options.source=Number(k.slice(4));options.color='#ffffff';k='group'
+   }
    if(k==='cover')Object.assign(options,{color:'#ffffff',sx:.45,sy:.45})
    if(k==='wave')Object.assign(options,{style:'line',count:256,height:.42})
    if(k==='text')options.text='{Title}'
@@ -405,6 +416,11 @@
    const safeDoc=IO.clean({...d,layers:next});checkpoint();d.layers=next;sel=Math.min(sel,d.layers.length-1);d.assets=safeDoc.assets;draw()
   },'bad').disabled=d.layers.length<2
   field(p,t('Layer name','Nama lapisan'),l,'name','text')
+  if(l.source>=0){
+   select(p,t('Source','Sumber'),Object.fromEntries(targets.map(i=>[i,t('Group ','Grup ')+i])),l.source,
+    v=>{checkpoint();l.source=+v;draw()})
+   button(p,t('Edit source','Edit sumber'),()=>{sel=d.layers.findIndex(x=>x.group===l.source);draw()})
+  }
   if(l.kind==='text'){
    field(p,t('Text','Teks'),l,'text','text')
    range(t('Size','Ukuran'),'size',8,220,1)

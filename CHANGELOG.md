@@ -1,3 +1,11 @@
+# SELA 0.5.2 Beta V1 · Pratinjau pengembangan
+
+- Tambah Template, konversi VIZ v10, editor langsung, koleksi lokal dan ekspor [SELA v1](docs/templates.md).
+- Pilihan untuk menganalisis audio keluaran Windows melalui WASAPI. Spektrum, gelombang, bass dan partikel mengikuti sinyal yang tersedia. Simulasi pratinjau ditandai.
+- Tiga gaya baru di bagian Brat dan Efek lirik. Total 44 latar dan 15 efek yang dapat dipilih terpisah.
+- Layar utama membuka layar penuh secara bawaan. Tekan Esc untuk keluar. Opsi saat membuka aplikasi tersedia di Umum.
+- Nama artis Spotify memicu Jeda iklan. Pemutaran tetap berada di aplikasi asal.
+
 # SELA 0.5.1 Beta R3 · 26 Desember 2026
 
 - Dua mata dan lambaian tangan menyambut saat aplikasi dibuka. Spektrum SELA berganti menjadi ikon jeda saat pemutaran dijeda.

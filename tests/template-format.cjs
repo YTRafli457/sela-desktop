@@ -23,6 +23,11 @@ const root={ver:'10',objType:'Root',compositions:[{elements:[
  {objType:'Image',customImage:{v:'local:absent.png'}},{objType:'Unknown'}
 ]}]}
 ;(async()=>{
+ for(const file of ['orbit','aurora']){
+  const demo=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/'+file+'.sela'),'utf8'))
+  const normalized=(await read(demo)).doc
+  assert.deepEqual((await read(normalized)).doc,normalized)
+ }
  const progress=[]
  const {doc,report}=await io.read(archive(root),n=>progress.push(n))
  assert.equal(progress.at(-1),1)

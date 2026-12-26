@@ -131,7 +131,7 @@ window.Templates=(()=>{
   const stage=$('focusStage'),visible=show&&!studio
   stage.classList.toggle('usingTemplate',visible);stage.classList.toggle('vizOnly',visible&&only())
   if(canvas.hidden===visible)canvas.hidden=!visible
-  const need=show||preview||Experience.scene?.family==='dj'||$('focusStage').dataset.theme==='bratBeat'||studio
+  const need=show||preview||studio||FocusView.enabled&&(Experience.scene?.family==='dj'||stage.dataset.theme==='bratBeat')
   if(!out){
    if(acceptedCover!==lastCover){lastCover=acceptedCover;rev++}
    if(need&&running&&!window.selaAd&&mode==='win'&&invoke&&prefs.mix&&!fault&&Studio.config.react){

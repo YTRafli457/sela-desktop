@@ -1,7 +1,7 @@
 <p align="center">
   <img src="src-tauri/icons/icon.png" width="96" height="96" alt="Logo spektrum SELA">
 </p>
-<h1 align="center">SELA Desktop 0.5.1 Beta untuk Windows 11 x64</h1>
+<h1 align="center">SELA Desktop · 0.5.2 Beta V1 · Windows x64</h1>
 <p align="center">
   <strong>Your music. Your lyrics. Your vibe.</strong><br>
   <em>Musikmu. Lirikmu. Suasanamu.</em>
@@ -10,7 +10,7 @@
   <a href="https://github.com/YTRafli457/sela-desktop/releases/download/v0.5.1-beta/SELA-Preview-0.5.1-r3-x64-Setup.exe"><img src="docs/download-windows.svg" width="296" height="62" alt="Unduh SELA untuk Windows x64 (.exe)"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/YTRafli457/sela-desktop/releases/download/v0.5.1-beta/SELA-Preview-0.5.1-r3-x64-Setup.exe">Unduh versi terbaru (0.5.1)</a> · Beta R3 · 3,06 MiB<br>
+  <a href="https://github.com/YTRafli457/sela-desktop/releases/download/v0.5.1-beta/SELA-Preview-0.5.1-r3-x64-Setup.exe">Unduh rilis publik 0.5.1</a> · Beta R3 · 3,06 MiB<br>
   <a href="https://raflistudio.vercel.app/sela">Situs SELA</a> ·
   <a href="https://github.com/YTRafli457/sela-desktop/releases/tag/v0.5.1-beta">Catatan rilis</a> ·
   <a href="SIGNING.md">Cek SHA-256</a> ·
@@ -21,7 +21,22 @@
 
 Dibuat oleh **Rafli Studio** dengan Rust dan Tauri 2. Gratis, [open source](LICENSE), dan tanpa iklan dari SELA.
 
-## Yang baru di 0.5.1 Beta R3
+## Pratinjau 0.5.2 Beta V1
+
+Cabang pengembangan ini memuat fitur yang belum ada di tombol unduh publik 0.5.1 R3. Aplikasi uji memakai identitas SELA Preview yang sama. Ekspor data penting sebelum mencoba build pengembangan.
+
+**Tema → Template Visualizer → ＋ Tambah Template** untuk membuka file .viz atau .sela, atau membuat desain sendiri. Periksa laporan kompatibilitas, edit lapisan dan simpan ke **Template Saya**. Pilih **Pakai** untuk menayangkan hasilnya. Lihat [panduan, format file dan batas impor](docs/templates.md). Contoh siap impor tersedia untuk [Aurora](docs/aurora.sela) dan [Orbit](docs/orbit.sela).
+
+| Fitur baru | Cara mencoba |
+| --- | --- |
+| **Editor Visualizer** | Atur spektrum, waveform, partikel, gambar, sampul, gradasi dan gerak. Gunakan pratinjau layar penuh, urungkan, ulangi dan ekspor. |
+| **Audio Windows** | Aktifkan **Analisis audio Windows** untuk memakai campuran semua suara di keluaran utama. Opsi ini mati secara bawaan. |
+| **Pilihan tampilan** | Pilih Hybrid, Hanya visualizer, DJ & Rave, atau Otomatis untuk lagu tanpa lirik. Pilih **Nonaktif** untuk kembali ke latar biasa. |
+| **Brat** | Pilih Paper, Mono atau Stack dari bagian Brat di **Latar**. Aktifkan campuran efek otomatis agar gaya bawaan tema terlihat. Ketiganya juga dapat dipilih sendiri di **Efek lirik**. |
+| **Layar penuh** | SELA membuka layar utama dalam layar penuh. Tekan Esc untuk keluar atau nonaktifkan **Pengaturan → Umum → Buka dalam layar penuh**. |
+| **Jeda iklan** | Jika nama artis dari Windows persis Spotify, SELA menampilkan Pulse atau animasi jeda pilihanmu meski judulnya berbeda. Pengenalan ini memakai metadata dan bisa keliru. Pemutar asal tetap mengendalikan musik dan iklan. |
+
+## Fitur yang sudah tersedia di 0.5.1 Beta R3
 
 | Fitur | Yang bisa kamu lakukan |
 | --- | --- |
@@ -37,7 +52,7 @@ Dibuat oleh **Rafli Studio** dengan Rust dan Tauri 2. Gratis, [open source](LICE
 
 **Coba kombinasi pertama.** Di **Tema → Latar**, centang Hujan lalu Aura. Di **Efek lirik**, centang Stabilo lalu Gema. Dua latar dan dua efek itu akan bergantian mengikuti baris lirik. Untuk mempertahankan satu latar sambil mengganti efek, cukup centang satu latar.
 
-## Cara memasang
+## Cara memasang rilis publik 0.5.1 R3
 
 1. Siapkan Windows 11 x64 dengan Microsoft Edge WebView2. Windows 10 22H2 x64 masih perlu diuji di perangkat fisik.
 2. Unduh installer EXE dari tombol di atas. Cukup satu file, tanpa ekstraksi ZIP.
@@ -89,7 +104,7 @@ Layar tambahan memakai desktop Windows yang sama. Penerima Wi-Fi terpisah belum 
 
 - Pencarian lirik otomatis dan manual mengirim judul, artis, serta album dan durasi jika tersedia ke LRCLIB. Memilih file lokal membatalkan pencarian yang masih berjalan. Metadata yang sudah terkirim tidak dapat ditarik kembali.
 - Pencarian katalog menghubungi Wikimedia Commons. Pemeriksaan pembaruan menghubungi GitHub. Audio lokal serta gambar sesi tidak diunggah ke Vercel. Lihat [privasi dan verifikasi](SIGNING.md).
-- Mode DJ memakai analisis audio untuk file lokal. Pada sesi Windows dan layar tambahan, gerakannya bersifat ambient. Ketersediaan sampul, ketepatan waktu, deteksi iklan dan kontrol lagu bergantung pada pemutar.
+- Mode DJ memakai analisis audio untuk file lokal. Di versi 0.5.1, sesi Windows dan layar tambahan menggunakan gerak ambient. Pada 0.5.2, analisis Windows opsional memakai buffer sementara di memori tanpa mikrofon atau penyimpanan rekaman. Layar tambahan mengikuti data dari aplikasi utama. Ketersediaan sampul, ketepatan waktu, deteksi iklan dan kontrol lagu bergantung pada pemutar.
 - Buka **Pengaturan → Pembaruan** untuk memeriksa versi. R3 belum mendukung pemasangan pembaruan otomatis. Beberapa teks di mode lama masih memakai bahasa asal.
 - Lisensi aplikasi mencakup kode SELA. Pastikan kamu memiliki izin yang diperlukan untuk menampilkan musik dan lirik di tempat umum.
 
@@ -103,6 +118,7 @@ Siapkan Rust stable MSVC, Visual Studio Build Tools dengan Desktop development w
 ```powershell
 node tests/sync.cjs
 node tests/visual.cjs
+cargo test --release --manifest-path src-tauri/Cargo.toml
 npx --yes @tauri-apps/cli@2 build --bundles nsis
 ```
 
@@ -124,4 +140,4 @@ Untuk pembaruan bertanda tangan, pasang kunci publik Tauri melalui `SELA_UPDATER
 
 Laporkan kendala melalui [GitHub Issues](https://github.com/YTRafli457/sela-desktop/issues) dengan langkah reproduksi, versi Windows dan nama pemutar. Hapus informasi pribadi dari tangkapan layar. Untuk kontribusi kode, buat branch di fork dan sertakan hasil pengujian. Gunakan data sintetis dan hindari konten yang tidak boleh didistribusikan.
 
-Copyright © 2026 YTRafli457 · Rafli Studio. SELA menggunakan [GPL-3.0-only](LICENSE), tanpa jaminan. Lisensi font tersedia untuk [Space Grotesk](ui/fonts/space-grotesk-OFL.txt) dan [DM Sans](ui/fonts/dm-sans-OFL.txt). Dependensi dan konten dari layanan eksternal mengikuti lisensinya masing-masing.
+Copyright © 2026 YTRafli457 · Rafli Studio. SELA menggunakan [GPL-3.0-only](LICENSE), tanpa jaminan. Lisensi font tersedia untuk [Space Grotesk](ui/fonts/space-grotesk-OFL.txt) dan [DM Sans](ui/fonts/dm-sans-OFL.txt). Analisis keluaran Windows memakai [CPAL 0.15.3](ui/cpal-LICENSE.txt) dengan lisensi Apache-2.0. Dependensi dan konten dari layanan eksternal mengikuti lisensinya masing-masing.
