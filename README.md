@@ -1,21 +1,31 @@
 <p align="center">
   <img src="src-tauri/icons/icon.png" width="96" height="96" alt="Logo spektrum SELA">
 </p>
-<h1 align="center">SELA Desktop · 0.5.2 Beta V1 · Windows x64</h1>
+<h1 align="center">SELA Lyrics · 0.5.3 Beta 1 · Windows x64</h1>
 <p align="center">
   <strong>Your music. Your lyrics. Your vibe.</strong><br>
   <em>Musikmu. Lirikmu. Suasanamu.</em>
 </p>
 <p align="center">
-  <a href="https://github.com/YTRafli457/sela-desktop/releases/download/v0.5.1-beta/SELA-Preview-0.5.1-r3-x64-Setup.exe"><img src="docs/download-windows.svg" width="296" height="62" alt="Unduh SELA untuk Windows x64 (.exe)"></a>
+  <a href="https://github.com/YTRafli457/SELA-Lyrics/releases/download/v0.5.1-beta/SELA-Preview-0.5.1-r3-x64-Setup.exe"><img src="docs/download-windows.svg" width="296" height="62" alt="Unduh SELA untuk Windows x64 (.exe)"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/YTRafli457/sela-desktop/releases/download/v0.5.1-beta/SELA-Preview-0.5.1-r3-x64-Setup.exe">Unduh rilis publik 0.5.1</a> · Beta R3 · 3,06 MiB<br>
+  <a href="https://github.com/YTRafli457/SELA-Lyrics/releases/download/v0.5.1-beta/SELA-Preview-0.5.1-r3-x64-Setup.exe">Unduh rilis publik 0.5.1</a> · Beta R3 · 3,06 MiB<br>
   <a href="https://raflistudio.vercel.app/sela">Situs SELA</a> ·
-  <a href="https://github.com/YTRafli457/sela-desktop/releases/tag/v0.5.1-beta">Catatan rilis</a> ·
+  <a href="https://github.com/YTRafli457/SELA-Lyrics/releases/tag/v0.5.1-beta">Catatan rilis</a> ·
   <a href="SIGNING.md">Cek SHA-256</a> ·
   <a href="https://trakteer.id/rafli_firdaus11">Dukung via Trakteer</a>
 </p>
+
+## 0.5.3 Beta 1 · Cabang pengembangan
+
+Rilis unduhan publik tetap 0.5.1 Beta R3. Perubahan di cabang ini belum dirilis.
+
+- Pilih cara membuka jendela dan tekan **Q** untuk pengaturan cepat di layar penuh.
+- Smart Mix memisahkan efek lirik, latar, tema, gradasi, filter, template dan font. Kosongkan efek untuk lirik polos. Gunakan **M** untuk maju.
+- Simpan mix per lagu. Di **Gradasi**, pilih **Hanya latar** untuk lirik yang stabil. Aktifkan analisis output Windows hanya jika ingin memakai audio sistem. Suara aplikasi lain dapat ikut terdeteksi.
+- Coba koleksi template bawaan, susun filter dan simpan salinan pribadi. Hasil konversi eksternal tetap bergantung pada elemen yang didukung.
+- [Catatan perubahan dan batas pengujian](CHANGELOG.md).
 
 **SELA** menampilkan lirik mengikuti lagu yang sedang diputar di Spotify atau pemutar lain yang membagikan sesi media ke Windows. Musik tetap diputar di aplikasi asal. Kamu juga bisa membuka file audio lokal langsung di SELA.
 
@@ -57,7 +67,7 @@ Cabang pengembangan ini memuat fitur yang belum ada di tombol unduh publik 0.5.1
 1. Siapkan Windows 11 x64 dengan Microsoft Edge WebView2. Windows 10 22H2 x64 masih perlu diuji di perangkat fisik.
 2. Unduh installer EXE dari tombol di atas. Cukup satu file, tanpa ekstraksi ZIP.
 3. Installer beta **belum ditandatangani secara digital**. Ikuti [panduan pemeriksaan SHA-256](SIGNING.md) sebelum membuka file. Jika nilainya berbeda atau kamu ragu, hentikan pemasangan. Biarkan proteksi Windows aktif.
-4. Ikuti petunjuk pemasangan, lalu buka **SELA Preview** dari menu Start. Aplikasi ini terpasang terpisah dari [SELA 0.5.0](https://github.com/YTRafli457/sela-desktop/releases/tag/v0.5.0-beta). Pengaturan 0.5.0 tidak otomatis disalin.
+4. Ikuti petunjuk pemasangan, lalu buka **SELA Preview** dari menu Start. Aplikasi ini terpasang terpisah dari [SELA 0.5.0](https://github.com/YTRafli457/SELA-Lyrics/releases/tag/v0.5.0-beta). Pengaturan 0.5.0 tidak otomatis disalin.
 5. Putar lagu. SELA langsung mengikuti sesi Windows yang aktif. Untuk mengganti bahasa, buka **⋯ → Settings → General → Language → Indonesia**.
 
 <details>
@@ -69,7 +79,7 @@ Cabang pengembangan ini memuat fitur yang belum ada di tombol unduh publik 0.5.1
 984aa0f5c8a4d5d22befd771117a5e06efb3568f5a5cba7da9076ffbb9977938
 ```
 
-Nilai ini khusus untuk installer [build Windows R3](https://github.com/YTRafli457/sela-desktop/actions/runs/51867652557). File yang dikompilasi ulang bisa memiliki nilai yang berbeda.
+Nilai ini khusus untuk installer [build Windows R3](https://github.com/YTRafli457/SELA-Lyrics/actions/runs/51867652557). File yang dikompilasi ulang bisa memiliki nilai yang berbeda.
 
 </details>
 
@@ -138,6 +148,6 @@ Untuk pembaruan bertanda tangan, pasang kunci publik Tauri melalui `SELA_UPDATER
 
 ### Kontribusi dan lisensi
 
-Laporkan kendala melalui [GitHub Issues](https://github.com/YTRafli457/sela-desktop/issues) dengan langkah reproduksi, versi Windows dan nama pemutar. Hapus informasi pribadi dari tangkapan layar. Untuk kontribusi kode, buat branch di fork dan sertakan hasil pengujian. Gunakan data sintetis dan hindari konten yang tidak boleh didistribusikan.
+Laporkan kendala melalui [GitHub Issues](https://github.com/YTRafli457/SELA-Lyrics/issues) dengan langkah reproduksi, versi Windows dan nama pemutar. Hapus informasi pribadi dari tangkapan layar. Untuk kontribusi kode, buat branch di fork dan sertakan hasil pengujian. Gunakan data sintetis dan hindari konten yang tidak boleh didistribusikan.
 
 Copyright © 2026 YTRafli457 · Rafli Studio. SELA menggunakan [GPL-3.0-only](LICENSE), tanpa jaminan. Lisensi font tersedia untuk [Space Grotesk](ui/fonts/space-grotesk-OFL.txt) dan [DM Sans](ui/fonts/dm-sans-OFL.txt). Analisis keluaran Windows memakai [CPAL 0.15.3](ui/cpal-LICENSE.txt) dengan lisensi Apache-2.0. Dependensi dan konten dari layanan eksternal mengikuti lisensinya masing-masing.

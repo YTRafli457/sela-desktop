@@ -30,6 +30,7 @@ window.Displays=(()=>{
   const list=arrange()
   assign(list.find(s=>s.id===-1))
   if(!targets.size)return
+  for(const v of list)if(v.preset){const saved=window.MixPresets?.entries.find(e=>e.id===v.preset);if(saved)v.localMix=MixPresets.valid(saved.value)}
   const state={list,mix:window.Director?{...Director.snapshot(),frame:Director.frame}:null,viz:window.Templates?.policy(),theme:FocusView.settings,mean:meanCover,title:$('song').textContent,kind:lyricKind,version:generation,settings:Experience.prefs,wordShift:Studio.config.wordShift}
   if(window.Templates&&Templates.revision!==vizRev){
    channel.postMessage({type:'template',value:Templates.snapshot()});vizRev=Templates.revision
@@ -66,7 +67,13 @@ window.Displays=(()=>{
    Object.assign(Experience.prefs,s.settings)
    Experience.labels()
    Object.assign(FocusView.settings,s.theme,{theme:view.theme||s.theme.theme,backgrounds:view.theme?[view.theme]:s.theme.backgrounds,effects:view.look?Design.selection(view):s.theme.effects})
-   window.Director?.receive(s.mix,view.theme||view.look||view.face)
+   if(view.localMix){
+    const m=view.localMix
+    FocusView.settings.effects=m.cfg.effects.items;FocusView.settings.backgrounds=m.cfg.backgrounds.items
+    Experience.prefs.fonts=m.fonts
+    if(!view.face)window.outputFont=''
+   }
+   window.Director?.receive(view.localMix||s.mix,view.localMix||view.theme||view.look||view.face)
    Studio.config.wordShift=s.wordShift
    meanCover=s.mean;$('song').textContent=s.title;generation=s.version
    lyricKind=s.kind;rows=data.rows;FocusView.refresh()
@@ -178,6 +185,7 @@ window.Displays=(()=>{
    const entry=config.screens[index]??={order:index+1,delay:0,theme:'',face:'',look:''}
    add(card,'summary',name+' · '+t('Adjust','Sesuaikan'))
    add(card,'button',t('Identify','Identifikasi')).onclick=()=>channel.postMessage({type:'identify',id:index})
+   item(card,t('Mix preset','Preset mix'),{'':t('Follow main','Ikuti utama'),...Object.fromEntries((window.MixPresets?.entries||[]).map(e=>[e.id,e.name]))},entry,'preset')
    item(card,'Mode',null,entry,'theme')
    item(card,'Font',{'':'Auto',...Object.fromEntries(Object.keys(Design.typefaces).map(k=>[k,k]))},entry,'face')
    item(card,t('Effect','Efek'),{'':t('Follow main','Ikuti utama'),...Experience.effectNames()},entry,'look')

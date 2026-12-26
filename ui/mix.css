@@ -10,3 +10,14 @@
 .mixRow small{min-width:46px;font-variant-numeric:tabular-nums}
 #lookBox #quickMix{width:100%;font-weight:700;background:#b59af919;color:#d3c2fc;margin-top:7px}
 #looks label[hidden]{display:none!important}
+#mixGradient,#mixBackground,#mixShade,.fxPlate{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;box-shadow:none}
+#mixBackground{isolation:isolate;z-index:-3}
+#mixGradient{scale:1.08}
+#mixShade{background:#000;opacity:0;z-index:0}
+#options .artPreview{width:100%;height:126px;border-radius:16px;margin:12px auto;object-fit:cover}
+#focusStage.softInk #verse{text-shadow:0 2px .22em #05040cb8}
+#focusStage.colorSurface #verse{color:white}
+#focusStage.stillText #verse{animation:none!important;transform:none!important;scale:1!important;rotate:none!important;translate:none!important}
+#focusStage.stillBG:before,#focusStage.stillBG:after{animation-play-state:paused!important}
+#options .mixRow>select{flex:1}
+#options #prefBody .prefGroup .mixRow label>input[type=range]{width:62%}

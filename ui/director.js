@@ -61,7 +61,7 @@ window.Director=(()=>{
    }
   }
   if(words.length)word=SelaTiming.locate(words,timecode+Studio.config.wordShift)
-  const audio=needs()?Templates.levels():null
+  const audio=needs()||($('options').open&&Experience.tab==='art')?Templates.levels():null
   const edge=!!(audio?.active&&!audio.silent&&(audio.onset||audio.pulse>.91))
   if(edge&&!beatWas)beat++
   beatWas=edge

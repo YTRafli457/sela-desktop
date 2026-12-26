@@ -23,6 +23,7 @@ const TemplateStore=(()=>{
 window.Templates=(()=>{
  const t=Experience.t,out=Experience.out,R=TemplateRender
  const canvas=$('templateStage'),render=R.create(canvas),storageKey='sela.viz.playback.v1'
+ const logo=new Image();logo.src='mark.svg'
  const prefs={mode:'hybrid',mix:false,defaultId:'',random:false}
  if(!out)try{
   const v=JSON.parse(localStorage.getItem(storageKey))
@@ -52,7 +53,7 @@ window.Templates=(()=>{
   rev++;lastPaint=-Infinity;render.clear()
  }
  async function load(id,remember=false){
-  const before=serial,doc=await TemplateStore.get(id)
+  const before=serial,doc=Patterns.scene(id)||await TemplateStore.get(id)
   if(!doc)throw Error('storage')
   if(serial===before)await use(doc,id,remember)
  }
@@ -63,7 +64,7 @@ window.Templates=(()=>{
  function policy(){
   const o=Studio.config,p=Experience.prefs
   return {quality:o.quality,heavy:o.heavy,calm:FocusView.settings.reduce||reduced.matches||o.reduce||o.safe,
-   noCamera:o.safe||o.noCamera,noFlash:o.safe||o.noFlash,speed:p.speed,intensity:p.intensity,
+   noCamera:o.safe||o.noCamera,noFlash:o.safe||o.noFlash,speed:p.speed,intensity:Math.min(p.intensity,window.Director?.opt.limit??1),shake:window.Director?.opt.shake??1,
    sensitivity:p.sensitivity,bass:p.bass,fps:o.fps,react:o.react}
  }
  function levels(){
@@ -115,7 +116,7 @@ window.Templates=(()=>{
  function only(){return prefs.mode==='only'||prefs.mode==='fallback'||lyricKind!=='lyrics'}
  function resize(c,w,h,quality){
   const max=({Low:600,Balanced:1100,High:1440,Ultra:1920})[quality]||1120
-  const f=Math.min(max/Math.max(1,w,h),devicePixelRatio||1)
+  const f=Math.min(max/Math.max(1,w,h),devicePixelRatio||1)*(window.Director?.opt.res||1)
   w=Math.max(1,Math.round(w*f));h=Math.max(1,Math.round(h*f))
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
  }
@@ -144,7 +145,7 @@ window.Templates=(()=>{
   const complexity=active?.doc.layers.length||0
   const interval=1000/(o.calm?15:Math.min(o.fps,o.quality==='Low'?24:complexity>20?30:60))
   if(now-lastPaint<interval-1&&!preview)return
-  const opts={...o,cover:artwork(),title:$('song').textContent,length:duration}
+  const opts={...o,logo:logo.naturalWidth?logo:null,lyrics:lyricKind==='lyrics'?rows[SelaTiming.locate(rows,lyricTime())]?.[1]:'',cover:artwork(),title:$('song').textContent,length:duration}
   const a=levels()
   if(show&&now-lastPaint>=interval-1&&(!preview||Displays.projecting)&&(running||now-lastPaint>300||time!==lastPosition)){
    lastPosition=time

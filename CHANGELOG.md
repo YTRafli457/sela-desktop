@@ -1,3 +1,12 @@
+# SELA Lyrics 0.5.3 Beta 1 · Pengembangan
+
+- Perbaikan area klik saat masuk layar penuh. Pilihan jendela, maksimal, layar penuh atau ingat kondisi terakhir.
+- Smart Mix berbasis centang, bobot, item tersembunyi, pengaturan waktu, interval dan pergantian manual.
+- Analisis spektrum bersama untuk gradasi dan filter. Kontrol gerak teks dan latar terpisah. Preset mix lokal dan per lagu.
+- 13 template bawaan termasuk Gentle. Pengaturan geometri spektrum, pemetaan zoom dan tambahan layer lirik serta logo.
+- Preset dan editor di cabang ini bersifat beta. Pengujian perangkat Windows 10 22H2, Windows 11, output audio sebenarnya serta banyak monitor fisik masih diperlukan.
+- Pembaca VIZ mempertahankan batas format sebelumnya. Beberapa filter merupakan pendekatan grafis. Dukungan untuk semua target, semua layer dan semua transisi belum lengkap.
+
 # SELA 0.5.2 Beta V1 · Pratinjau pengembangan
 
 - Tambah Template, konversi VIZ v10, editor langsung, koleksi lokal dan ekspor [SELA v1](docs/templates.md).

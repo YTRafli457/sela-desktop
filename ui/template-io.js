@@ -119,7 +119,7 @@ const TemplateIO=(()=>{
    return c.toDataURL(mime,.94)
   }finally{bitmap.close()}
  }
- const kinds=['spectrum','wave','particles','image','cover','fill','text','group','mirror','motion','rgb','blur']
+ const kinds=['spectrum','wave','particles','image','cover','fill','text','group','mirror','motion','rgb','blur','logo','lyrics']
  const blends=['source-over','lighter','multiply','screen','overlay','difference']
  const num=(v,d=0,low=0,hi=1)=>Number.isFinite(+v)?Math.max(low,Math.min(hi,+v)):d
  const str=(s,n=72)=>typeof s==='string'?s.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,n):''
@@ -131,7 +131,7 @@ const TemplateIO=(()=>{
    if(o[key]!==undefined)guard(Number.isInteger(o[key])&&o[key]>=(key==='group'?0:-1)&&o[key]<24,'link')
   }
   if(o.asset)guard(assetId(o.asset),'path')
-  return {kind,name:str(o.name,60),visible:o.visible!==false,group:Math.floor(num(o.group,0,0,23)),source:Math.floor(num(o.source,-1,-1,23)),mask:Math.floor(num(o.mask,-1,-1,23)),
+  return {kind,locked:!!o.locked,shape:["double","inner","outer","vertical","mirror","quad","polygon","spiral","dual","radial","tunnel","particles","neon","horizontal","oscilloscope"].includes(o.shape)?o.shape:"standard",drive:["energy","mid","treble","beat","sub"].includes(o.drive)?o.drive:"bass",name:str(o.name,60),visible:o.visible!==false,group:Math.floor(num(o.group,0,0,23)),source:Math.floor(num(o.source,-1,-1,23)),mask:Math.floor(num(o.mask,-1,-1,23)),
    asset:assetId(o.asset)?o.asset:'',text:str(o.text,160)||'{TimeCurrent}',size:num(o.size,44,8,220),
    x:num(o.x,.5,-2,3),y:num(o.y,.5,-2,3),ax:num(o.ax,.5),ay:num(o.ay,.5),
    sx:num(o.sx,1,-5,5),sy:num(o.sy,1,-5,5),rotate:num(o.rotate,0,-360,360),opacity:num(o.opacity,1),

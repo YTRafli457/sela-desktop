@@ -119,6 +119,7 @@ window.MixUI=(()=>{
   field(b,'FPS',c,'fps',[15,60,5],()=>{Studio.changed?.();D.save(false)})
   field(b,t('Resolution','Resolusi'),o,'res',[.4,1,.05])
   field(b,t('Adjust filter limit','Sesuaikan batas filter'),o,'auto')
+  field(b,t('Gradient transition','Transisi gradasi'),o,'transition',{fade:'Fade',instant:t('Instant','Langsung')})
   field(b,t('Audio gain','Penguatan audio'),o,'gain',[.1,3,.05])
   field(b,'Smoothing',o,'smooth',[0,1,.05])
  }

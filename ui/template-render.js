@@ -57,22 +57,24 @@ const TemplateRender=(()=>{
     if(id===0){g.fillStyle=doc.background;g.fillRect(0,0,w,h)}
     for(const l of groups.get(id)||[]){
      if(!l.visible||l.opacity<=0)continue
-     const src=l.source>=0?render(l.source):l.kind==='cover'?opt.cover:images.get(l.asset)
+     const src=l.source>=0?render(l.source):l.kind==='cover'?opt.cover:l.kind==='logo'?opt.logo:images.get(l.asset)
      const mask=l.mask>=0?render(l.mask):null
      let sx=l.sx+Math.min(1,progress*l.revealX),sy=l.sy+Math.min(1,progress*l.revealY)
      if(Math.abs(sx)<.001||Math.abs(sy)<.001)continue
-     const z=1+motion*l.zoom*bass*(soft?.65:1),clock=now*l.speed*(opt.speed??1)
+     const range={mid:[210,2100],treble:[2100,11000],sub:[22,68]}[l.drive]
+     const drive=range&&a.active&&typeof Reactive!=='undefined'?Reactive.band(a,...range):l.drive==='energy'?energy:l.drive==='beat'?pulse:bass
+     const z=1+motion*l.zoom*drive*(soft?.65:1),clock=now*l.speed*(opt.speed??1)
      let bw=w*Math.abs(sx),bh=h*Math.abs(sy)
      if(l.form==='circle'||l.form==='orb'){bw=unit*Math.abs(sx);bh=unit*Math.abs(sy)}
      const small=Math.min(bw,bh)
-     const jig=opt.noCamera===false?l.shake*motion*unit*.08:0
+     const jig=opt.noCamera===false?l.shake*motion*unit*.08*(opt.shake??1):0
      g.save()
      g.translate(w*(l.x+l.driftX*progress)+Math.sin(clock*7)*jig,h*(l.y+l.driftY*progress)+Math.cos(clock*5)*jig)
      g.rotate((l.rotate+clock*l.spin+motion*l.beat*pulse*5)*Math.PI/180)
      g.scale(Math.sign(sx)*z,Math.sign(sy)*z)
      g.translate((.5-l.ax)*bw,(.5-l.ay)*bh)
      g.globalAlpha=l.opacity;g.globalCompositeOperation=l.blend
-     if(fancy&&l.glow){g.shadowColor=l.color;g.shadowBlur=l.glow*unit/540}
+     if(fancy&&(l.glow||l.shape==='neon')){g.shadowColor=l.color;g.shadowBlur=(l.shape==='neon'?12+drive*9:l.glow)*unit/540}
      const angle=l.angle*Math.PI/180,dx=Math.cos(angle)*bw*.5,dy=Math.sin(angle)*bh*.5
      const grad=g.createLinearGradient(-dx,-dy,dx,dy)
      grad.addColorStop(0,l.color);grad.addColorStop(1,l.end)
@@ -91,9 +93,9 @@ const TemplateRender=(()=>{
        r.addColorStop(0,l.color);r.addColorStop(1,l.end+'00');g.fillStyle=r
       }
       g.fillRect(-bw/2,-bh/2,bw,bh)
-     }else if(l.kind==='text'){
+     }else if(l.kind==='text'||l.kind==='lyrics'){
       const seconds=Math.max(0,Math.floor(t))
-      const label=l.text.replaceAll('{TimeCurrent}',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')).replaceAll('{Title}',()=>opt.title||'SELA')
+      const label=l.kind==='lyrics'?(opt.lyrics||''):l.text.replaceAll('{TimeCurrent}',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')).replaceAll('{Title}',()=>opt.title||'SELA')
       g.font='700 '+Math.max(6,l.size*unit/970*Math.abs(sy)*2)+'px "Space Grotesk",sans-serif'
       g.textAlign='center';g.textBaseline='middle'
       g.fillText(label,0,(l.ay-.5)*bh,bw)
@@ -116,8 +118,16 @@ const TemplateRender=(()=>{
        prev.values[i]=smooth*prev.values[i]+(1-smooth)*delayed[i]
        const value=(l.floor+prev.values[i]*l.height*(calm?.32:1))*small
        const rad=(i/n*(1-l.gap)-.25)*tau,co=Math.cos(rad),si=Math.sin(rad)
-       const x=ring?co*l.radius*small:(u-.5)*bw,y=ring?si*l.radius*small:0
-       const px=x+(ring?co*value:0),py=y+(ring?si:-1)*value
+       const shape=l.shape
+       const radius=small*(shape==='polygon'?l.radius*Math.cos(tau/12)/Math.cos((rad+tau*2)%(tau/6)-tau/12):shape==='spiral'?.06+.33*u:shape==='radial'?0:l.radius)
+       const inner=shape==='inner'?-1:1
+       let x=ring?co*radius:(u-.5)*bw,y=ring?si*radius:0
+       let px=x+(ring?co*inner*value:0),py=y+(ring?si*inner:-1)*value
+       if(shape==='vertical'){x=0;y=(u-.5)*bh;px=value;py=y}
+       if(shape==='quad'){const ax=Math.abs(co)>Math.abs(si);x=co*radius/Math.max(Math.abs(co),Math.abs(si));y=si*radius/Math.max(Math.abs(co),Math.abs(si));px=x+(ax?Math.sign(co)*value:0);py=y+(ax?0:Math.sign(si)*value)}
+       if(shape==='double'||shape==='mirror'||shape==='dual'){g.moveTo(x,y);g.lineTo(2*x-px,2*y-py)}
+       if(shape==='tunnel')for(let j=1;j<4;j++){const q=(j+1)*.24;g.moveTo(x*q,y*q);g.lineTo(px*q,py*q)}
+       if(shape==='particles'){g.moveTo(px+g.lineWidth,py);g.arc(px,py,g.lineWidth,0,tau);continue}
        if(line){if(i)g.lineTo(px,py);else g.moveTo(px,py)}
        else if(l.style==='dots'){g.moveTo(px+g.lineWidth,py);g.arc(px,py,g.lineWidth,0,tau)}
        else{g.moveTo(x,y);g.lineTo(px,py)}
@@ -149,7 +159,7 @@ const TemplateRender=(()=>{
       if(mask){
        const m=buffer('mask');m.save();m.drawImage(src,0,0,w,h);m.globalCompositeOperation='destination-in';m.drawImage(mask,0,0,w,h);m.restore();tex=m.canvas
       }
-      const image=l.kind==='image'||l.kind==='cover'
+      const image=l.kind==='image'||l.kind==='cover'||l.kind==='logo'
       if((image||l.kind==='group')&&(l.color!=='#ffffff'||l.tint)){
        const tc=buffer('color')
        tc.save();tc.drawImage(tex,0,0,w,h);tc.globalCompositeOperation='multiply'

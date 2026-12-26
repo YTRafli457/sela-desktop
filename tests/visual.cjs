@@ -92,3 +92,4 @@ console.log('OK: 44 backgrounds, legacy migration, invalid input and independent
 
 require('./template-format.cjs')
 require('./mix.cjs')
+require('./art.cjs')

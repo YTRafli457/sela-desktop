@@ -20,7 +20,7 @@
  }
  const labels=()=>({spectrum:t('Spectrum','Spektrum'),wave:t('Waveform','Gelombang'),particles:t('Particles','Partikel'),
   image:t('Image','Gambar'),cover:t('Album cover','Sampul album'),fill:t('Gradient','Gradasi'),text:t('Text','Teks'),
-  group:t('Composition','Komposisi'),mirror:t('Mirror','Cermin'),motion:'Motion blur',rgb:'RGB',blur:'Blur'})
+  logo:'SELA Lyrics',lyrics:t('Lyrics','Lirik'),group:t('Composition','Komposisi'),mirror:t('Mirror','Cermin'),motion:'Motion blur',rgb:'RGB',blur:'Blur'})
  const make=()=>({doc:IO.clean({schema:'sela.visualizer',version:1,name:t('New template','Template baru'),background:'#0e0b1c',
   layers:[IO.layer('fill',{form:'orb',sx:1.65,sy:1.65,color:'#6739d1',end:'#210931',opacity:.82,zoom:.2}),
    IO.layer('particles',{color:'#f995ff',end:'#c3c6ff',trail:1.4,count:155,life:14}),
@@ -85,6 +85,10 @@
   const block=add(content,'div','','vt-block')
   if(T.name)add(block,'strong',t('Active · ','Aktif · ')+T.name)
   playback(block)
+  const library=add(content,'details','','vt-block')
+  add(library,'summary',t('Built-in templates','Template bawaan')+' · '+Object.keys(Patterns.names).length)
+  const built=row(library)
+  for(const [id,name] of Object.entries(Patterns.names))button(built,name,()=>work({doc:Patterns.scene(id),pattern:id}))
   const head=row(content,'vt-section')
   add(head,'h3',t('My Templates','Template Saya'),'vt-grow')
   const q=add(head,'input');q.type='search';q.placeholder=t('Search','Cari');q.value=search
@@ -217,7 +221,7 @@
  async function activate(entry){
   const {doc,meta}=entry
   if(T.prefs.mode==='off')T.configure({mode:'hybrid'})
-  await T.use(doc,meta?.id);Director.linked(meta?.id)
+  await T.use(doc,meta?.id);Director.linked(meta?.id||entry.pattern)
   if(meta)await S.put({...meta,used:Date.now()})
   if(!FocusView.enabled&&!Immersive.active)FocusView.show()
   dialog.close();if($('options').open)$('options').close()
@@ -339,7 +343,7 @@
   add(layers,'strong',t('Layers','Lapisan'),'vt-grow')
   if(groups.size>1)select(layers,t('Composition','Komposisi'),Object.fromEntries([...groups.keys()].map(i=>[i,t('Group ','Grup ')+i])),l.group,
    v=>{sel=d.layers.findIndex(x=>x.group===+v);draw()})
-  const kinds=Object.fromEntries(Object.entries(names).slice(0,7))
+  const kinds=Object.fromEntries(Object.entries(names).slice(0,9))
   // Only list compositions that can be linked here without creating a cycle.
   const targets=[...groups.keys()].filter(source=>{
    try{IO.graph([...d.layers,IO.layer('group',{group:l.group,source})]);return true}catch{return false}
@@ -352,7 +356,7 @@
    if(k.startsWith('link')){
     options.source=Number(k.slice(4));options.color='#ffffff';k='group'
    }
-   if(k==='cover')Object.assign(options,{color:'#ffffff',sx:.45,sy:.45})
+   if(k==='cover'||k==='logo')Object.assign(options,{color:'#ffffff',sx:.45,sy:.45})
    if(k==='wave')Object.assign(options,{style:'line',count:256,height:.42})
    if(k==='text')options.text='{Title}'
    checkpoint()
@@ -389,7 +393,7 @@
   button(layers,t('+ Layer','+ Lapisan'),()=>kind.value==='image'?imagePicker(false):insert(kind.value)).id='vtLayer'
   const layerList=add(main,'div','','vt-list')
   function move(i,j){
-   if(i===j||!d.layers[i]||d.layers[i].group!==d.layers[j]?.group)return
+   if(i===j||d.layers[i]?.locked||d.layers[j]?.locked||!d.layers[i]||d.layers[i].group!==d.layers[j]?.group)return
    checkpoint()
    d.layers.splice(j,0,d.layers.splice(i,1)[0]);sel=j;draw()
   }
@@ -398,7 +402,7 @@
   for(const [pos,obj] of members.entries()){
    const i=d.layers.indexOf(obj)
    const line=row(layerList,i===sel?'selected':'')
-   line.draggable=true
+   line.draggable=!obj.locked
    line.ondragstart=e=>{drag=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'}
    line.ondragover=e=>e.preventDefault()
    line.ondrop=e=>{e.preventDefault();if(drag>=0)move(drag,i)}
@@ -411,6 +415,9 @@
   layerList.scrollTop=Math.max(0,members.indexOf(l)*34-40)
   const head=row(p)
   add(head,'strong',names[l.kind],'vt-grow')
+  button(head,l.locked?t('Unlock','Buka kunci'):t('Lock','Kunci'),()=>{checkpoint();l.locked=!l.locked;draw()})
+  if(l.locked)return
+  button(head,t('Duplicate','Gandakan'),()=>{if(d.layers.length>=96)throw Error('limit');checkpoint();d.layers.splice(sel+1,0,IO.layer(l.kind,l));sel++;draw()})
   button(head,t('Remove','Hapus'),()=>{
    const next=d.layers.filter(x=>x!==l)
    const safeDoc=IO.clean({...d,layers:next});checkpoint();d.layers=next;sel=Math.min(sel,d.layers.length-1);d.assets=safeDoc.assets;draw()
@@ -421,6 +428,7 @@
     v=>{checkpoint();l.source=+v;draw()})
    button(p,t('Edit source','Edit sumber'),()=>{sel=d.layers.findIndex(x=>x.group===l.source);draw()})
   }
+  if(l.kind==='lyrics')range(t('Size','Ukuran'),'size',8,220,1)
   if(l.kind==='text'){
    field(p,t('Text','Teks'),l,'text','text')
    range(t('Size','Ukuran'),'size',8,220,1)
@@ -439,6 +447,10 @@
    if(l.kind==='fill')shapes.orb=t('Halo','Pijar')
    if(!shapes[l.form]&&!spectrum&&!wave)l.form='rect'
    pick(p,t('Shape','Bentuk'),'form',shapes,true)
+  }
+  if(spectrum||wave){
+   const variants=wave?{standard:'Waveform',dual:'Dual waveform',oscilloscope:'Oscilloscope'}:{standard:t('Original','Asli'),double:'Double circular',inner:'Inner',outer:'Outer',vertical:'Vertical',horizontal:'Horizontal',mirror:'Mirror',quad:'Quad',radial:'Radial',polygon:'Polygon',spiral:'Spiral',particles:'Particle',tunnel:'Tunnel',neon:'Neon'}
+   select(p,t('Geometry','Geometri'),variants,l.shape,v=>{checkpoint();l.shape=v;l.form=['vertical','horizontal','mirror','dual','oscilloscope'].includes(v)||wave?'linear':'circle';draw()})
   }
   if(spectrum||wave||particle){
    if(spectrum)pick(p,t('Style','Gaya'),'style',{bars:t('Bars','Batang'),line:t('Line','Garis'),dots:t('Dots','Titik')})
@@ -486,7 +498,9 @@
   if(!particle)range(t('Glow','Pijar'),'glow',0,36,1)
   range('Blur','blur',0,18,.5)
   add(p,'h4',t('Animation','Animasi'))
-  range('Bass zoom','zoom',0,1)
+  for(const k of ['ax','ay'])range('Anchor '+k[1].toUpperCase(),k,0,1)
+  pick(p,t('Zoom signal','Sinyal zoom'),'drive',{bass:'Bass',mid:'Mid',sub:'Sub-bass',treble:'Treble',energy:t('Energy','Energi'),beat:'Beat'})
+  range('Zoom','zoom',0,1)
   range(t('Beat accent','Aksen beat'),'beat',0,2)
   range(t('Spin °/s','Putar °/d'),'spin',-180,180,1)
   range(t('Speed','Kecepatan'),'speed',0,6,.05)
@@ -496,6 +510,7 @@
   field(p,t('Fade color','Warna transisi'),d,'fadeColor','color')
   for(const k of ['fadeIn','fadeOut'])field(p,k==='fadeIn'?t('Fade in','Masuk'):t('Fade out','Keluar'),d,k,'range',0,30,.1)
   field(p,t('Author','Pembuat'),d,'author','text')
+  field(p,t('Description','Deskripsi'),d.meta,'note','text')
   report(p,d,temp.report)
  }
  T.open=safe(async()=>{

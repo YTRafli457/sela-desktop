@@ -213,7 +213,7 @@ window.FocusView=(()=>{
    const elapsed=t+o.wordShift-seq[k][0],span=Math.max(.04,(seq[k+1]?.[0]??until)-seq[k][0])
    const x=calm?1:Math.min(1,elapsed/Math.min(.22,span*.55))
    const tail=(1-x)**3
-   const kick=stage.dataset.typeMotion==='electric'&&!calm&&!Studio.config.noCamera?Math.sin(elapsed*72)*tail*Experience.prefs.intensity:0
+   const kick=stage.dataset.typeMotion==='electric'&&!calm&&!Studio.config.noCamera?Math.sin(elapsed*72)*tail*Experience.prefs.intensity*(window.Director?.opt.shake??1):0
    hot.style.transform=kick?'translate('+kick*.05+'em,'+kick*.11+'em) rotate('+kick*3+'deg) scale('+(1+.28*tail)+')':which==='solo'?'translateY('+tail*.13+'em) scale('+(1-.13*tail)+')':'translateY('+tail*.08+'em)'
    hot.style.opacity=1-.53*tail
    if(which==='marker')hot.style.setProperty('--wipe',1-.055*tail)
