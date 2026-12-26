@@ -1,4 +1,4 @@
-# SELA Lyrics 0.5.3 Beta 1 · Pengembangan
+# SELA Lyrics 0.5.3 Beta
 
 - Kursor dan kontrol bisa muncul lagi saat Spotify terdeteksi dalam Pure Immersive. Pesan status lirik tetap terlihat jika tidak ada visualizer yang aktif.
 - Panel visual di sisi kanan menampilkan perubahan langsung di area lirik. Pada jendela sempit, panel berada di bawah.
@@ -24,7 +24,7 @@
 - Pengaturan baru dengan navigasi samping, bahasa Indonesia dan Inggris, halaman Tentang SELA dan dukungan melalui Trakteer.
 - Centang monitor untuk menampilkan atau membagi lirik melalui Windows Extend. Uji otomatis memakai tiga jendela simulasi. Monitor fisik masih perlu diuji.
 - SELA mengikuti sesi media Windows dan mencari lirik melalui LRCLIB secara otomatis. File .lrc yang dipilih mendapat prioritas. Lihat [privasi dan verifikasi](SIGNING.md).
-- [Build Windows x64](https://github.com/YTRafli457/sela-desktop/actions/runs/51867652557) memakai nama SELA Preview dan terpasang terpisah dari 0.5.0. Installer belum ditandatangani secara digital.
+- [Build Windows x64](https://github.com/YTRafli457/SELA-Lyrics/actions/runs/51867652557) memakai nama SELA Preview dan terpasang terpisah dari 0.5.0. Installer belum ditandatangani secara digital.
 
 # SELA 0.5.0 Beta
 - Studio visual baru dengan empat palet, font lokal dan pratinjau yang menyesuaikan ukuran panel.
