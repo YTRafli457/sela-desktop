@@ -76,9 +76,30 @@ const TemplateIO=(()=>{
   }
   return root
  }
- // Check dimensions before invoking an image decoder. Allow only single-frame PNG or JPEG.
+ // Check dimensions before invoking an image decoder. Allow PNG, JPEG and single-frame WebP.
  function dimensions(a){
   const v=new DataView(a.buffer,a.byteOffset,a.byteLength)
+  if(a.length>=26&&v.getUint32(0)===0x52494646&&v.getUint32(8)===0x57454250){
+   guard(v.getUint32(4,true)===a.length-8,'image')
+   let width=0,height=0,ref=null,index=12
+   while(index+8<=a.length){
+    const type=v.getUint32(index),size=v.getUint32(index+4,true),p=index+8
+    guard(size>0&&p+size<=a.length&&type!==0x414e494d&&type!==0x414e4d46,'image')
+    if(type===0x56503858){
+     guard(!ref&&size===10&&index===12&&(a[p]&2)===0,'image')
+     ref=[1+(v.getUint32(p+3,true)>>>8),1+(v.getUint32(p+6,true)>>>8)]
+    }else if(type===0x5650384c){
+     guard(!width&&size>=5&&a[p]===47,'image')
+     const bits=v.getUint32(p+1,true);width=(bits&16383)+1;height=((bits>>>14)&16383)+1
+    }else if(type===0x56503820){
+     guard(!width&&size>=10&&a[p+3]===157&&a[p+4]===1&&a[p+5]===42,'image')
+     width=v.getUint16(p+6,true)&16383;height=v.getUint16(p+8,true)&16383
+    }
+    index=p+size+(size&1)
+   }
+   guard(index===a.length&&width&&height&&(!ref||ref[0]===width&&ref[1]===height),'image')
+   return [width,height,'image/webp']
+  }
   if(a.length>32&&v.getUint32(0)===0x89504e47&&v.getUint32(4)===0x0d0a1a0a&&v.getUint32(12)===0x49484452){
    for(let p=8;p+12<=a.length;){
     const tag=v.getUint32(p+4)
@@ -306,7 +327,7 @@ const TemplateIO=(()=>{
    onProgress(.2+.7*i/ids.length)
    if(native){
     const a=doc.assets[id]
-    guard(a.length<=12*MiB+32&&/^data:image\/(png|jpeg);base64,[a-z0-9+/=]+$/i.test(a),'image')
+    guard(a.length<=12*MiB+32&&/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(a),'image')
     const data=Uint8Array.from(atob(a.slice(a.indexOf(',')+1)),c=>c.charCodeAt(0))
     guard(a.startsWith('data:'+dimensions(data)[2]+';base64,'),'image')
     doc.assets[id]=await image(data,budget,true)

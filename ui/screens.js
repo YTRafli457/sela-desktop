@@ -5,7 +5,7 @@ window.Displays=(()=>{
  const targets=new Set(),keyName='sela.displays.v1'
  let config={layout:'normal',include:true,order:0,bezel:0,screens:{}},snapshotRows=null,dirty=true,lastSettings='',suspended=false
  try{const data=JSON.parse(localStorage.getItem(keyName));if(data?.screens)config={...config,...data}}catch{}
- let vizRev=-1
+ let vizRev=-1,sharedTemplate=null
  let assignment={layout:'normal',slot:0,count:1,bezel:0}
  const save=()=>{try{localStorage.setItem(keyName,JSON.stringify(config))}catch{Experience.notice(t('Cannot save display settings.','Pengaturan layar gagal disimpan.'))}dirty=true;send()}
  function arrange(){
@@ -31,7 +31,7 @@ window.Displays=(()=>{
   assign(list.find(s=>s.id===-1))
   if(!targets.size)return
   for(const v of list)if(v.preset){const saved=window.MixPresets?.entries.find(e=>e.id===v.preset);if(saved)v.localMix=MixPresets.valid(saved.value)}
-  const state={list,mix:window.Director?{...Director.snapshot(),frame:Director.frame}:null,viz:window.Templates?.policy(),theme:FocusView.settings,mean:meanCover,title:$('song').textContent,kind:lyricKind,version:generation,settings:Experience.prefs,wordShift:Studio.config.wordShift}
+  const state={list,mix:window.Director?.snapshot(),viz:window.Templates?.policy(),theme:FocusView.settings,mean:meanCover,title:$('song').textContent,kind:lyricKind,version:generation,settings:Experience.prefs,wordShift:Studio.config.wordShift}
   if(window.Templates&&Templates.revision!==vizRev){
    channel.postMessage({type:'template',value:Templates.snapshot()});vizRev=Templates.revision
   }
@@ -40,7 +40,7 @@ window.Displays=(()=>{
    channel.postMessage({type:'scene',state,rows})
    lastSettings=fingerprint;snapshotRows=rows;dirty=false
   }
-  channel.postMessage({type:'time',at:Date.now(),time,running,duration,offset:Number($('offset').value),ad:window.selaAd})
+  channel.postMessage({type:'time',frame:window.Director?.frame,clock:window.StageArt?.clock,at:Date.now(),time,running,duration,offset:Number($('offset').value),ad:window.selaAd})
  }
  function refreshPanel(){
   if($('options').open&&Experience.tab==='screens')Experience.show('screens')
@@ -56,13 +56,22 @@ window.Displays=(()=>{
    flag.textContent='SELA · '+String(id+1);flag.hidden=false
    clearTimeout(window.labelTimer);window.labelTimer=setTimeout(()=>flag.hidden=true,3500)
   }
-  if(data.type==='template')window.Templates?.receive(data.value)
+  if(data.type==='template'){sharedTemplate=data.value;if(!assignment.localMix)window.Templates?.receive(data.value)}
   if(data.type==='vizFrame')window.Templates?.receiveAudio(data.frame)
   if(data.type==='scene'){
    const s=data.state,view=s.list.find(v=>v.id===id)
    if(!view)return
+   const prev=assignment.localMix
    assign(view)
-   window.templateOverride=!!view.theme;window.Templates?.receivePolicy(s.viz)
+   if(prev&&!view.localMix&&sharedTemplate)window.Templates?.receive(sharedTemplate)
+   if(view.localMix&&window.Templates){
+    Templates.configure({mode:view.localMix.play})
+    if(view.localMix.cfg.templates.order==='off'&&(!prev||prev.active!==view.localMix.active)){
+     if(view.localMix.active)Templates.load(view.localMix.active).catch(()=>Templates.use(null))
+     else Templates.use(null)
+    }
+   }
+   window.templateOverride=!view.localMix&&!!view.theme;window.Templates?.receivePolicy(s.viz)
    window.outputFont=view.face||''
    Object.assign(Experience.prefs,s.settings)
    Experience.labels()
@@ -73,13 +82,14 @@ window.Displays=(()=>{
     Experience.prefs.fonts=m.fonts
     if(!view.face)window.outputFont=''
    }
-   window.Director?.receive(view.localMix||s.mix,view.localMix||view.theme||view.look||view.face)
+   window.Director?.receive(view.localMix||s.mix,view.localMix||view.theme||view.look||view.face,!!view.localMix)
    Studio.config.wordShift=s.wordShift
    meanCover=s.mean;$('song').textContent=s.title;generation=s.version
    lyricKind=s.kind;rows=data.rows;FocusView.refresh()
    document.body.classList.remove('blankOutput')
   }
   if(data.type==='time'){
+   window.Director?.follow(data.frame,data.clock)
    time=Math.max(0,data.time+(data.running?(Date.now()-data.at)/1000:0)+(assignment.delay||0))
    duration=data.duration;running=data.running;last=performance.now()
    $('offset').value=String(data.offset);window.selaAd=!!data.ad

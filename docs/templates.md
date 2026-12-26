@@ -1,6 +1,6 @@
 # SELA Visualizer Templates
 
-Panduan 0.5.2 Beta untuk Windows x64. Lihat [contoh Aurora](aurora.sela) untuk spektrum linear dan [contoh Orbit](orbit.sela) untuk cincin, sampul album dan komposisi bertingkat. Keduanya dibuat untuk SELA tanpa rekaman dan tanpa aset pihak ketiga.
+Panduan 0.5.3 Beta 1 untuk Windows x64. Lihat [contoh Aurora](aurora.sela) untuk spektrum linear dan [contoh Orbit](orbit.sela) untuk cincin, sampul album dan komposisi bertingkat. Keduanya dibuat untuk SELA tanpa rekaman dan tanpa aset pihak ketiga.
 
 ## Mulai dari file atau buat sendiri
 
@@ -79,3 +79,10 @@ Definisi nilai bawaan dan rentang lengkap ada di [template-io.js](../ui/template
 ## Pengujian
 
 Jalankan `node tests/visual.cjs` untuk pengujian format dan `node tests/browser.cjs` dengan Edge dan Playwright untuk alur antarmuka. Gunakan `cargo test --release --manifest-path src-tauri/Cargo.toml` untuk analisis sinyal. Uji fisik yang masih dibutuhkan mencakup Windows 10 dan 11 x64, perubahan perangkat audio, pemutar eksternal, instalasi di atas versi sebelumnya, beberapa monitor HDMI dan performa jangka panjang. Jangan mengunggah file atau tangkapan layar pengguna ke alur CI.
+## Editor di 0.5.3 Beta 1
+
+Pilih lapisan lalu seret pratinjau untuk menggeser posisi. Pegangan panah mengatur skala. Kisi membagi kanvas menjadi 20 bagian. Lekatkan membulatkan gerakan ke kisi. Lapisan yang dikunci harus dibuka sebelum diedit. Saat mengedit grup, koordinat mengacu pada kanvas grup.
+
+Format native v1 tetap menerima dokumen lama. Lapisan memiliki opsi tambahan `shape` untuk geometri, `drive` untuk pemetaan zoom, dan `locked` untuk penguncian editor. Jenis `lyrics` mengambil baris aktif saat pemutaran. Jenis `logo` memakai logo lokal. Berkas berisi jenis baru memerlukan pembaca 0.5.3 atau lebih baru. Aset PNG, JPEG dan WebP satu frame divalidasi sebelum didekode. GIF animasi tidak didukung.
+
+Preset mix disimpan terpisah dari dokumen template. Ekspor preset mempertahankan ID template lokal. Ekspor juga dokumen `.sela` jika ingin membagikan komposisi beserta aset yang boleh dibagikan.

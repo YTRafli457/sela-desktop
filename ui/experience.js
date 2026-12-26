@@ -132,7 +132,7 @@ const Experience=(()=>{
   body.classList.toggle('staticLogo',!p.living)
   body.classList.toggle('pure',p.pure)
   $('pure').checked=p.pure;$('vocal').checked=p.vocal
-  $('greetTitle').textContent=t('Welcome to SELA.','Selamat datang di SELA.')
+  $('greetTitle').textContent=t('Welcome to SELA Lyrics.','Selamat datang di SELA Lyrics.')
   $('tagline').textContent=t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.')
   $('waitMusic').textContent=t('Waiting for your music…','Menunggu musik diputar…')
   $('styleSettings').title=t('Settings','Pengaturan')
@@ -227,7 +227,8 @@ const Experience=(()=>{
   activeTheme=fontTheme
   const scene=Design.scene(theme,i,p,seed),type=fontOptions(activeTheme)
   if(out&&window.outputFont)type.face=window.outputFont
-  const face=window.outputFont||window.Director?.picks.fonts||(type.face==='Default'?scene.face:type.face)
+  if(window.Director?.cfg.fonts.hidden.includes(type.face))type.face='Default'
+  const face=(out&&window.outputFont&&!window.Director?.cfg.fonts.hidden.includes(window.outputFont)?window.outputFont:null)||window.Director?.picks.fonts||(type.face==='Default'?scene.face:type.face)
   const stage=$('focusStage')
   stage.dataset.family=scene.family;stage.dataset.motion=scene.motion
   stage.dataset.parity=String(Math.max(i,0)%2)

@@ -4,6 +4,7 @@ window.Director=(()=>{
  const defaults={motion:'both',limit:1,distortion:.6,shake:.6,brightness:1,dim:0,contrast:true,shadow:true,min:1,max:3,auto:true,transition:'fade',res:1,drop:false,gain:1,smooth:.45}
  const read=()=>{try{return JSON.parse(localStorage.getItem(storage))||{}}catch{return {}}}
  let saved=read(),cfg={},opt={},picks={},art={},rev=0,lastToken='',manual=0,previous=-1,beat=0,elapsed=0,prevNow=0,beatWas=false,wordRow=null,words=[],wordEnd,section=0,seq=0,requested,localFrame,remote=null
+ let mirrored=false,remoteSig='',isolated=false
  let seed=saved.seed||Math.random().toString(36).slice(2),engine=M.create(seed)
  const snapshot=()=>({cfg,opt,art,seed})
  const available=(k,a)=>M.clean(a).filter(x=>!cfg[k].hidden.includes(x)&&x!=='random')
@@ -24,6 +25,7 @@ window.Director=(()=>{
  function sync(){
   for(const k of ['effects','backgrounds'])cfg[k].items=focus[k]=available(k,focus[k])
   for(const input of document.querySelectorAll('#looks input'))input.parentElement.hidden=cfg.effects.hidden.includes(input.dataset.look)
+  for(const option of $('faceList').options)option.hidden=cfg.fonts.hidden.includes(option.value)
   $('autoEffects').textContent=t('Clear','Kosongkan')
   focus.theme=focus.backgrounds[0]||'aura'
   rev++
@@ -77,7 +79,7 @@ window.Director=(()=>{
    lastToken=token
    picks=engine.run(cfg,times,cap(),opt.min,opt.max)
    if(out&&remote)picks={...picks,...remote}
-   if(!out&&cfg.templates.order!=='off'&&picks.templates!==requested){
+   if((!out||isolated)&&cfg.templates.order!=='off'&&picks.templates!==requested){
     requested=picks.templates
     const id=requested
     if(id)Templates.load(id).catch(()=>{if(requested===id){Templates.use(null);Experience.notice(t('Selected template unavailable.','Template pilihan tidak tersedia.'))}})
@@ -88,19 +90,29 @@ window.Director=(()=>{
   localFrame=picks
   return picks
  }
- function receive(src,override){
+ function receive(src,override,own=false){
   if(!out||!src)return
-  reset(src)
-  remote=override?null:src.frame
+  isolated=own;mirrored=!override;remote=null;remoteSig=''
+  const fingerprint=JSON.stringify(src)
+  if(fingerprint!==receive.last){reset(src);receive.last=fingerprint}
   if(override){cfg.effects.items=focus.effects;cfg.backgrounds.items=focus.backgrounds}
  }
+ function follow(frame,clock){
+  if(!out||!mirrored||!frame)return
+  const next=JSON.stringify(frame)
+  if(next!==remoteSig){remoteSig=next;remote=frame;lastToken=''}
+  window.StageArt?.align(clock)
+ }
  function linked(id){
-  if(out||cfg.templates.order==='off')return
+  if(out)return
+  if(!id&&cfg.templates.order==='off')return
+  if(id&&(cfg.templates.hidden.includes(id)||M.weight(cfg.templates,id)===0)){Templates.use(null);Experience.notice(t('Restore this template or raise its weight first.','Pulihkan template atau naikkan bobotnya dulu.'));return}
   cfg.templates.items=id?[id]:[]
   cfg.templates.order=id?'fixed':'off'
+  cfg.templates.fixed=id||''
   requested=id
   save()
  }
  sync();save(false);FocusView.refresh()
- return {save,select,receive,update,sync,snapshot,reset,available,cap,linked,get cfg(){return cfg},get opt(){return opt},get art(){return art},get picks(){return picks},get frame(){return localFrame},get audio(){return needs()},next:()=>{manual++;lastToken=''}}
+ return {save,select,receive,follow,update,sync,snapshot,reset,available,cap,linked,get cfg(){return cfg},get opt(){return opt},get art(){return art},get picks(){return picks},get frame(){return localFrame},get audio(){return needs()||($('options').open&&Experience.tab==='art')},next:()=>{manual++;lastToken=''}}
 })()

@@ -37,7 +37,8 @@ window.MixUI=(()=>{
   const title=el(panel,'div','','prefGroup')
   field(title,t('Category','Kategori'),{group:k},'group',names(),v=>{tab=v;query='';onlyFav=false;repaint()})
   field(title,t('Order','Urutan'),c,'order',Object.fromEntries((k==='filters'?Object.keys(orders()):M.orders).map(x=>[x,orders()[x]])),()=>{
-   if(k==='templates'&&c.order==='off')Templates.use(null)
+   if(k==='templates'&&c.order==='off'){Templates.use(null);Templates.configure({defaultId:''})}
+   if(c.order==='weighted')c.anti=false
    save()
   })
   if(c.order==='fixed'&&active.length){
@@ -115,7 +116,7 @@ window.MixUI=(()=>{
   const b=group(p,t('Quality & analysis','Kualitas & analisis'),true)
   field(b,t('Windows output mix','Gabungan audio Windows'),{mix:Templates.prefs.mix},'mix',null,v=>Templates.configure({mix:v}))
   el(b,'p',t('Includes other apps on the default output. Audio stays in memory.','Suara aplikasi lain pada output utama dapat ikut terdeteksi. Audio hanya di memori.'))
-  field(b,t('Quality','Kualitas'),c,'quality',{Low:'Low',Balanced:'Medium',High:'High',Ultra:'Ultra'},()=>{Studio.changed?.();D.save()})
+  field(b,t('Quality','Kualitas'),c,'quality',{Low:t('Low','Rendah'),Balanced:t('Medium','Sedang'),High:t('High','Tinggi'),Ultra:'Ultra',Auto:t('Automatic','Otomatis')},()=>{Studio.changed?.();D.save()})
   field(b,'FPS',c,'fps',[15,60,5],()=>{Studio.changed?.();D.save(false)})
   field(b,t('Resolution','Resolusi'),o,'res',[.4,1,.05])
   field(b,t('Adjust filter limit','Sesuaikan batas filter'),o,'auto')

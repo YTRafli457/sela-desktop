@@ -26,6 +26,7 @@
    IO.layer('particles',{color:'#f995ff',end:'#c3c6ff',trail:1.4,count:155,life:14}),
    IO.layer('spectrum',{count:144,mirror:true,radius:.26,glow:9,zoom:.07,width:2.8,height:.18,angle:55,color:'#ffa0e2',end:'#88efff'}),
    IO.layer('cover',{form:'circle',sx:.47,sy:.47,zoom:.07,color:'#ffffff',end:'#9281ff'})]})})
+ let gridOn=false,snapOn=false
  let status,content,epoch=0,view='home',batch=[],errors=[],temp=null,undo=[],redo=[],sel=0,original
  let search='',sort='recent',full=false,restore=false,editing=false
  const title=()=>t('Visualizer Templates','Template Visualizer')
@@ -316,6 +317,43 @@
   button(tools,'↷',()=>rewind(redo,undo)).id='vtRedo';$('vtRedo').title=t('Redo','Ulangi')
   button(tools,t('Reset','Atur ulang'),()=>{checkpoint();return restoreState({doc:IO.clean(original),sel:0})})
   historyState()
+  const canvas=$('vtPreview'),screen=canvas.parentElement
+  const grid=()=>screen.classList.toggle('vt-grid-on',gridOn)
+  check(tools,t('Grid','Kisi'),gridOn,v=>{gridOn=v;grid()})
+  check(tools,t('Snap','Lekatkan'),snapOn,v=>{snapOn=v;gridOn=v||gridOn;draw()})
+  grid()
+  if(!l.locked){
+   const handle=add(screen,'button','↘','vt-resize')
+   handle.title=t('Drag to resize this layer','Tarik untuk mengubah ukuran lapisan')
+   const locate=()=>{
+    const box=canvas.getBoundingClientRect(),unit=Math.min(box.width,box.height)
+    const sx=l.form==='circle'||l.form==='orb'?unit/box.width:1
+    const sy=l.form==='circle'||l.form==='orb'?unit/box.height:1
+    handle.style.left=SmartMix.limit((l.x+Math.abs(l.sx)*sx*(1-l.ax))*100,4,95)+'%'
+    handle.style.top=SmartMix.limit((l.y+Math.abs(l.sy)*sy*(1-l.ay))*100,6,78)+'%'
+   }
+   const quant=x=>snapOn?Math.round(x*20)/20:Math.round(x*100)/100
+   const drag=(el,resizing)=>{
+    el.style.touchAction='none';el.style.cursor=resizing?'nwse-resize':'move'
+    el.onpointerdown=e=>{
+     if(e.button!==0||full)return
+     const rect=canvas.getBoundingClientRect(),initial={...l}
+     el.setPointerCapture(e.pointerId);checkpoint()
+     el.onpointermove=ev=>{
+      const dx=(ev.clientX-e.clientX)/rect.width,dy=(ev.clientY-e.clientY)/rect.height
+      const adjust=resizing?{sx:dx*2,sy:dy*2}:{x:dx,y:dy}
+      for(const [key,delta] of Object.entries(adjust)){
+       const input=p.querySelector('[data-prop="'+key+'"]')
+       if(input){input.value=quant(initial[key]+delta);l[key]=+input.value;input.nextSibling.value=input.value}
+      }
+      locate()
+     }
+     el.onlostpointercapture=()=>{el.onpointermove=null}
+    }
+   }
+   drag(canvas,false);drag(handle,true);requestAnimationFrame(locate)
+   screen.addEventListener('input',locate);p.addEventListener('input',()=>requestAnimationFrame(locate))
+  }
   function field(parent,label,obj,key,type,min,max,step=.01){
    const wrap=add(parent,'label','','vt-field')
    add(wrap,'span',label)
@@ -364,7 +402,7 @@
    d.layers.splice(i,0,IO.layer(k,options));sel=i;draw()
   }
   function imagePicker(replace){
-   const input=add(dialog,'input');input.type='file';input.hidden=true;input.accept='image/png,image/jpeg'
+   const input=add(dialog,'input');input.type='file';input.hidden=true;input.accept='image/png,image/jpeg,image/webp'
    const n=epoch
    input.onchange=safe(async()=>{
     const file=input.files[0]
@@ -417,6 +455,11 @@
   add(head,'strong',names[l.kind],'vt-grow')
   button(head,l.locked?t('Unlock','Buka kunci'):t('Lock','Kunci'),()=>{checkpoint();l.locked=!l.locked;draw()})
   if(l.locked)return
+  button(head,t('Reset layer','Atur ulang lapisan'),()=>{
+   checkpoint()
+   d.layers[sel]=IO.layer(l.kind,{name:l.name,asset:l.asset,source:l.source,group:l.group,mask:l.mask,text:l.text})
+   draw()
+  })
   button(head,t('Duplicate','Gandakan'),()=>{if(d.layers.length>=96)throw Error('limit');checkpoint();d.layers.splice(sel+1,0,IO.layer(l.kind,l));sel++;draw()})
   button(head,t('Remove','Hapus'),()=>{
    const next=d.layers.filter(x=>x!==l)
@@ -427,6 +470,15 @@
    select(p,t('Source','Sumber'),Object.fromEntries(targets.map(i=>[i,t('Group ','Grup ')+i])),l.source,
     v=>{checkpoint();l.source=+v;draw()})
    button(p,t('Edit source','Edit sumber'),()=>{sel=d.layers.findIndex(x=>x.group===l.source);draw()})
+  }
+  if(l.group===0&&l.source<0&&groups.size<12&&d.layers.length<96){
+   button(p,t('Wrap in group','Buat grup lapisan'),()=>{
+    let index=1
+    while(groups.has(index))index++
+    const layers=d.layers.slice()
+    layers.splice(sel,1,IO.layer('group',{source:index,color:'#ffffff'}),IO.layer(l.kind,{...l,group:index}))
+    IO.graph(layers);checkpoint();d.layers=layers;sel++;draw()
+   })
   }
   if(l.kind==='lyrics')range(t('Size','Ukuran'),'size',8,220,1)
   if(l.kind==='text'){

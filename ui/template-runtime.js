@@ -127,7 +127,7 @@ window.Templates=(()=>{
   const stage=$('focusStage'),visible=show&&!studio
   stage.classList.toggle('usingTemplate',visible);stage.classList.toggle('vizOnly',visible&&only())
   if(canvas.hidden===visible)canvas.hidden=!visible
-  const need=show||preview||studio||window.Director?.audio||FocusView.enabled&&(Experience.scene?.family==='dj'||stage.dataset.theme==='bratBeat')
+  const need=show||preview||studio||Displays.projecting||window.Director?.audio||FocusView.enabled&&(Experience.scene?.family==='dj'||stage.dataset.theme==='bratBeat')
   if(!out){
    if(acceptedCover!==lastCover){lastCover=acceptedCover;rev++}
    if(need&&running&&!window.selaAd&&mode==='win'&&invoke&&prefs.mix&&!fault&&Studio.config.react){
@@ -168,7 +168,11 @@ window.Templates=(()=>{
   }
  }
  let lastSent=0,lastPosition=-1
- if(!out&&prefs.defaultId)load(prefs.defaultId).catch(()=>Experience.notice(t('Cannot open default template','Template bawaan gagal dibuka')))
+ if(!out&&prefs.defaultId)window.addEventListener('load',()=>{
+  const c=window.Director?.cfg.templates
+  if(c&&(c.order!=='off'||c.hidden.includes(prefs.defaultId)||SmartMix.weight(c,prefs.defaultId)===0))return
+  load(prefs.defaultId).catch(()=>Experience.notice(t('Cannot open default template','Template bawaan gagal dibuka')))
+ },{once:true})
  requestAnimationFrame(tick)
  window.addEventListener('pagehide',stop)
  return {prefs,configure,images,levels,load,use,policy,snapshot,receive,only,

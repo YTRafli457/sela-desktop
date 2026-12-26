@@ -12,7 +12,15 @@ const TemplateRender=(()=>{
   if(!a.active||a.silent)return 0
   let p=frac((l.reverse?1-u:u)*l.repeat)
   if(l.mirror)p=1-Math.abs(p*2-1)
-  if(l.kind==='wave')return (a.wave[Math.floor(p*a.wave.length)]||0)*l.gain
+  if(l.kind==='wave'){
+   const i=Math.floor(p*a.wave.length)
+   if(l.shape==='oscilloscope'){
+    let j=1
+    while(j<a.wave.length/2&&!(a.wave[j-1]<=0&&a.wave[j]>0))j++
+    return (a.wave[Math.floor(j+i*.5)]||0)*l.gain
+   }
+   return (a.wave[i]||0)*l.gain
+  }
   const hz=x=>l.linear*(l.low+(l.high-l.low)*x)+(1-l.linear)*Math.max(1,l.low)*(l.high/Math.max(1,l.low))**x
   const index=x=>2*a.fft.length*hz(x)/a.rate
   const bin=index(p),from=Math.floor(bin)

@@ -184,11 +184,15 @@ window.StageArt=(()=>{
    if(lenses.includes(n))props[v.target].push('url(#'+id+')')
    props[v.target].push(styles(n,v,p,time))
    c.hidden=v.target==='lyrics'||v.target==='cover'
-   if(!c.hidden){resize(c);texture(c,n,v,p,time)}
+   if(!c.hidden){
+    resize(c)
+    const signature=c.width+'x'+c.height+'@'+p
+    if(animate&&v.motion!=='static'||c.dataset.cache!==signature){texture(c,n,v,p,time);c.dataset.cache=signature}
+   }
   }
   for(const [target,values] of Object.entries(props))if(nodes[target]&&values.length)nodes[target].style.filter=values.filter(Boolean).join(' ')
  }
- return {filters,gradients:G.names,measure,paint,cleanFilter,defaults,setPreview:c=>{preview=c}}
+ return {filters,gradients:G.names,measure,paint,cleanFilter,defaults,get clock(){return clock},align:n=>{if(Number.isFinite(n))clock=n},setPreview:c=>{preview=c}}
 })()
 
 StageArt.settings=(panel,page,ui)=>{

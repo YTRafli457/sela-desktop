@@ -96,3 +96,6 @@
 #templates .vt-screen canvas{pointer-events:none}
 #templates .vt-panel>select{margin:5px 6px 6px 0}
 #templates .vt-card .vt-thumb:focus-visible{outline-offset:1px}
+#templates .vt-grid-on:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff24 1px,transparent 1px),linear-gradient(90deg,#ffffff24 1px,transparent 1px);background-size:5% 5%;pointer-events:none}
+#templates button.vt-resize{position:absolute;transform:translate(-50%,-50%);background:#171327bb;border:1px solid #eadbff;border-radius:7px;color:white;width:24px;height:24px;min-height:0;padding:0}
+#templates.vt-full .vt-resize,#templates.vt-full .vt-grid-on:after{display:none}
