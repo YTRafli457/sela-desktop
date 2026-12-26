@@ -274,7 +274,7 @@ const Experience=(()=>{
   if(draw&&performance.now()-lastSpectrum>45){
    lastSpectrum=performance.now()
    if(!bars.childElementCount)for(let i=0;i<42;i++)bars.append(document.createElement('i'))
-   for(let i=0;i<42;i++)bars.children[i].style.transform='scaleY('+(.05+p.intensity*a.fft[Math.floor(2**(1+i*.19))]/255)+')'
+   for(let i=0;i<42;i++)bars.children[i].style.transform='scaleY('+(.05+p.intensity*a.fft[Math.floor(2**(1+i*.19)*a.fft.length/1024)]/255)+')'
   }
   stage.dataset.beat=live?'audio':'ambient'
   stage.classList.toggle('accentBeat',p.flash&&!calm&&!Studio.config.noFlash)

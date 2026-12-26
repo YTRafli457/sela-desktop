@@ -228,7 +228,7 @@
   r.paint(doc,temp.images,TemplateRender.demo(20),20,{length:160,quality:'Balanced',noFlash:true});r.clear()
   const meta={star:false,used:0,id:crypto.randomUUID(),...temp.meta,date:Date.now(),name:doc.name,thumb:thumb.toDataURL('image/jpeg',.85),report:temp.report}
   await S.put(meta,doc)
-  if(!T.id||T.id===meta.id)await T.use(doc,meta.id)
+  if(T.id===meta.id)await T.use(doc,meta.id)
   batch=batch.filter(x=>x!==temp.entry)
   if(batch.length){inbox();tell(t('Saved · ','Tersimpan · ')+doc.name)}
   else await home(t('Saved · ','Tersimpan · ')+doc.name)
@@ -276,7 +276,13 @@
  function snapshot(){return {doc:IO.clean(temp.doc),sel}}
  function checkpoint(){
   undo.push(snapshot())
-  if(undo.length>32)undo.shift()
+  // Bound retained replaced images as well as the number of undo steps.
+  let bytes=0
+  const held=new Set()
+  for(let i=undo.length-1;i>=0;i--){
+   for(const [id,src] of Object.entries(undo[i].doc.assets))if(!held.has(id)){held.add(id);bytes+=src.length}
+   if(bytes>40*1048576||undo.length-i>32){undo.splice(0,i+1);break}
+  }
   redo=[]
   historyState()
  }
@@ -298,7 +304,6 @@
   const tools=row(main,'vt-tools')
   const name=add(tools,'input','','vt-grow');name.id='vtName';name.value=d.name;name.maxLength=72
   name.setAttribute('aria-label',t('Template name','Nama template'))
-  name.onfocus=()=>{name.dataset.old=name.value}
   name.onchange=()=>{checkpoint();d.name=IO.str(name.value)||d.name;name.value=d.name}
   button(tools,'↶',()=>rewind(undo,redo)).id='vtUndo';$('vtUndo').title=t('Undo','Urungkan')
   button(tools,'↷',()=>rewind(redo,undo)).id='vtRedo';$('vtRedo').title=t('Redo','Ulangi')
@@ -397,7 +402,7 @@
   add(head,'strong',names[l.kind],'vt-grow')
   button(head,t('Remove','Hapus'),()=>{
    const next=d.layers.filter(x=>x!==l)
-   IO.graph(next);checkpoint();d.layers=next;sel=Math.min(sel,d.layers.length-1);d.assets=IO.clean(d).assets;draw()
+   const safeDoc=IO.clean({...d,layers:next});checkpoint();d.layers=next;sel=Math.min(sel,d.layers.length-1);d.assets=safeDoc.assets;draw()
   },'bad').disabled=d.layers.length<2
   field(p,t('Layer name','Nama lapisan'),l,'name','text')
   if(l.kind==='text'){
@@ -416,7 +421,7 @@
    if(spectrum||wave)shapes.linear='Linear'
    else shapes.rect=t('Rectangle','Persegi')
    if(l.kind==='fill')shapes.orb=t('Halo','Pijar')
-   if(!shapes[l.form])l.form='rect'
+   if(!shapes[l.form]&&!spectrum&&!wave)l.form='rect'
    pick(p,t('Shape','Bentuk'),'form',shapes,true)
   }
   if(spectrum||wave||particle){

@@ -123,10 +123,14 @@ const TemplateIO=(()=>{
  const blends=['source-over','lighter','multiply','screen','overlay','difference']
  const num=(v,d=0,low=0,hi=1)=>Number.isFinite(+v)?Math.max(low,Math.min(hi,+v)):d
  const str=(s,n=72)=>typeof s==='string'?s.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,n):''
- const hex=(s,d)=>/^#[\da-f]{6}$/i.test(s)?s:d
+ const hex=(s,d)=>typeof s==='string'&&/^#[\da-f]{6}$/i.test(s)?s:d
  const assetId=s=>typeof s==='string'&&/^[A-Za-z0-9_. -]{1,120}$/.test(s)&&!['constructor','prototype','__proto__'].includes(s)
  function layer(kind,o={}){
   guard(kinds.includes(kind),'layer')
+  for(const key of ['group','source','mask']){
+   if(o[key]!==undefined)guard(Number.isInteger(o[key])&&o[key]>=(key==='group'?0:-1)&&o[key]<24,'link')
+  }
+  if(o.asset)guard(assetId(o.asset),'path')
   return {kind,name:str(o.name,60),visible:o.visible!==false,group:Math.floor(num(o.group,0,0,23)),source:Math.floor(num(o.source,-1,-1,23)),mask:Math.floor(num(o.mask,-1,-1,23)),
    asset:assetId(o.asset)?o.asset:'',text:str(o.text,160)||'{TimeCurrent}',size:num(o.size,44,8,220),
    x:num(o.x,.5,-2,3),y:num(o.y,.5,-2,3),ax:num(o.ax,.5),ay:num(o.ay,.5),
@@ -169,6 +173,9 @@ const TemplateIO=(()=>{
   guard(d.schema==='sela.visualizer'&&d.version===1,'version')
   guard(Array.isArray(d.layers)&&d.layers.length>0&&d.layers.length<=96,'limit')
   const layers=d.layers.map(l=>layer(l.kind,l))
+  guard(layers.some(l=>l.group===0),'link')
+  guard(layers.every(l=>!['group','mirror','motion','rgb','blur'].includes(l.kind)||l.source>=0),'link')
+  guard(layers.every(l=>l.kind!=='image'||l.asset),'image')
   guard(layers.every(l=>l.low<l.high),'band')
   graph(layers)
   const ids=new Set(layers.map(l=>l.asset).filter(Boolean))
@@ -266,7 +273,7 @@ const TemplateIO=(()=>{
     kind='text';o.text=v('text');o.size=v('fontSize');warnings.add('font')
    }else if(['MotionBlurEffect','RgbSplitEffect','MirrorEffect','BlurEffect'].includes(type)){
     kind=({MotionBlurEffect:'motion',RgbSplitEffect:'rgb',MirrorEffect:'mirror',BlurEffect:'blur'})[type]
-    o.source=v('sourceCompositionIndex',ref(v('TargetImage',v('targetImage'))))
+    o.source=Number(v('sourceCompositionIndex',ref(v('TargetImage',v('targetImage')))))
     o.vertical=v('mirrorMode')==='Vertical'
     o.blur=v('blurRadius',kind==='motion'?2:0)*v('blurMultiplier',1)
     if(kind==='rgb'){o.color=color(v('splitColor0'))[0];o.end=color(v('splitColor1'))[0];o.gain=Math.abs(vector(v('splitAmount'),[0,0.01])[1])*100}
@@ -299,8 +306,9 @@ const TemplateIO=(()=>{
    onProgress(.2+.7*i/ids.length)
    if(native){
     const a=doc.assets[id]
-    guard(/^data:image\/(png|jpeg);base64,[a-z0-9+/=]+$/i.test(a),'image')
+    guard(a.length<=12*MiB+32&&/^data:image\/(png|jpeg);base64,[a-z0-9+/=]+$/i.test(a),'image')
     const data=Uint8Array.from(atob(a.slice(a.indexOf(',')+1)),c=>c.charCodeAt(0))
+    guard(a.startsWith('data:'+dimensions(data)[2]+';base64,'),'image')
     doc.assets[id]=await image(data,budget,true)
    }else if(zip?.has(id)){
     doc.assets[id]=await image(await zip.get(id)(),budget)

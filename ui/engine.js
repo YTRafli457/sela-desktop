@@ -132,8 +132,8 @@ const Immersive=(()=>{
   if(['Wave','Spectrum'].includes(o.idle)&&a.active){
    g.strokeStyle=g.fillStyle=o.highlight;g.lineWidth=2;g.beginPath()
    for(let i=0;i<128;i++){
-    const h=a.fft[i*3]*H/510
-    if(o.idle==='Wave')g.lineTo(W*i/127,H/2+a.wave[i*12]*H*.4)
+    const h=a.fft[Math.floor(i*3*a.fft.length/1024)]*H/510
+    if(o.idle==='Wave')g.lineTo(W*i/127,H/2+a.wave[Math.floor(i*a.wave.length/128)]*H*.4)
     else g.fillRect(W*i/128,H/2-h/2,W/180,h)
    }
    g.stroke()

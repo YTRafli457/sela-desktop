@@ -89,3 +89,5 @@ assert.deepEqual(D.selectionOfBackgrounds({backgrounds:['light','acid','acid','i
 assert.equal(D.backgroundFor([],24),'aura')
 for(let i=0;i<123;i++)assert.equal(D.backgroundFor(D.backgrounds,i),D.backgrounds[i%44])
 console.log('OK: 44 backgrounds, legacy migration, invalid input and independent rotation')
+
+require('./template-format.cjs')

@@ -41,9 +41,9 @@ const TemplateRender=(()=>{
    const pixels=Math.min(cap*cap,10500000/(groups.size+3))
    const ratio=Math.min(1,Math.sqrt(pixels/(target.width*target.height)),cap/Math.max(target.width,target.height))
    const w=Math.max(1,Math.round(target.width*ratio)),h=Math.max(1,Math.round(target.height*ratio)),unit=Math.min(w,h)
-   const now=calm?0:t,life=opt.length||0,progress=life?clamp(t/life):0
+   const now=calm?0:t,life=opt.length||0,progress=calm?1:life?clamp(t/life):1
    const pulse=clamp(a.pulse*(opt.sensitivity??1)),bass=clamp(a.bass*(opt.bass??1))
-   const energy=clamp(a.energy??a.rms*3),motion=calm?0:opt.intensity??1
+   const energy=calm?.35:clamp(a.energy??a.rms*3),motion=calm?0:opt.intensity??1
    const used=new Set()
    function buffer(id){
     if(!pool.has(id))pool.set(id,canvas())
@@ -84,7 +84,7 @@ const TemplateRender=(()=>{
       g.clip()
      }
      if(l.gray)g.filter='grayscale(1)'
-     if(fancy&&l.blur&&l.kind!=='blur'&&l.kind!=='motion')g.filter=(l.gray?'grayscale(1) ':'')+'blur('+l.blur*unit/720+'px)'
+     if(fancy&&l.blur&&l.kind!=='blur'&&l.kind!=='motion'&&l.kind!=='particles')g.filter=(l.gray?'grayscale(1) ':'')+'blur('+l.blur*unit/720+'px)'
      if(l.kind==='fill'){
       if(l.form==='orb'){
        const r=g.createRadialGradient(0,0,0,0,0,small*.5)
@@ -129,6 +129,7 @@ const TemplateRender=(()=>{
       const dir=(l.direction-90)*Math.PI/180
       const count=Math.min(l.count,low?70:300)
       const density=.36+.64*energy
+      if(fancy&&l.blur)g.filter='blur('+Math.min(3,l.blur*unit/720)+'px)'
       for(let j=0;j<count;j++){
        const age=frac(j*.2777+clock/l.life*(.55+frac(j*.137)))
        const travel=age-.5+motion*l.beat*pulse*.012
@@ -158,7 +159,7 @@ const TemplateRender=(()=>{
         const fit=(l.fit==='contain'?Math.min:Math.max)(bw/tex.width,bh/tex.height)
         if(l.fit!=='stretch'){bw=tex.width*fit;bh=tex.height*fit}
        }
-       g.globalAlpha=l.opacity*(1-l.tint*motion*pulse)
+       g.globalAlpha=l.opacity*(1-l.tint*motion*pulse*(soft?.3:1))
        tex=tc.canvas
       }else if(image&&l.fit!=='stretch'){
        const fit=(l.fit==='contain'?Math.min:Math.max)(bw/tex.width,bh/tex.height)
