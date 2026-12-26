@@ -88,7 +88,7 @@ async function localArt(f){
  if(id!==generation)return
  if(meta.TALB)albumName=meta.TALB;if(meta.TCON)detectGenre(meta.TCON);if(meta.TIT2)$('song').textContent=$('titleInput').value=meta.TIT2
  if(meta.TPE1)$('artist').textContent=$('nameInput').value=meta.TPE1
- if((meta.TIT2||meta.TPE1)&&duration)queueLyrics()
+ if((meta.TIT2||meta.TPE1)&&duration&&!manualLyrics)queueLyrics()
  refreshPoster();displayCover(meta.img)
  }catch{}
 }
@@ -210,29 +210,84 @@ function tickMotion(){
  for(let a of timeline)a.currentTime=t
 }
 
-function track(t,a,d){detectGenre("");$('song').textContent=$('titleInput').value=t;$('artist').textContent=$('nameInput').value=a;duration=d||0;art(t.length);refreshPoster();time=0;version++}
-function render(data,label){rows=data;idx=-2;$('badge').textContent=label;$('lines').replaceChildren(...data.map(([ts,s])=>{let p=document.createElement('p');p.textContent=s;p.onclick=()=>jump(ts-Number($('offset').value));return p}));update()}
+let lyricKind='status',manualLyrics=false,sessionMessage=''
+function track(t,a,d){manualLyrics=false;detectGenre("");$('song').textContent=$('titleInput').value=t;$('artist').textContent=$('nameInput').value=a;duration=d||0;art(t.length);refreshPoster();time=0;version++}
+function render(data,label,kind='lyrics'){lyricKind=kind;rows=data;idx=-2;$('badge').textContent=label;$('lines').replaceChildren(...data.map(([ts,s])=>{let p=document.createElement('p');p.textContent=s;p.onclick=()=>jump(ts-Number($('offset').value));return p}));update()}
 function lyricTime(){return SelaTiming.adjust(time,Number($('offset').value))}
-function update(){let i=SelaTiming.locate(rows,lyricTime());if(motion&&$('badge').textContent!=='Sela'){if(i!==idx){idx=i;compose(i)}tickMotion();return}
+function update(){let i=SelaTiming.locate(rows,lyricTime());if(motion&&lyricKind!=='status'){if(i!==idx){idx=i;compose(i)}tickMotion();return}
 if(i===idx)return;idx=i;if(motion){timeline=[];$('stage').textContent=rows[0]?.[1]||'';return}let list=$('lines');Array.from(list.children).forEach((p,k)=>p.classList.toggle('on',k===i));let p=list.children[Math.max(0,i)];if(p)list.style.transform='translateY(-'+(p.offsetTop+p.offsetHeight/2)+'px)'}
 function parse(s){return SelaTiming.lrc(s)}
-function note(s){render([[0,s]],'Sela')}
+function note(s){render([[0,window.SelaLanguage?.translate(s)??s]],'Sela','status')}
 function show(src){$('sources').hidden=!src;$('settings').hidden=src;$('modal').showModal()}
-$('source').onclick=()=>show(true);$('sync').onclick=()=>show(false);$('search').onclick=()=>{syncInfo();$('modal').close();lookup()}
+$('source').onclick=()=>show(true);$('sync').onclick=()=>show(false);$('search').onclick=()=>{syncInfo();$('modal').close();manualLyrics=false;lookup()}
 
-$('lrc').onchange=async e=>{let f=e.target.files[0];if(!f)return;stopLookup();let v=++version,r=parse(await f.text());if(v!==version)return;if(r.length)render(r,'LRC • lokal');else note('File tidak memiliki waktu per baris.');e.target.value='';$('modal').close()}
+async function importLyrics(file){
+ // Claim priority before reading the file, even if a network response arrives this frame.
+ stopLookup()
+ const v=++version,wasLocal=manualLyrics&&lyricKind==='lyrics'
+ manualLyrics=true
+ let error='File lirik tidak terbaca. Coba pilih file lain.'
+ try{
+  const parsed=parse(await file.text())
+  if(v!==version)return
+  if(parsed.some(row=>row[1])){
+   saveLyrics(parsed)
+   render(parsed,'LRC • lokal')
+   return
+  }
+  error='File tidak memiliki lirik dengan waktu per baris.'
+ }catch{if(v!==version)return}
+ manualLyrics=wasLocal
+ if(lyricKind==='lyrics'){
+  Experience.notice(window.SelaLanguage?.translate(error)??error)
+ }else if(!window.selaAd&&((mode==='win'&&key!=='idle')||(mode==='local'&&!stream))){
+  Experience.notice(window.SelaLanguage?.translate(error)??error)
+  queueLyrics()
+ }else note(error)
+}
+$('lrc').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ e.target.value=''
+ $('modal').close()
+ await importLyrics(file)
+}
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('go').onclick=()=>{try{let u=new URL($('url').value);if(u.protocol==='https:'&&['open.spotify.com','youtu.be','youtube.com','www.youtube.com','music.youtube.com','music.apple.com'].includes(u.hostname)){window.open(u.href,'_blank','noopener,noreferrer');$('modal').close();return}}catch{}$('error').textContent='Periksa link musik kamu.'}
 const fileAudio=audioEl,netAudio=new Audio()
-function change(m){stopLookup();clearTimeout(pollTimeout);albumName='';$('follow').textContent='Ikuti Windows';stream=null;$('credit').hidden=true;epoch++;version++;audioEl.pause();audioEl.onloadedmetadata=null;audioEl.onerror=null;audioEl.removeAttribute('src');audioEl.load();audioEl=fileAudio;SelaAudio.reset();running=false;mode=m;$('play').disabled=$('seek').disabled=m==='win';$('modal').close();key=''}
-$('file').onchange=e=>{let f=e.target.files[0];if(!f)return;change('local');SelaAudio.enable(fileAudio);if(objectURL)URL.revokeObjectURL(objectURL);let parts=f.name.replace(/\.[^.]+$/,'').split(' - '),a=parts.length>1?parts.shift():'';track(parts.join(' - '),a,0);localArt(f);note('Membaca audio…');audioEl.onloadedmetadata=()=>{duration=audioEl.duration;queueLyrics()};audioEl.onerror=()=>note('Format audio tidak didukung.');audioEl.src=objectURL=URL.createObjectURL(f);audioEl.play().catch(()=>{});e.target.value=''}
+function change(m){connectControls(null);window.selaAd=false;document.body.classList.toggle('waiting',false);stopLookup();clearTimeout(pollTimeout);albumName='';$('follow').textContent='Ikuti Windows';stream=null;$('credit').hidden=true;epoch++;version++;audioEl.pause();audioEl.onloadedmetadata=null;audioEl.onerror=null;audioEl.removeAttribute('src');audioEl.load();audioEl=fileAudio;SelaAudio.reset();running=false;mode=m;$('play').disabled=$('seek').disabled=m==='win';$('modal').close();key=''}
+$('file').onchange=e=>{
+ const files=Array.from(e.target.files)
+ e.target.value=''
+ if(!files.length)return
+ const lyrics=files.filter(f=>/\.lrc$/i.test(f.name))
+ const audio=files.filter(f=>!lyrics.includes(f))
+ if(files.length===1&&lyrics.length){$('modal').close();return importLyrics(lyrics[0])}
+ if(audio.length!==1||lyrics.length>1){
+  Experience.notice(Experience.t('Choose one audio file and optionally one .lrc.','Pilih satu audio dan, jika ada, satu file .lrc.'))
+  return
+ }
+ const f=audio[0]
+ change('local');SelaAudio.enable(fileAudio)
+ if(objectURL)URL.revokeObjectURL(objectURL)
+ const parts=f.name.replace(/\.[^.]+$/,'').split(' - '),a=parts.length>1?parts.shift():''
+ key=JSON.stringify(['file',f.name,f.size,f.lastModified])
+ track(parts.join(' - '),a,0)
+ localArt(f);note('Membaca audio…')
+ if(lyrics.length)importLyrics(lyrics[0])
+ audioEl.onloadedmetadata=()=>{duration=audioEl.duration;if(!manualLyrics)queueLyrics()}
+ audioEl.onerror=()=>note('Format audio tidak didukung.')
+ audioEl.src=objectURL=URL.createObjectURL(f)
+ audioEl.play().catch(()=>{})
+}
 function jump(t){if(mode==='win')return;time=Math.max(0,Math.min(duration,t));if(mode==='local')audioEl.currentTime=time}
 $('seek').oninput=e=>jump(+e.target.value)
-$('play').onclick=()=>{if(mode==='local'){if(audioEl.paused)audioEl.play().catch(()=>note('Audio gagal diputar.'));else audioEl.pause()}else if(mode==='demo'){if(time>=duration)time=0;running=!running;last=performance.now()}}
+$('play').onclick=()=>{if(mode==='win'){sendControl(running?'pause':'play');return}if(mode==='local'){if(audioEl.paused)audioEl.play().catch(()=>note('Audio gagal diputar.'));else audioEl.pause()}else if(mode==='demo'){if(time>=duration)time=0;running=!running;last=performance.now()}}
 function clock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
-function frame(ts){if(mode==='local'){if(Number.isFinite(audioEl.duration))duration=audioEl.duration;time=audioEl.currentTime;running=!audioEl.paused}else if(running){time+=Math.max(0,ts-last)/1000;if(duration&&time>=duration){running=false;time=duration}}last=ts;if(document.body.classList.contains('inShow')){requestAnimationFrame(frame);return}if(window.FocusView?.enabled)window.FocusView.tick(ts);else {update();$('seek').style.setProperty('--progress',(duration?100*time/duration:0)+'%')};$('seek').max=duration;$('seek').value=time;$('now').textContent=clock(time);$('end').textContent=clock(duration);$('play').textContent=running?'Ⅱ':'▶';$('status').textContent={demo:'Demo visual • tanpa audio',local:stream?'Streaming · Commons':'Audio lokal',win:'Kontrol dari Windows',spotify:'Spotify · hanya baca'}[mode];requestAnimationFrame(frame)}
+function frame(ts){if(mode==='local'){if(Number.isFinite(audioEl.duration))duration=audioEl.duration;time=audioEl.currentTime;running=!audioEl.paused}else if(running){time+=Math.max(0,ts-last)/1000;if(duration&&time>=duration){running=false;time=duration}}last=ts;if(document.body.classList.contains('inShow')){requestAnimationFrame(frame);return}if(window.FocusView?.enabled)window.FocusView.tick(ts);else {if(typeof Experience!=='undefined')Experience.ready();update();$('seek').style.setProperty('--progress',(duration?100*time/duration:0)+'%')};if(mode!=='win'||!$('seek').matches(':active')){$('seek').max=duration;$('seek').value=time;}$('now').textContent=clock(time);$('end').textContent=clock(duration);$('play').textContent=running?'Ⅱ':'▶';const caption={demo:'Demo visual • tanpa audio',local:stream?'Streaming · Commons':'Audio lokal',win:sessionMessage||(mode==='win'&&liveSession?.app)||'Kontrol dari Windows',spotify:'Spotify · hanya baca'}[mode];const translated=window.SelaLanguage?.translate(caption)??caption;if($('status').textContent!==translated)$('status').textContent=translated;requestAnimationFrame(frame)}
 onresize=()=>idx=-2
-track('Selepas Senja','Sela Studio',32);render(['Di ujung jalan','Langit pelan memudar','Kota menyalakan lampu','Kita masih di sini','Menyimpan warna sore','Di balik kaca kereta','Sampai malam tiba','Dan kita pulang'].map((s,i)=>[4*i,s]),'Pratinjau • teks contoh');time=10.2;requestAnimationFrame(frame)
+function showDemo(){track('Selepas Senja','Sela Studio',32);render(['Di ujung jalan','Langit pelan memudar','Kota menyalakan lampu','Kita masih di sini','Menyimpan warna sore','Di balik kaca kereta','Sampai malam tiba','Dan kita pulang'].map((s,i)=>[4*i,s]),'Pratinjau • teks contoh');time=10.2}
+showDemo();requestAnimationFrame(frame)
 const tracks=[{"file": "Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg", "title": "Gymnopédie No. 1", "artist": "Erik Satie", "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg"}, {"file": "Chopin Nocturne No. 2 in E Flat Major, Op. 9.ogg", "title": "Nocturne Op. 9 No. 2", "artist": "Frédéric Chopin", "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg"}, {"file": "Bach, Goldberg Variations, Aria (Musopen version).ogg", "title": "Goldberg Variations · Aria", "artist": "J. S. Bach", "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Bach%2C_Goldberg_Variations%2C_Aria_%28Musopen_version%29.ogg"}, {"file": "Chopin - Nocturne-op-55-no-2.ogg", "title": "Nocturne Op. 55 No. 2", "artist": "Frédéric Chopin", "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Chopin_-_Nocturne-op-55-no-2.ogg"}, {"file": "Johann Sebastian Bach - partita no. 3 in e major, bwv 1006 - 1. preludio.ogg", "title": "Partita No. 3 · Preludio", "artist": "J. S. Bach", "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Johann_Sebastian_Bach_-_partita_no._3_in_e_major%2C_bwv_1006_-_1._preludio.ogg"}, {"file": "Chopin - Mazurka-op-50-no-1.ogg", "title": "Mazurka Op. 50 No. 1", "artist": "Frédéric Chopin", "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Chopin_-_Mazurka-op-50-no-1.ogg"}, {"file": "Chopin - Nocturne-op-55-no-1.ogg", "title": "Nocturne Op. 55 No. 1", "artist": "Frédéric Chopin", "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Chopin_-_Nocturne-op-55-no-1.ogg"}]
 let favorites=new Map(),onlyFav=false,stream=null,searchNo=0
 try{favorites=new Map(JSON.parse(localStorage.getItem('sela.favs')||'[]'))}catch{}
@@ -296,7 +351,7 @@ function listen(song){
  duration=Number.isFinite(audioEl.duration)?audioEl.duration:0
  if(v!==version)return
  const phrases=[song.title,song.artist,'Sela','♪']
- render(Array.from({length:Math.max(1,Math.min(600,Math.ceil(duration/7)))},(_,i)=>[i*7,phrases[i%4]]),'Info rekaman · tanpa lirik')
+ render(Array.from({length:Math.max(1,Math.min(600,Math.ceil(duration/7)))},(_,i)=>[i*7,phrases[i%4]]),'Info rekaman · tanpa lirik','info')
  }
  audioEl.onerror=()=>note('Rekaman gagal dimuat. Coba rekaman lain atau buka sumbernya.')
  audioEl.src=song.url
@@ -307,7 +362,7 @@ for(const b of document.querySelectorAll('[data-action]')){
  b.onclick=()=>{
   const a=b.dataset.action
   if(a==='close')b.closest('dialog').close()
-  else if(a==='reload')location.reload()
+  else if(a==='reload'){change('demo');showDemo()}
   else $(a).click()
  }
 }

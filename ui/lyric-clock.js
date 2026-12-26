@@ -2,11 +2,11 @@
 const LyricClock=(()=>{
  const key='sela.lyricShift.v1',source=$('offset'),mounts=[...document.querySelectorAll('.clockMount')]
  const format=v=>Math.abs(v).toFixed(1).replace('.',',')
- const title=v=>!v?'Tepat waktu':format(v)+' dtk lebih '+(v>0?'awal':'lambat')
+ const title=v=>Experience.prefs.lang==='en'?(!v?'On time':Math.abs(v).toFixed(1)+' s '+(v>0?'earlier':'later')):!v?'Tepat waktu':format(v)+' dtk lebih '+(v>0?'awal':'lambat')
  function set(seconds){
   const v=SelaTiming.normalizeShift(seconds)
   source.value=String(v)
-  try{localStorage.setItem(key,source.value)}catch{}
+  if(!Number.isInteger(window.__SELA_OUTPUT))try{localStorage.setItem(key,source.value)}catch{}
   for(const root of mounts){
    const f=root.querySelector('input')
    f.value=v
@@ -17,7 +17,7 @@ const LyricClock=(()=>{
    root.querySelector('button').disabled=v===0
   }
   $('timeMenu').toggleAttribute('data-shift',v!==0)
-  $('timeMenu').title='Waktu lirik · '+title(v)
+  $('timeMenu').title=Experience.t('Lyric timing · ','Waktu lirik · ')+title(v)
  }
  for(const mount of mounts){
   mount.innerHTML='<div class="clockHead"><strong>Waktu lirik</strong><button type="button">Reset</button></div><output aria-live="polite"></output><div class="rail"><input type="range" min="-2" max="2" step="0.1" value="0" aria-label="Waktu lirik"></div><div class="scale"><span>−2 dtk</span><b>0</b><span>+2 dtk</span></div><div class="directions"><span>Lebih lambat</span><span>Lebih awal</span></div>'

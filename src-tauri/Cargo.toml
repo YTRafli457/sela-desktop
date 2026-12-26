@@ -1,6 +1,7 @@
 [package]
-name = "sela-desktop"
-version = "0.5.0"
+name = "sela-preview"
+authors = ["Rafli Studio"]
+version = "0.5.1"
 edition = "2021"
 license = "GPL-3.0-only"
 
@@ -12,3 +13,4 @@ tauri = "2"
 serde = {version="1",features=["derive"]}
 base64 = "0.22"
 windows = {version="=0.58.0",features=["Media_Control","Foundation","Foundation_Collections","Storage_Streams","Win32_System_WinRT","Win32_Foundation"]}
+tauri-plugin-updater = "2"

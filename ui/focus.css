@@ -103,3 +103,7 @@ body.calm,body.calm *{transition:none!important}
 #trackInfo .demoHint{font-size:12px;opacity:.65;font-weight:450;letter-spacing:0}
 @media(max-width:1000px){#trackInfo .demoHint{display:none}}
 body.focus.zen:not(.peek) #focusStage{cursor:none}
+
+body.focus:not(.zen).waiting #notice{inset:50% 9% auto;transform:translateY(-50%);max-width:32em;margin:auto;font-size:clamp(17px,2.7vw,34px);line-height:1.25;letter-spacing:-.03em;text-wrap:balance;opacity:1}
+#musicBox [hidden]{display:none}
+#musicBox input[type=checkbox]{flex-shrink:0}

@@ -9,7 +9,7 @@ const matcher = (() => {
   function score(x){return (duration?Math.abs(x.duration-duration):0)+(album&&norm(x.albumName)!==norm(album)?2:0)}
  }
  function identity(x){return JSON.stringify([x.app,x.title,x.artist,x.album])}
- function stale(img,old,age){return !!img&&img===old&&age<3000}
+ function stale(img,old,age,differentAlbum=false){return !!img&&img===old&&(differentAlbum||age<3000)}
  return {tidy,choose,identity,stale}
 })()
 if(typeof module!=='undefined')module.exports=matcher

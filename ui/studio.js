@@ -10,7 +10,7 @@ const Studio=(()=>{
  'Efek':{amplitude:[0,35,1],hz:[1,35,1],angle:[-90,90,1],zoom:[0,1,.05],blur:[0,20,1],glow:[0,40,1]},
  'Latar':{bg:backgrounds,shade:'color',palette:'text',brightness:[.1,1.5,.05],saturation:[0,2,.05],contrast:[.2,2,.05],opacity:[0,1,.05],direction:[0,360,1],flow:[0,4,.1],transition:[0,3,.05],fog:[0,40,1],colorPower:[0,1,.05],grain:[0,.5,.01],vignette:[0,1,.05]},
  'Acak':{random:'check',seed:'text',trigger:['Line','Word','Letter','Beat','Beats','Interval','Song','Section'],interval:[1,30,1],allowed:'list',backs:'list',outs:'list'},
- 'Tipografi':{face:['Space Grotesk','DM Sans','system-ui','Georgia','Arial','Impact','Consolas','Local'],size:[20,260,2],weight:[200,900,100],spacing:[-3,20,1],gap:[.05,1,.05],height:[1,2,.05],align:['left','center','right'],ink:'color',highlight:'color',gradient:'check',outline:[0,5,.5],shadow:[0,40,1],casing:['Original','UPPER','lower'],width:[.3,.95,.01],vertical:[.12,.88,.01],inactive:[0,1,.01],nearby:'check',accent:'check'},
+ 'Tipografi':{face:['Space Grotesk','Arial Black','DM Sans','system-ui','Georgia','Arial','Impact','Consolas','Local'],size:[20,260,2],weight:[200,900,100],spacing:[-3,20,1],gap:[.05,1,.05],height:[1,2,.05],align:['left','center','right'],ink:'color',highlight:'color',gradient:'check',outline:[0,5,.5],shadow:[0,40,1],casing:['Original','UPPER','lower'],width:[.3,.95,.01],vertical:[.12,.88,.01],inactive:[0,1,.01],nearby:'check',accent:'check'},
  'Audio & sinkronisasi':{react:'check',wordShift:[-2,2,.01]},
  'Layar & performa':{quality:['Low','Balanced','High','Ultra','Auto'],fps:[15,60,5],hide:'check',heavy:'check'},
  'Kenyamanan':{reduce:'check',noFlash:'check',noCamera:'check',safe:'check',cap:[0,2,.05],minTransition:[.25,3,.05],highContrast:'check'}}
@@ -95,7 +95,7 @@ const Studio=(()=>{
   const shortcuts=el('div','',root);shortcuts.className='presets';shortcuts.dataset.page='style'
   const sel=el('select','',shortcuts);sel.add(new Option('Pilih preset',''));sel.setAttribute('aria-label','Preset visual')
   for(let name of [...Object.keys(presets),...saved.keys()])sel.add(new Option(name,name))
-  sel.onchange=()=>{if(sel.value){$('presetName').value=sel.value;preset(sel.value)}}
+  sel.onchange=()=>{if(sel.value){preset(sel.value);$('presetName').value=sel.value}}
   button(shortcuts,'Acak',()=>{c.seed=String(Math.random());c.random=true;changed();build()})
   for(let [name,fields] of Object.entries(sections)){
    const d=el('details','',root);d.dataset.group=name;d.dataset.page=pages[name];d.open=opened.includes(name)
@@ -135,10 +135,10 @@ const Studio=(()=>{
   }
   let d=el('details','',root);d.dataset.page='tools';d.dataset.group='personal';d.open=opened.includes('personal');el('summary','Preset pribadi',d)
   let n=el('input','',d);n.id='presetName';n.placeholder='Nama preset'
-  const saveAs=key=>{if(!key||Object.hasOwn(presets,key))return message.textContent='Gunakan nama baru.';saved.set(key,validate(c));changed();build();$('presetName').value=key;message.textContent='Tersimpan · '+key}
+  const saveAs=(key,settings=c)=>{if(!key||Object.hasOwn(presets,key))return message.textContent='Gunakan nama baru.';saved.set(key,validate(settings));changed();build();$('presetName').value=key;message.textContent='Tersimpan · '+key}
   button(d,'Simpan',()=>saveAs(n.value.trim()))
   button(d,'Duplikat',()=>saveAs((n.value||'Mode')+' copy'))
-  button(d,'Ganti nama',()=>{let old=n.value.trim();if(!saved.has(old))return;let k=rename.value.trim();if(k&&!saved.has(k)&&!Object.hasOwn(presets,k)){saved.delete(old);if(old===chosen)chosen=k;saveAs(k)}})
+  button(d,'Ganti nama',()=>{let old=n.value.trim();if(!saved.has(old))return;let k=rename.value.trim();if(k&&!saved.has(k)&&!Object.hasOwn(presets,k)){const original=saved.get(old);saved.delete(old);if(old===chosen)chosen=k;saveAs(k,original)}})
   let rename=el('input','',d);rename.placeholder='Nama pengganti'
   button(d,'Hapus',()=>{saved.delete(n.value);if(chosen===n.value)chosen='';changed();build()})
   button(d,'Default',()=>{if(saved.has(n.value)){chosen=n.value;changed();message.textContent='Default · '+chosen}else message.textContent='Simpan preset terlebih dahulu.'})

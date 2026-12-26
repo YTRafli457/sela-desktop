@@ -1,0 +1,217 @@
+/* The spectrum stays in its original header slot, even at the center of the welcome. */
+#markSpot{position:relative;display:block;flex:0 0 28px;width:28px;height:28px}
+#livingMark{display:block;overflow:visible;transform-origin:center;transition:transform .86s cubic-bezier(.45,0,.18,1),color .6s,filter .56s,translate .35s}
+#eyes,#palm,.greeting .wordmark,.greeting footer{opacity:0}
+.greeting footer{visibility:hidden}
+body.focus>header{z-index:4}
+.onBreak #livingMark #gesture{transform:scale(.96)}
+.wordmark{transition:opacity .22s .78s,transform .35s}
+:is(.greeting,.onBreak) .wordmark{opacity:0;transition-delay:0s}
+body.onBreak #livingMark{transform:translate(var(--breakX),var(--breakY)) scale(var(--breakScale));color:#1d143d}
+body:not(.greeting) #greeting{opacity:0;transition:opacity .18s}
+body.greeting #focusStage,body.onBreak #focusStage{opacity:0}
+#focusStage{transition:opacity .45s}
+
+body.firstPaint #livingMark,body.firstPaint #welcome,body.firstPaint .wordmark{transition:none}
+body.intro #livingMark{animation:awaken 1.65s both}
+@keyframes awaken{
+ 0%,30%{color:#8a81ae;filter:none;translate:0 min(16.2vh,138px)}
+ 58%{color:#f3eaff;translate:0 min(15vh,124px)}
+ 100%{translate:0 0}
+}
+body.greeting:not(.intro,.staticLogo) #livingMark{animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{50%{translate:0 -4px}}
+.intro .actions{animation:rise .65s 2.5s both}
+#waitMusic{display:inline-flex;gap:9px;align-items:center;font-size:clamp(12px,1.7vh,16px);color:#e6dbff;line-height:1.5}
+#waitMusic:before{content:"";width:7px;height:7px;background:#ddc7ff;border-radius:50%;box-shadow:0 0 14px #f296ff}
+body.intro:not(.waiting) :is(#waitMusic,#prompt){display:none}
+.intro #waitMusic{animation:rise .5s 3.14s both}
+.intro #skipIntro{z-index:3}
+
+#eyes,#palm,#spectrum,#pauseMark{transform-box:view-box;transform-origin:center}
+#palm{transform-origin:30px 14px}
+#spectrum,#pauseMark{transition:opacity .12s linear,transform .16s ease-in}
+#pauseMark,#livingMark[data-state=paused] #spectrum{opacity:0;transform:scale(.68,.06)}
+#livingMark[data-state=paused] #pauseMark,#livingMark:not([data-state=paused]) #spectrum{opacity:1;transform:scale(1);transition:opacity .16s .14s,transform .27s cubic-bezier(.2,.8,.24,1.28) .14s}
+body.intro:not(.staticLogo) #eyes{animation:wakeEyes 2.72s ease-in-out both}
+body.intro:not(.staticLogo) #palm{animation:wave 1.42s .94s ease-in-out both}
+body.intro:not(.staticLogo) #spectrum{animation:drawMark .47s 2.72s cubic-bezier(.25,.8,.3,1.25) both}
+body:not(.intro,.staticLogo,.onBreak,.calm) #livingMark[data-state=playing] #gesture{transform-origin:center;animation:logoBreath 4.8s ease-in-out infinite}
+@keyframes logoBreath{50%{scale:1.035}}
+@keyframes wakeEyes{
+ 0%,20%{opacity:1;transform:scale(1,.14)}
+ 36%,86%{opacity:1;transform:scale(1)}
+ 52%,60%{transform:scale(1)}
+ 56%{transform:scale(1,.16)}
+ 93%{opacity:1;transform:scale(.84,.22)}
+ 100%{opacity:0;transform:scale(.18,.08)}
+}
+@keyframes drawMark{0%{opacity:0;transform:scale(.18,.08)}42%{opacity:1;transform:scale(.9,.18)}100%{opacity:1;transform:scale(1)}}
+body.greeting #livingMark{transform:translate(var(--mx),var(--my)) scale(var(--ms));color:#e5dcff;filter:drop-shadow(0 1px 4px color-mix(in srgb,var(--mark) 26%,#bf8fff47))}
+#breakView,#welcome{position:fixed;inset:0;overflow:hidden;isolation:isolate;text-align:center}
+#welcome{z-index:2;opacity:0;visibility:hidden;transition:opacity .54s ease,visibility 0s .54s}
+.greeting #welcome{opacity:1;visibility:visible;transition-delay:0s}
+#welcome{background:radial-gradient(ellipse at 50% 34%,#382869 0%,#1a153b 33%,#0c0a1c 76%);color:#fcf9ff}
+#welcome:after{content:"";position:absolute;inset:0;pointer-events:none;background:#070611;opacity:0}
+.intro #welcome:after{animation:revealBg 1.42s .36s ease both}
+.greeting header,.onBreak header{color:#fff}
+.ribbon,.halo{position:absolute;width:155%;left:-27%;height:90%;bottom:-65%;border-radius:50%;transform:rotate(-8deg);box-shadow:0 -3px 8px #ffcdec99,0 -17px 58px #f596ecaa,0 -57px 130px #7046ff99,inset 0 29px 90px #754ff0;animation:driftScene 13s ease-in-out infinite alternate;background:#110f26}
+.halo{transform:rotate(9deg);bottom:-72%;box-shadow:0 -4px 25px #aeceffbd,0 -40px 100px #7150ee88,inset 0 34px 110px #3c2da5;animation-delay:-8s}
+.dust{position:absolute;inset:0;background:radial-gradient(circle,#ffe5fe 1px,transparent 1.5px) 11px 19px/197px 149px,radial-gradient(circle,#bc9bff 1px,transparent 1.6px) 40px 89px/273px 257px;opacity:.4;mask-image:radial-gradient(ellipse,transparent 20%,#000 74%)}
+#greeting{position:absolute;left:5%;width:90%;top:46%;line-height:1.18}
+#greeting h1{font:700 clamp(30px,min(6vw,8vh),94px)/1.04 var(--heading);margin:0;letter-spacing:-.065em;text-wrap:balance}
+#tagline{font-size:clamp(15px,2.6vh,30px);color:#e6d4ff;margin:1.6vh auto;letter-spacing:-.025em}
+#prompt{font-size:clamp(12px,1.85vh,20px);color:#c4bedb;margin:2.8vh auto;max-width:36em;line-height:1.4;text-wrap:balance}
+.greeting #notice,.onBreak #notice,.inShow #welcome,.inShow #breakView,.zen #welcome{display:none}
+.hi,#skipIntro{display:none}
+.intro .hi{display:block;position:absolute;inset:0;animation:hi 1.02s ease 1.24s both;font:700 clamp(30px,7vh,92px) var(--heading);letter-spacing:-.06em}
+.intro #greetTitle{animation:rise .56s 2.62s both}
+.intro #tagline{animation:rise .5s 2.81s both}
+.intro #prompt{animation:rise .5s 2.99s both}
+.intro #skipIntro{display:inline-block;position:fixed;right:4vw;bottom:4vh;color:#fff;font-size:13px;background:#211a3977}
+@keyframes happyBlink{0%,62%,86%,100%{transform:scaleY(1)}73%{transform:scaleY(.06)}}
+@keyframes wave{0%,100%{opacity:0;transform:translateY(2px) rotate(-25deg)}18%,54%,88%{opacity:1;transform:rotate(17deg)}36%,72%{opacity:1;transform:rotate(-14deg)}}
+@keyframes revealBg{from{opacity:1}to{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes hi{0%,100%{opacity:0;transform:translateY(8px)}30%,76%{opacity:1;transform:none}}
+@keyframes driftScene{to{translate:2% 6%}}
+#breakView{display:grid;align-content:center;justify-items:center;background:radial-gradient(circle,#392464,#100e21 68%);color:#fff}
+#breakView h2{font-size:clamp(20px,4vw,60px);margin:28px 0 0;letter-spacing:-.04em}
+#breakView p{max-width:85%;opacity:.8}
+.pulseRing,.pulseRing:before,.pulseRing:after{width:clamp(30px,8vh,110px);aspect-ratio:1;border-radius:50%;background:linear-gradient(30deg,#8566fc,#ffc1fc);box-shadow:0 0 60px #b898fb99;position:relative}
+.pulseRing:before,.pulseRing:after{content:"";position:absolute;inset:0;background:none;border:1px solid #f4c7ff;animation:pulseRing 3.6s infinite ease-out}
+.pulseRing:after{animation-delay:-1.8s}
+@keyframes pulseRing{from{opacity:.9;scale:.8}to{scale:2.4;opacity:0}}
+.onBreak footer{visibility:hidden}
+.transport #next,.transport #previous{border:none;color:inherit;background:none;padding:5px;line-height:1;display:grid;place-items:center}
+.transport #next:hover,.transport #previous:hover{background:#8883}
+.transport:has(#next:not([hidden])){gap:7px}
+#seek{min-width:20px}
+#lookBox{width:min(368px,93vw);padding:14px 17px 10px}
+#lookBox,#prefBody{scrollbar-width:thin;scrollbar-color:#514d65 transparent}
+#lookBox :is(.styleHeading,.effectHead,.effectFoot){display:flex;align-items:center;justify-content:space-between}
+#lookBox strong{margin:0;letter-spacing:-.02em}
+#lookBox .styleHeading strong{font:700 21px var(--heading);letter-spacing:-.05em}
+#lookBox .styleHeading{margin:0 0 6px}
+#lookBox :is(.styleHeading,.effectHead,.effectFoot) button{width:auto;font-size:12px;font-weight:700;padding:6px 8px;color:var(--lilac)}
+#lookBox #styleSettings{display:grid;place-items:center}
+#lookBox .sceneRow{padding:4px 0;gap:9px;color:#e8e5f6}
+#lookBox select{width:64%;margin-left:auto;border:1px solid #ffffff0f;font-size:13px;padding:6px 9px}
+#lookBox .sceneRow i{width:18px;height:18px;text-align:center;font:700 13px var(--heading);color:var(--lilac)}
+#lookBox .sceneRow i:empty{border-radius:50%;background:linear-gradient(135deg,var(--paper) 20%,var(--mark));box-shadow:inset 0 0 0 1px #ffffff38}
+.sizeRow{display:flex;align-items:center;gap:8px}
+#lookBox .sizeRow label,#prefBody .sizeRow label{flex:1;min-width:0;gap:12px;cursor:pointer}
+#lookBox .sizeRow label{padding:8px 0 6px;color:#e8e5f6}
+.sizeRow span{flex-shrink:0}
+#lookBox .sizeRow input,#options .sizeRow input{width:auto;flex:1;min-width:0;padding:0;margin:0;height:20px;accent-color:var(--lilac)}
+#lookBox .sizeRow button,#options .sizeRow button{width:55px;padding:5px 0;text-align:center;color:#dacbff;background:#c4acff13;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}
+#lookBox .sizeRow button:hover,#options .sizeRow button:hover{background:#c4acff28}
+#lookBox .effectHead{border-top:1px solid var(--edge);margin:10px 0 6px;padding-top:8px}
+#looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#looks label{min-height:33px;border-radius:9px;font-size:13px;letter-spacing:-.018em;padding:5px 7px;color:#d6d3e5;background:#ffffff08;border:1px solid transparent;transition:background .15s}
+#looks label:hover{background:#ffffff12}
+#looks label:has(:checked){color:#efe8ff;border-color:#cab3ff38;background:#b095ff29}
+#looks input{margin:0;width:14px;height:14px;padding:0;flex-shrink:0;accent-color:#c9b1ff}
+#lookBox .effectFoot{margin:6px 0 8px;gap:6px}
+#lookBox .effectFoot small{margin:0;color:#bbbad1;font-size:12px}
+#lookBox .styleSwitches{border-top:1px solid var(--edge);padding:6px 0 0}
+#lookBox .styleSwitches label{padding:6px 1px;justify-content:space-between;font-size:13px;color:#e0dded}
+#options input[type=checkbox]:not(.check),#lookBox .styleSwitches input{
+ appearance:none;cursor:pointer;box-sizing:border-box;width:34px;height:20px;margin:0;padding:3px;flex-shrink:0;border:0;background:#484555;border-radius:20px
+}
+#options input[type=checkbox]:not(.check):before,#lookBox .styleSwitches input:before{
+ content:"";display:block;width:14px;height:14px;background:#f6f3ff;border-radius:50%;transition:transform .17s
+}
+#options input[type=checkbox]:not(.check):checked,#lookBox .styleSwitches input:checked{background:var(--lilac)}
+#options input[type=checkbox]:not(.check):checked:before,#lookBox .styleSwitches input:checked:before{transform:translateX(14px);background:#251945}
+#lookBox details{border-top:0;margin:0;padding:0}
+#lookBox details summary{font-size:13px;padding:6px 0}
+#lookBox #tune{margin:6px 0 3px;font-size:13px;padding:10px}
+#lookBox details .choices{grid-template-columns:repeat(3,1fr)}
+@media(max-width:374px){#looks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#lookBox .sceneRow,#playerLabel{justify-content:space-between}
+.sheet select,#options select{background:#2b2939;color:#f9f7ff;min-width:0;max-width:65%;border-radius:10px;padding:7px 10px;font-size:14px}
+#feedback{position:fixed;bottom:20%;left:50%;translate:-50%;padding:12px 20px;border-radius:14px;background:#171620;color:white;z-index:40}
+body.output header,body.output footer,body.output #notice,body.output #welcome,.focus.zen.pure>header,.focus.zen.pure>footer,.pure.zen #feedback{display:none!important}
+.output,.pure.zen{cursor:none}
+[hidden]{display:none!important}
+@media(max-height:430px){#greeting{top:43%}#prompt{margin:1vh auto}#tagline{margin:1vh auto}.ribbon,.halo{bottom:-79%}}
+/* Immersive surfaces. All copy remains live, user-selectable typography. */
+#verse,#focusStage[data-effect=still] #phrase{font-family:var(--face,var(--heading));font-weight:var(--weight,700)}
+#verse{line-height:var(--lh,1.12);letter-spacing:calc(-.061em + var(--space,0em));word-spacing:var(--word,0em);text-align:var(--align,center);-webkit-text-stroke:var(--outline,0) currentColor;text-shadow:0 0 var(--shadow,0) currentColor}
+#focusStage[data-effect=marker] #phrase{line-height:calc(var(--lh,1.12) + .16)}
+#focusStage:before,#focusStage:after{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#focusStage[data-motion=editorial]:before{content:"";inset:12% 7%;border-block:1px solid currentColor;opacity:.3}
+#focusStage[data-type-motion=editorial] #verse{width:76vw;text-align:left;rotate:-3deg}
+#focusStage[data-type-motion=editorial][data-parity="1"] #verse{text-align:right;rotate:2deg}
+#focusStage[data-type-motion=editorial][data-face=Default] #phrase{font-family:Georgia,serif;font-style:italic;font-weight:400}
+#focusStage[data-type-motion=editorial] #phrase .hot:before{border-radius:100%;inset:3% -10%;rotate:-6deg}
+#focusStage[data-motion=cinema]:before{content:"";background:radial-gradient(ellipse at 68% 80%,#8f665951,transparent 54%),linear-gradient(175deg,transparent 45%,#32394d);border-block:10vh solid #050508}
+#focusStage[data-type-motion=cinema] #verse{letter-spacing:.01em;width:74vw}
+#focusStage[data-type-motion=cinema][data-face=Default] #phrase{font-family:Georgia,serif;font-weight:400}
+#focusStage[data-type-motion=electric] #verse,#focusStage[data-type-motion=brutal] #verse{text-transform:uppercase;letter-spacing:-.065em}
+#focusStage[data-type-motion=electric] #verse{rotate:-7deg;scale:.87}
+#focusStage[data-motion=electric]:before{content:"";background:repeating-linear-gradient(-8deg,transparent 0 9vw,#ffffff20 9vw 9.12vw)}
+#focusStage[data-type-motion=acid] #verse{text-shadow:.034em .018em #fe538e,-.03em -.012em #34d7ff;rotate:4deg;scale:.92}
+#focusStage[data-motion=acid]:before{content:"";background:repeating-linear-gradient(#ffffff09 0 1px,transparent 1px 5px)}
+#focusStage[data-type-motion=brutal] #verse{text-align:left}
+#focusStage[data-type-motion=brutal] #phrase .hot:before{border-radius:0;rotate:0deg}
+#focusStage[data-type-motion=brutal][data-parity="1"] #verse{text-align:right}
+#focusStage:is([data-motion=aurora],[data-motion=dreamy],[data-motion=pastel]):before{content:"";inset:-30%;background:radial-gradient(ellipse at 26% 35%,color-mix(in srgb,var(--mark) 21%,transparent),transparent 41%),radial-gradient(ellipse at 66% 67%,#c46cff45,transparent 44%);animation:flow calc(15 * var(--velocity)) ease-in-out infinite alternate}
+#focusStage[data-motion=aurora]:before{background:radial-gradient(ellipse at 30% 45%,#34efbe36,transparent 32%),radial-gradient(ellipse at 55% 72%,#6454ff70,transparent 41%)}
+#focusStage[data-motion=dreamy]:after{content:"";background:radial-gradient(circle at center,#fff9 1.5px,transparent 2.5px) 0 0/160px 105px,radial-gradient(circle at center,#fff9 2px,transparent 3px) 18px 26px/270px 186px;animation:floatUp 24s linear infinite}
+#focusStage[data-type-motion=dreamy] #verse{animation:floatText calc(4 * var(--velocity)) ease-in-out alternate infinite}
+#focusStage[data-family=brat] #verse{text-transform:lowercase;filter:blur(var(--bratBlur,.6px));letter-spacing:-.05em;scale:calc(1 + var(--power,0) * .06)}
+#focusStage[data-family=dj]:before{content:"";inset:-20%;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--mark) 24%,transparent),transparent 34%),repeating-conic-gradient(from 140deg at 50% 60%,transparent 0deg 18deg,color-mix(in srgb,var(--mark) 18%,transparent) 18.3deg 18.8deg,transparent 19.1deg 40deg);mask-image:radial-gradient(ellipse,transparent 10%,black 80%);animation:flow calc(10 * var(--velocity)) infinite alternate ease-in-out;scale:calc(1 + var(--power,0) * .18);transition:scale .18s}
+#focusStage[data-family=dj] #verse{scale:calc(.89 + var(--power,0) * .1);text-shadow:0 0 .42em var(--mark);transition:scale .13s}
+#focusStage[data-family=dj].accentBeat:after{content:"";background:radial-gradient(ellipse,transparent 41%,var(--mark));opacity:calc(var(--power,0) * .17);transition:opacity .4s}
+#echoLayer{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;font-family:var(--face);font-size:min(calc(11vw * var(--echoSize)),calc(13vh * var(--echoSize)));font-weight:700;letter-spacing:-.06em;line-height:var(--echoGap);white-space:nowrap;opacity:var(--echoAlpha);filter:blur(var(--echoBlur));color:var(--echoColor);-webkit-text-stroke:.014em currentColor;-webkit-text-fill-color:transparent}
+#echoLayer div:nth-child(2){margin-bottom:15vh}
+.movingEcho #echoLayer div{animation:echoFloat 7s alternate ease-in-out infinite}
+.movingEcho #echoLayer div:nth-child(even){animation-direction:alternate-reverse}
+#focusStage.hasBacking #copies{display:none}
+@keyframes flow{from{translate:-4% -5%;rotate:-8deg}to{translate:7% 5%;rotate:12deg}}
+@keyframes floatUp{to{background-position:0 -210px,18px -160px}}
+@keyframes floatText{to{translate:0 -1.8vh}}
+@keyframes echoFloat{from{translate:-4vw}to{translate:4vw}}
+body.calm *,body.calm :before,body.calm :after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.blankOutput #focusStage{visibility:hidden}
+.output #focusStage{pointer-events:none}
+body.output.onBreak #breakView:not([hidden]){display:grid}
+
+#moreMenu.available{box-shadow:inset 0 -3px var(--lilac)}
+/* Scope classic lyric styling to the player. Keep all surrounding labels readable. */
+#greeting p,#options p,#breakView p{transform:none;letter-spacing:normal;filter:none;opacity:1;font-weight:400;padding:0;transition:none}
+#greeting #prompt{font-size:clamp(13px,2vh,20px);color:#d3cfe8}
+@media(max-height:440px){
+ #greeting{top:42%}
+ #greeting h1{font-size:min(7.4vh,6vw)}
+ #greeting #prompt{font-size:12px;margin:1.5vh auto}
+ #greeting #tagline{font-size:14px}
+ #greeting #waitMusic{font-size:11px}
+ .intro #skipIntro{padding:5px 9px;right:2vw;bottom:2vh}
+}
+#options p{margin:5px auto 13px}
+#options .updateNotice{font-size:13px;display:grid;gap:6px;margin-top:8px}
+#breakView{z-index:2;animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#breakView p{font-size:clamp(15px,2vw,24px);line-height:1.4;color:#ece6ff;margin:1em auto}
+#breakView small{font-size:14px;color:#cec5ed}
+#breakView .pulseRing{background:linear-gradient(36deg,#8361fe,color-mix(in srgb,var(--mark) 60%,#ffd2ef))}
+#breakView[data-style=wave] .pulseRing{border-radius:26%;animation:softSpin 8s linear infinite}
+#breakView[data-style=wave] .pulseRing:before,#breakView[data-style=wave] .pulseRing:after{border-radius:33%}
+#breakView[data-style=orbit] .pulseRing{background:none;border:1px solid #ffdbff99;animation:softSpin 6s linear infinite}
+#breakView[data-style=orbit] .pulseRing:after{animation:none;background:var(--mark);width:30%;inset:0}
+#breakView[data-style=ambient] .pulseRing{filter:blur(24px);animation:floatText 3s ease-in-out infinite alternate}
+#breakView[data-style=minimal] .pulseRing{display:none}
+@keyframes softSpin{to{rotate:360deg}}
+#spectrumBars{position:absolute;inset:auto 10vw 12% 10vw;height:29vh;display:flex;gap:.45%;opacity:.35;mask-image:linear-gradient(#000 5%,#0009 85%,transparent)}
+#spectrumBars i{background:linear-gradient(var(--mark),transparent);border-radius:99px;flex:1;transform-origin:bottom;transition:transform .08s linear}
+#focusStage[data-theme=rave]:before{background:conic-gradient(from 50deg,#12fdff66,#fc00856b,#9b68ff65,#12fdff66);animation:softSpin calc(14 * var(--velocity)) linear infinite}
+#focusStage[data-theme=hard] #verse{text-transform:uppercase;rotate:-5deg;translate:0 calc(var(--power,0) * -3vh)}
+#focusStage[data-theme=bass] #verse{text-shadow:.03em 0 #ff45db,-.03em 0 #66f5fe;translate:0 calc(var(--power,0) * -2vh)}
+#focusStage:is([data-theme=coquette],[data-theme=petal]):after{content:"";background:radial-gradient(ellipse 3px 6px at 20% 33%,#d3438f80,transparent) 0 0/160px 105px,radial-gradient(ellipse 5px 10px,#f17cac99,transparent) 18px 26px/270px 186px;animation:floatUp 28s linear infinite reverse}
+.output #feedback{font:700 8vw var(--heading)}
+body.focus.zen.pure #notice{display:none}

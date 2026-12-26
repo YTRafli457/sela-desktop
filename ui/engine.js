@@ -6,7 +6,7 @@ const Immersive=(()=>{
  const noise=document.createElement('canvas');noise.width=noise.height=120
  const ng=noise.getContext('2d')
  for(let i=0;i<2600;i++){ng.fillStyle=i%2?'black':'white';ng.fillRect(Math.random()*120,Math.random()*120,1,1)}
- let viewW=1,viewH=1
+ let viewW=1,viewH=1,sections=[]
  const style=()=>Studio.config
  document.fonts.load('700 56px "Space Grotesk"').then(()=>{if(open)resize()})
  document.fonts.load('700 56px "DM Sans"').then(()=>{if(open)resize()})
@@ -203,12 +203,16 @@ const Immersive=(()=>{
   let t=lyricTime()
   if(!panel.hidden){
    const seek=$('previewSeek')
-   seek.disabled=$('previewPlay').disabled=mode==='win'
+   seek.disabled=$('seek').disabled;$('runPause').disabled=$('previewPlay').disabled=$('play').disabled
    seek.max=duration;seek.value=time
    $('previewNow').textContent=clock(time);$('previewEnd').textContent=clock(duration)
    $('previewPlay').textContent=running?'Ⅱ':'▶'
   }
   if(trackID!==generation||previous!==rows||revision!==Studio.rev){
+   if(previous!==rows){
+    sections=new Uint32Array(rows.length)
+    for(let j=1;j<rows.length;j++)sections[j]=sections[j-1]+(rows[j][0]-rows[j-1][0]>6?1:0)
+   }
    trackID=generation;previous=rows;revision=Studio.rev;history={};beats=0;token='';resize()
   }
   if(prior===t&&lastKey&&serial===shown&&!(Studio.pic===$('film')&&running))return
@@ -218,14 +222,14 @@ const Immersive=(()=>{
   const a=o.react&&mode==='local'&&!stream?SelaAudio.measure(audioEl,time):{active:false}
   if(a.onset){beats++;lastBeat=t}
   let idx=locate(rows,t),row=rows[idx],until=rows[idx+1]?.[0]??(duration||t+5)
-  let blank=!row||$('badge').textContent==='Sela'||$('badge').textContent.includes('tanpa lirik')||!row[1].trim()||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1])||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
+  let blank=!row||lyricKind!=='lyrics'||!row[1].trim()||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1])||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
   let changed=line!==idx||!lastKey
   line=idx
   if(changed)layout=null
   const seq=blank?[]:layout?.list||words(row,until,a.bpm)
   const active=locate(seq,t+o.wordShift)
   const sequence=idx*101+Math.max(0,active)
-  const section=rows.slice(1,idx+1).reduce((n,x,j)=>n+(x[0]-rows[j][0]>6?1:0),0)
+  const section=sections[idx]??0
   const letter=seq[active]?Math.floor(clamp((t-seq[active][0])/Math.max(.05,(seq[active+1]?.[0]??until)-seq[active][0]))*seq[active][1].length):0
   let trigger=({Song:0,Line:idx,Word:sequence,Letter:sequence+'-'+letter,Interval:Math.floor(t/o.interval),Section:section,Beat:a.active?beats:idx,Beats:a.active?Math.floor(beats/o.interval):idx})[o.trigger]
   let signature=o.seed+'|'+$('song').textContent+'|'+(o.random?trigger:idx)
@@ -257,8 +261,9 @@ const Immersive=(()=>{
   uiTimer=setTimeout(()=>{$('deck').hidden=true;if(panel.hidden)scene.classList.add('hideMouse')},2600)
  }
  function edit(flag=panel.hidden){panel.hidden=!flag;scene.classList.toggle('editing',flag);resize();controls()}
- $('previewPlay').onclick=()=>{if(mode!=='win')$('play').click()}
+ $('previewPlay').onclick=()=>{$('play').click()}
  $('previewSeek').oninput=e=>jump(+e.target.value)
+ $('previewSeek').onchange=e=>{if(mode==='win')sendControl('seek',+e.target.value)}
  async function fullscreen(enabled){
   if(invoke)await invoke('immersive',{enabled})
   else if(enabled)await scene.requestFullscreen()
@@ -288,24 +293,24 @@ const Immersive=(()=>{
  $('hidePanel').onclick=()=>edit(false);$('tuneNow').onclick=()=>edit(true)
  $('nextMode').onclick=Studio.cycle;$('shuffleFX').onclick=random
  $('expand').onclick=()=>enter()
- $('runPause').onclick=()=>{if(mode!=='win')$('play').click()}
+ $('runPause').onclick=()=>{$('play').click()}
  scene.addEventListener('pointermove',()=>controls())
  scene.addEventListener('pointerdown',e=>{if(e.target===canvas)controls()})
  window.addEventListener('resize',()=>{if(open)resize()})
  document.addEventListener('fullscreenchange',()=>{if(!invoke&&full&&!document.fullscreenElement)leave()})
  window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return
+  if(Number.isInteger(window.__SELA_OUTPUT)||e.ctrlKey||e.altKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return
   let k=e.key.toLowerCase()
   if(k!=='escape'&&k!=='f11'&&e.target.matches('input,textarea,select'))return
   if(k==='f11'){e.preventDefault();enter();return}
   if(k==='s'&&!open){enter(true);return}
   if(!open)return
-  const fn={escape:leave,m:Studio.cycle,r:random,s:()=>edit(),h:()=>{$('deck').hidden?controls(true):$('deck').hidden=true},' ':()=>{if(mode!=='win')$('play').click()}}[k]
+  const fn={escape:leave,m:Studio.cycle,r:random,s:()=>edit(),h:()=>{$('deck').hidden?controls(true):$('deck').hidden=true},' ':()=>{$('play').click()}}[k]
   if(fn){e.preventDefault();fn()}
  })
  return {get active(){return open},resize}
 })()
-if(invoke){
+if(invoke&&!Number.isInteger(window.__SELA_OUTPUT)){
  invoke('screens').then(names=>{const m=$('monitors');m.add(new Option('Pilih monitor',''));names.forEach((n,i)=>m.add(new Option(n,i)))
  m.onchange=()=>{if(m.value!=='')invoke('move_screen',{index:+m.value}).catch(()=>$('visualMessage').textContent='Monitor tidak tersedia.')}}
  ).catch(()=>$('monitors').hidden=true)

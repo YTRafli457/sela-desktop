@@ -1,3 +1,12 @@
+# SELA 0.5.1 Beta R3 · 26 Desember 2026
+
+- Dua mata dan lambaian tangan menyambut saat aplikasi dibuka. Spektrum SELA berganti menjadi ikon jeda saat pemutaran dijeda.
+- Pilih beberapa dari 41 latar dan 12 efek lirik secara terpisah. Latar dan efek berganti sesuai urutan pilihan. Ukuran huruf bisa diatur dari 50% sampai 200%.
+- Pengaturan baru dengan navigasi samping, bahasa Indonesia dan Inggris, halaman Tentang SELA dan dukungan melalui Trakteer.
+- Centang monitor untuk menampilkan atau membagi lirik melalui Windows Extend. Uji otomatis memakai tiga jendela simulasi. Monitor fisik masih perlu diuji.
+- SELA mengikuti sesi media Windows dan mencari lirik melalui LRCLIB secara otomatis. File .lrc yang dipilih mendapat prioritas. Lihat [privasi dan verifikasi](SIGNING.md).
+- [Build Windows x64](https://github.com/YTRafli457/sela-desktop/actions/runs/51867652557) memakai nama SELA Preview dan terpasang terpisah dari 0.5.0. Installer belum ditandatangani secara digital.
+
 # SELA 0.5.0 Beta
 - Studio visual baru dengan empat palet, font lokal dan pratinjau yang menyesuaikan ukuran panel.
 - Satu garis waktu lirik dengan 0 di tengah dan rentang ±2 detik. Koreksi disimpan untuk semua mode dan saat lagu berganti.
