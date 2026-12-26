@@ -1,0 +1,81 @@
+name: Publish SELA 0.5.1 Beta R3
+on:
+  push:
+    branches: ['release/0.5.1-beta-r3']
+    paths: ['.github/workflows/publish-r3.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency: sela-051-beta-r3
+jobs:
+  publish:
+    if: github.repository == 'YTRafli457/sela-desktop' && github.ref == 'refs/heads/release/0.5.1-beta-r3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: YTRafli457/sela-desktop
+      SOURCE: '0af02040bcf377b6ec1f64fe031341ac43d41da7'
+      BUILT: 'd38552a8dbd5a028934a98e50ffae07eb67a1614'
+      TAG: 'v0.5.1-beta'
+      FILE: SELA-Preview-0.5.1-r3-x64-Setup.exe
+      HASH: '984aa0f5c8a4d5d22befd771117a5e06efb3568f5a5cba7da9076ffbb9977938'
+    steps:
+      - name: Check source, tests and exact approved installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/compare/$BUILT...$SOURCE" | jq -e '
+            .status == "ahead" and .ahead_by == 1 and
+            ([.files[].filename] | sort) == ["CHANGELOG.md","README.md","SIGNING.md"]'
+          gh api "repos/$GH_REPO/actions/runs/51867652557" | jq -e --arg sha "$BUILT" '
+            .head_sha == $sha and .conclusion == "success" and .path == ".github/workflows/windows.yml"'
+          gh api "repos/$GH_REPO/actions/artifacts/17880695980" | jq -e --arg sha "$BUILT" '
+            .workflow_run.id == 51867652557 and .workflow_run.head_sha == $sha and
+            .name == "SELA-Windows-x64" and .expired == false'
+          gh api "repos/$GH_REPO/actions/artifacts/17880695980/zip" > bundle.zip
+          echo 'f21fea00ebac1e6f9cc496f26d57e115a21787489b491b4759e66350d5d16d39  bundle.zip' | sha256sum -c -
+          unzip -p bundle.zip 'nsis/SELA Preview_0.5.1_x64-setup.exe' > "$FILE"
+          test "$(stat -c %s "$FILE")" = 3204003
+          printf '%s  %s\n' "$HASH" "$FILE" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Publish only after verifying draft assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" | jq -e --arg tag "refs/tags/$TAG" 'all(.[]; .ref != $tag)'
+          gh api "repos/$GH_REPO/releases?per_page=100" | jq -e --arg tag "$TAG" 'all(.[]; .tag_name != $tag)'
+          cat > notes.md <<'NOTES'
+          SELA 0.5.1 Beta R3 menghadirkan 41 latar dan 12 efek lirik yang bisa dipilih secara terpisah, ukuran huruf 50–200%, serta pengaturan layar dengan centang. Saat musik dijeda, spektrum SELA berubah menjadi ikon jeda.
+
+          ### Mulai menggunakan SELA
+
+          1. Unduh **SELA-Preview-0.5.1-r3-x64-Setup.exe** di bagian Assets. Windows x64 memerlukan Edge WebView2.
+          2. Periksa SHA-256 dengan [panduan verifikasi](https://github.com/YTRafli457/sela-desktop/blob/v0.5.1-beta/SIGNING.md). Installer beta ini **belum ditandatangani secara digital**. Biarkan perlindungan Windows aktif.
+          3. Pasang lalu buka **SELA Preview** dari Start. Versi ini terpasang terpisah dari 0.5.0. Putar musik di aplikasi yang membagikan sesi media Windows.
+          4. Untuk Bahasa Indonesia, buka Settings → General → Language. Gunakan F11 untuk layar penuh.
+
+          ### Fitur dan privasi
+
+          - Sambutan dua mata dan lambaian tangan beralih ke logo spektrum. Pilih beberapa latar atau efek untuk berganti setiap baris.
+          - Pencarian lirik otomatis mengirim judul, artis, serta album dan durasi yang tersedia ke LRCLIB. Untuk lirik lokal sejak awal, buka file audio dan .lrc bersamaan.
+          - Untuk beberapa monitor, pilih Extend di Windows lalu centang layar di Pengaturan → Layar. Uji tiga layar dilakukan lewat simulasi. Instalasi dan koneksi HDMI fisik masih perlu diuji.
+
+          **SHA-256** · 3.204.003 byte
+
+          `984aa0f5c8a4d5d22befd771117a5e06efb3568f5a5cba7da9076ffbb9977938`
+
+          [Situs SELA](https://raflistudio.vercel.app/sela) · [Build Windows](https://github.com/YTRafli457/sela-desktop/actions/runs/51867652557) · [Dukung Rafli Studio](https://trakteer.id/rafli_firdaus11)
+
+          *Your music. Your lyrics. Your vibe.*
+          NOTES
+          gh release create "$TAG" "$FILE" SHA256SUMS.txt --draft --target "$SOURCE" --title 'SELA 0.5.1 Beta R3 · Windows x64' --notes-file notes.md
+          gh api "repos/$GH_REPO/releases?per_page=100" | jq -e --arg tag "$TAG" --arg target "$SOURCE" '
+            [.[] | select(.draft and .tag_name == $tag and .target_commitish == $target)] |
+            if length == 1 then .[0] else error("expected one matching draft") end' > draft.json
+          id=$(jq -er .id draft.json)
+          gh api "repos/$GH_REPO/releases/$id/assets" | jq -e --arg file "$FILE" --arg sum "sha256:$HASH" --arg list "sha256:$(sha256sum SHA256SUMS.txt | cut -d' ' -f1)" '
+            length == 2 and all(.[]; .state == "uploaded") and
+            any(.[]; .name == $file and .size == 3204003 and .digest == $sum) and
+            any(.[]; .name == "SHA256SUMS.txt" and .digest == $list)'
+          gh api --method PATCH "repos/$GH_REPO/releases/$id" -F draft=false -F prerelease=false -f make_latest=true --jq .html_url
