@@ -149,8 +149,9 @@ window.StageArt=(()=>{
   if(!frozen)clock+=dt*(a.energy*.95+a.bass*.18)*(1+(opt.drop?a.drop:0))
   if(running&&!calm)ft+=dt
   stage.classList.toggle('stillBG',frozen);stage.classList.toggle('stillText',['background','static'].includes(opt.motion))
-  const bg=!!gradient&&!stage.classList.contains('usingTemplate')
+  const bg=!!gradient
   stage.classList.toggle('colorSurface',bg&&opt.contrast)
+  stage.classList.toggle('blendViz',bg)
   stage.classList.toggle('softInk',!!gradient&&opt.shadow)
   canvas.hidden=!bg
   shade.style.opacity=opt.dim

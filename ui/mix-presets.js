@@ -7,7 +7,7 @@ window.MixPresets=(()=>{
   Hardstyle:['brutal','hard','Bass Pulse Gradient','Chromatic Aberration','Neon Green',6],
   Chill:['marker','dark','Ambient Gradient',null,'Ocean'],
   Aesthetic:['editorial','lavender','Liquid Glass Gradient','Prism','Pastel'],
-  'Pink Aesthetic':['aurora','blush','Mesh Gradient','Bloom','Strawberry Milk'],
+  'Pink Aesthetic':['aurora','blush','Mesh Gradient','Bloom','Strawberry Milk',3],
   Cinematic:['cinema','dark',null,'Analog Film'],
   'Retro TV':['still','dark',null,'Retro TV',null,8],
   'Night Drive':['marker','dark','Dark Energy','Rearview Mirror','Electric Blue'],
