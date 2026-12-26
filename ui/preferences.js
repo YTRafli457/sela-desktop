@@ -51,7 +51,7 @@ const Preferences=(()=>{
   logo.src='mark.svg';logo.alt=''
   item(hero,'strong','SELA')
   item(hero,'div',t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.'),'aboutTag')
-  item(hero,'small','0.5.1 Beta · R3  /  Windows x64')
+  item(hero,'small','0.5.2 Beta · V1  /  Windows x64')
   const rows=item(root,'div','','infoRows')
   function row(key,label,value,url){
    const el=item(rows,url?'a':'div','','infoRow')

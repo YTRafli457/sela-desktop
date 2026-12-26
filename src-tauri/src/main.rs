@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod analysis;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::Serialize;
 use tauri::Manager;
@@ -305,6 +306,6 @@ fn main(){
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![open_link,signed_updates,prepare_update,finish_update,current_media,media_sources,media_control,project,pin,mini,immersive,screens,screen_index,move_screen])
+        .invoke_handler(tauri::generate_handler![analysis::visual_audio,open_link,signed_updates,prepare_update,finish_update,current_media,media_sources,media_control,project,pin,mini,immersive,screens,screen_index,move_screen])
         .run(tauri::generate_context!()).expect("SELA gagal dimulai");
 }

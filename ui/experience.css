@@ -215,3 +215,8 @@ body.output.onBreak #breakView:not([hidden]){display:grid}
 #focusStage:is([data-theme=coquette],[data-theme=petal]):after{content:"";background:radial-gradient(ellipse 3px 6px at 20% 33%,#d3438f80,transparent) 0 0/160px 105px,radial-gradient(ellipse 5px 10px,#f17cac99,transparent) 18px 26px/270px 186px;animation:floatUp 28s linear infinite reverse}
 .output #feedback{font:700 8vw var(--heading)}
 body.focus.zen.pure #notice{display:none}
+
+/* The welcome and break share the header mark, also at native fullscreen startup. */
+body.focus.zen.greeting #welcome{display:grid}
+body.focus.zen:is(.greeting,.onBreak)>header{display:flex!important;visibility:visible;opacity:1}
+body.focus.zen:is(.greeting,.onBreak){cursor:auto}

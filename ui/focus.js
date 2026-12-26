@@ -280,6 +280,7 @@ window.FocusView=(()=>{
   else if(k===' '&&(zen||!e.target.matches('button'))){e.preventDefault();$('play').click()}
  },true)
  enable(true)
+ if(invoke&&window.__TAURI__?.window&&!Experience.out&&Experience.prefs.bootFull)fullscreen(true)
  return {tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},selectBackgrounds(values){
   settings.backgrounds=Design.selectionOfBackgrounds({backgrounds:values})
   settings.theme=Design.backgroundFor(settings.backgrounds,0)

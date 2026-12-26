@@ -1,6 +1,6 @@
 const Experience=(()=>{
  const body=document.body,out=Number.isInteger(window.__SELA_OUTPUT)
- const defaults={lang:'en',autoUpdate:false,channel:'beta',skip:'',welcome:true,living:true,pulse:true,breakStyle:'pulse',bratBlur:.6,spectrum:true,remind:0,adText:'',pure:false,vocal:true,echoSize:1,echoBlur:0,echoAlpha:.19,echoGap:1.1,echoMotion:true,echoColor:'',fonts:{},intensity:.75,speed:1,sensitivity:1,bass:1,palette:true,font:false,motion:true,effect:true,flash:false}
+ const defaults={lang:'en',bootFull:true,autoUpdate:false,channel:'beta',skip:'',welcome:true,living:true,pulse:true,breakStyle:'pulse',bratBlur:.6,spectrum:true,remind:0,adText:'',pure:false,vocal:true,echoSize:1,echoBlur:0,echoAlpha:.19,echoGap:1.1,echoMotion:true,echoColor:'',fonts:{},intensity:.75,speed:1,sensitivity:1,bass:1,palette:true,font:false,motion:true,effect:true,flash:false}
  let p=structuredClone(defaults),activeTheme='aura',lastScene,echoAt=Infinity,tab='general',lastGreeting=false,ad=false,lastMode='',toastId,first=true,bootTimer
  try{
   const saved=JSON.parse(localStorage.getItem('sela.experience.1'))
@@ -341,6 +341,7 @@ const Experience=(()=>{
    field(t('Language','Bahasa'),'select',p.lang,v=>{p.lang=v;refresh();show(tab)},{en:'English',id:'Indonesia'})
    heading(t('Welcome & display','Sambutan dan tampilan'),true)
    option(t('Opening animation','Animasi pembuka'),'welcome')
+   option(t('Start in fullscreen','Buka dalam layar penuh'),'bootFull')
    option(t('Animate the logo','Animasi logo'),'living')
    option('Pure Immersive · F11','pure')
    hint(t('Pure hides all controls, even when you move the mouse. Press Esc to exit.','Pure menyembunyikan kontrol meski mouse bergerak. Tekan Esc untuk keluar.'))
@@ -396,7 +397,7 @@ const Experience=(()=>{
    window.Displays?.panel(root)
   }else if(tab==='updates'){
    heading(t('Software updates','Pembaruan aplikasi'),true)
-   hint('SELA Preview · 0.5.1 Beta · R3')
+   hint('SELA Preview · 0.5.2 Beta · V1')
    field(t('Release channel','Kanal rilis'),'select',p.channel,v=>{p.channel=v;save()},{beta:'Beta',stable:'Stable'})
    option(t('Check GitHub at startup','Periksa GitHub saat dibuka'),'autoUpdate')
    const check=item(root,'button',t('Check for updates','Periksa pembaruan'))
@@ -424,7 +425,7 @@ const Experience=(()=>{
    const latest=candidates.sort((a,b)=>compare(version(b.tag_name),version(a.tag_name)))[0]
    if(!latest){if(status)status.textContent=t('No published installer on this channel.','Belum ada installer di kanal ini.');return}
    const tag=latest.tag_name
-   const newer=compare(version(tag),[0,5,1])>0||compare(version(tag),[0,5,1])===0&&!tag.includes('-')&&!latest.prerelease
+   const newer=compare(version(tag),[0,5,2])>0||compare(version(tag),[0,5,2])===0&&!tag.includes('-')&&!latest.prerelease
    if(status){
     status.replaceChildren()
     const info=item(status,'span',t('Latest public release','Rilis publik terbaru')+' · '+tag)
