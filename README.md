@@ -22,6 +22,7 @@
 Rilis unduhan publik tetap 0.5.1 Beta R3. Perubahan di cabang ini belum dirilis.
 
 - Pilih cara membuka jendela dan tekan **Q** untuk pengaturan cepat di layar penuh.
+- Buka **Tema → Efek & gerak** atau **Tema → Smart Mix**. Pilih kategori lewat menu di atas panel. Lirik tetap terlihat di sebelah kiri, atau di atas panel jika jendela sempit. Tekan **Esc** untuk menutup panel.
 - Smart Mix memisahkan efek lirik, latar, tema, gradasi, filter, template dan font. Kosongkan efek untuk lirik polos. Gunakan **M** untuk maju.
 - Simpan mix per lagu. Di **Gradasi**, pilih **Hanya latar** untuk lirik yang stabil. Aktifkan analisis output Windows hanya jika ingin memakai audio sistem. Suara aplikasi lain dapat ikut terdeteksi.
 - Coba koleksi template bawaan, susun filter dan simpan salinan pribadi. Hasil konversi eksternal tetap bergantung pada elemen yang didukung.
@@ -95,7 +96,7 @@ Nilai ini khusus untuk installer [build Windows R3](https://github.com/YTRafli45
 
 ### Layar penuh dan Studio visual
 
-- Tekan **F11** untuk masuk ke layar penuh dan **Esc** untuk keluar. Aktifkan **Pure Immersive** agar kontrol tetap tersembunyi saat mouse bergerak.
+- Tekan **F11** untuk masuk ke layar penuh dan **Esc** untuk keluar. Di **Pure Immersive**, kontrol menghilang setelah dua detik tanpa interaksi. Gerakkan mouse di area lirik untuk menampilkan kontrol. Tekan **Q** untuk membuka pengaturan cepat tanpa keluar dari layar penuh.
 - Dalam mode satu layar, **Q** atau **S** membuka Tema. **M** atau **R** memajukan pilihan sesuai aturan Smart Mix. Tutup dialog dan pindahkan fokus dari kolom isian sebelum memakai pintasan.
 - Pilihan latar dan efek tersimpan di perangkat. Saat beberapa latar aktif, font dan ukuran mengikuti latar pertama. Kosongkan latar untuk tampilan netral. Pilih Smart Shuffle agar setiap efek tercentang mendapat giliran.
 - Buka **Tema → Studio visual** untuk mencoba Orbit, Bloom, Laguna atau Mono. Sesuaikan palet, font, intensitas dan gerakan. Ekspor preset ke JSON untuk mencadangkan pilihan. Simpan aset lokal secara terpisah.

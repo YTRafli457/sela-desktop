@@ -1,5 +1,7 @@
 # SELA Lyrics 0.5.3 Beta 1 · Pengembangan
 
+- Kursor dan kontrol bisa muncul lagi saat Spotify terdeteksi dalam Pure Immersive. Pesan status lirik tetap terlihat jika tidak ada visualizer yang aktif.
+- Panel visual di sisi kanan menampilkan perubahan langsung di area lirik. Pada jendela sempit, panel berada di bawah.
 - Perbaikan area klik saat masuk layar penuh. Pilihan jendela, maksimal, layar penuh atau ingat kondisi terakhir.
 - Smart Mix berbasis centang, bobot, item tersembunyi, pengaturan waktu, interval dan pergantian manual.
 - Analisis spektrum bersama untuk gradasi dan filter. Kontrol gerak teks dan latar terpisah. Preset mix lokal dan per lagu.
