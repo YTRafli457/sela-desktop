@@ -1,0 +1,44 @@
+name: Android alpha checks
+on:
+  push:
+    branches: ['dev/android-0.1']
+    paths: ['android/**', '.github/workflows/android-alpha.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Test clock and player priority
+        run: |
+          javac -d /tmp/clock android/src/SessionClock.java android/test/ClockTest.java
+          java -ea -cp /tmp/clock studio.rafli.sela.android.ClockTest
+      - name: Build and verify test APK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SELA-Android-Alpha
+          path: android/out/*.apk
+          if-no-files-found: error
+      - name: Enable hardware acceleration on the temporary runner
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash android/test/device.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-preview
+          path: checks/

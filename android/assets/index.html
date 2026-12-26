@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'">
+<title>SELA Lyrics</title><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="brand"><img src="mark.svg" alt="">sela</div>
+<button id="settings" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h10m5 0h3"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button></header>
+<main>
+<section id="welcome">
+<div class="halo"><img src="mark.svg" alt=""></div>
+<h1 id="heading">Putar musikmu.</h1>
+<p id="hint"></p>
+<button class="primary" id="connect">Hubungkan pemutar</button>
+<button class="quiet" id="sample">Coba demo tanpa suara</button>
+</section>
+<section id="stage" hidden><div id="prev"></div><h1 id="line"></h1><div id="next"></div></section>
+</main>
+<footer>
+<section id="player" hidden>
+<div class="track"><span class="pulse" id="pulse">Ⅱ</span><div><b id="song"></b><small id="artist"></small></div><button id="stop" hidden>Tutup demo</button></div>
+<progress id="progress" value="0" max="100"></progress>
+<div class="meta"><span id="clock"></span><span id="source"></span></div>
+</section>
+<div id="signature">Your music. Your lyrics. Your vibe.</div>
+</footer>
+<div id="scrim" hidden><section role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet">
+<div class="row"><h2 id="sheetTitle">Pengaturan</h2><button id="close" aria-label="Tutup">×</button></div>
+<section id="permission" hidden>
+<p>Android memerlukan akses notifikasi agar SELA bisa mengikuti sesi media. Izin ini luas. SELA hanya memakai informasi pemutar dan tidak membaca isi pesanmu.</p>
+<p>Pilih <b>SELA Lyrics</b> di pengaturan Android, izinkan akses, lalu kembali. Kamu bisa mencabut izin dari menu yang sama.</p>
+<button class="primary" id="grant">Buka pengaturan Android</button>
+</section>
+<section id="prefs">
+<div class="row"><label for="shift">Waktu lirik</label><button id="reset">0,0 dtk</button></div>
+<input id="shift" type="range" min="-20" max="20" step="1" value="0">
+<div class="meta"><span>Lebih lambat</span><span>Lebih awal</span></div>
+<h3>Tema</h3><div id="themes">
+<button data-theme="aura">Aura</button><button data-theme="rose">Rose</button><button data-theme="night">Gelap</button></div>
+<div class="row"><label for="online">Cari otomatis di LRCLIB</label><input id="online" type="checkbox"></div>
+<small>Jika aktif, judul lagu dan artis dikirim ke LRCLIB untuk mencari lirik. Audio tetap di pemutar.</small>
+<div class="actions"><button id="file">Buka .lrc</button><button id="retry">Cari ulang</button></div>
+<small id="fileHint" role="status"></small>
+<button id="access">Akses pemutar</button>
+<small>SELA Lyrics · Android 0.1 Alpha · Rafli Studio</small>
+</section>
+</section></div>
+<script src="timing.js"></script><script src="sync.js"></script><script src="app.js"></script>
+</body></html>
