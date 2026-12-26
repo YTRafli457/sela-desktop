@@ -94,6 +94,7 @@
 #templates .vt-empty p{margin:8px auto 18px}
 #templates .vt-report p{margin:7px 0}
 #templates .vt-screen canvas{pointer-events:none}
+#templates:not(.vt-full) .editing .vt-screen canvas{pointer-events:auto}
 #templates .vt-panel>select{margin:5px 6px 6px 0}
 #templates .vt-card .vt-thumb:focus-visible{outline-offset:1px}
 #templates .vt-grid-on:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff24 1px,transparent 1px),linear-gradient(90deg,#ffffff24 1px,transparent 1px);background-size:5% 5%;pointer-events:none}

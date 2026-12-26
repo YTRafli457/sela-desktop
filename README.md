@@ -96,8 +96,8 @@ Nilai ini khusus untuk installer [build Windows R3](https://github.com/YTRafli45
 ### Layar penuh dan Studio visual
 
 - Tekan **F11** untuk masuk ke layar penuh dan **Esc** untuk keluar. Aktifkan **Pure Immersive** agar kontrol tetap tersembunyi saat mouse bergerak.
-- Dalam mode satu layar, **S** membuka Tema, **M** mengganti efek, dan **R** mengacak. Tutup dialog dan pindahkan fokus dari kolom isian sebelum memakai pintasan.
-- Pilihan latar dan efek tersimpan di perangkat. Saat beberapa latar aktif, font dan ukuran mengikuti latar pertama. Kosongkan latar untuk kembali ke Aura atau pilih Variasi untuk mengacak efek.
+- Dalam mode satu layar, **Q** atau **S** membuka Tema. **M** atau **R** memajukan pilihan sesuai aturan Smart Mix. Tutup dialog dan pindahkan fokus dari kolom isian sebelum memakai pintasan.
+- Pilihan latar dan efek tersimpan di perangkat. Saat beberapa latar aktif, font dan ukuran mengikuti latar pertama. Kosongkan latar untuk tampilan netral. Pilih Smart Shuffle agar setiap efek tercentang mendapat giliran.
 - Buka **Tema → Studio visual** untuk mencoba Orbit, Bloom, Laguna atau Mono. Sesuaikan palet, font, intensitas dan gerakan. Ekspor preset ke JSON untuk mencadangkan pilihan. Simpan aset lokal secara terpisah.
 - Buka **Tema → Mode lainnya** untuk Klasik, Motion atau Immersive. Menu tiga titik juga menyediakan Unduh poster, Mini dan Selalu di atas.
 

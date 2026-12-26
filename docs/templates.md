@@ -21,7 +21,7 @@ Panduan 0.5.3 Beta 1 untuk Windows x64. Lihat [contoh Aurora](aurora.sela) untuk
 | Otomatis | Template tampil saat sumber belum menyediakan lirik. Saat lirik tersedia, tampilan tema kembali. |
 | DJ & Rave | Membatasi template ke tema DJ & Rave. |
 | Nonaktif | Kembali ke latar pilihan tanpa menghapus koleksi. |
-| Smart Random | Saat template aktif, pilih entri lain di koleksi pada pergantian lagu atau interval 24 detik. Pilihan acak hanya menentukan template. |
+| Smart Mix | Pilih hanya template yang boleh tampil. Pengaturan waktu dan pengacakan terpisah dari efek lirik, font dan latar. |
 
 Keluaran Windows yang mengikuti tampilan utama menerima template, waktu lagu dan hasil analisis melalui BroadcastChannel lokal. Latar khusus per layar mengesampingkan template di layar tersebut. Dalam mode kanvas rentang, SELA membagi tampilan utama sesuai pengaturan layar. Tidak ada penerima Wi-Fi pada versi ini.
 
@@ -57,7 +57,7 @@ File UTF-8 berupa satu objek JSON. Nama file tidak menentukan format. Contoh min
 | `schema`, `version` | Wajib. Versi yang belum dikenali ditolak. Ekspor v1 hanya menulis bidang yang didukung. |
 | `name`, `author`, `meta` | Nama dan pembuat sampai 72 karakter. Metadata memuat `origin` dan `note`. |
 | `background`, `fadeColor`, `fadeIn`, `fadeOut` | Warna #RRGGBB. Durasi dalam detik, 0 sampai 30. |
-| `assets` | Objek ID lokal ke data URI base64 PNG atau JPEG. Lapisan `image` memakai `asset` sebagai ID. Lapisan `cover` mengikuti sampul lagu dan memakai gradasi jika sampul tidak tersedia. Gambar sampul dinamis tidak ikut diekspor. |
+| `assets` | Objek ID lokal ke data URI base64 PNG, JPEG atau WebP statis. Lapisan `image` memakai `asset` sebagai ID. Lapisan `cover` mengikuti sampul lagu dan memakai gradasi jika sampul tidak tersedia. Gambar sampul dinamis tidak ikut diekspor. |
 | `audio` | Hingga delapan konfigurasi analisis dari impor. Bidang hasil konversi disalin ke setiap lapisan agar lapisan dapat disunting terpisah. `provider` menyimpan indeks sumber. Mesin memakai ukuran FFT internal. |
 | `layers` | Larik 1–96 lapisan. `group` 0 adalah keluaran utama. `source` dan `mask` menunjuk nomor komposisi, −1 berarti tanpa tautan. Referensi hilang dan siklus ditolak. |
 | `kind` | spectrum, wave, particles, image, cover, fill, text, group, mirror, motion, rgb atau blur. Teks mendukung penanda {Title} dan {TimeCurrent}. |
@@ -79,6 +79,7 @@ Definisi nilai bawaan dan rentang lengkap ada di [template-io.js](../ui/template
 ## Pengujian
 
 Jalankan `node tests/visual.cjs` untuk pengujian format dan `node tests/browser.cjs` dengan Edge dan Playwright untuk alur antarmuka. Gunakan `cargo test --release --manifest-path src-tauri/Cargo.toml` untuk analisis sinyal. Uji fisik yang masih dibutuhkan mencakup Windows 10 dan 11 x64, perubahan perangkat audio, pemutar eksternal, instalasi di atas versi sebelumnya, beberapa monitor HDMI dan performa jangka panjang. Jangan mengunggah file atau tangkapan layar pengguna ke alur CI.
+
 ## Editor di 0.5.3 Beta 1
 
 Pilih lapisan lalu seret pratinjau untuk menggeser posisi. Pegangan panah mengatur skala. Kisi membagi kanvas menjadi 20 bagian. Lekatkan membulatkan gerakan ke kisi. Lapisan yang dikunci harus dibuka sebelum diedit. Saat mengedit grup, koordinat mengacu pada kanvas grup.

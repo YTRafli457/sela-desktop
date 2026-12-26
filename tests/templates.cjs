@@ -135,6 +135,18 @@ module.exports=async browser=>{
   await p.waitForSelector('#focusStage[data-look="echo"]')
   await p.reload()
   await p.waitForFunction(()=>Director.cfg.effects.weights.acid===0&&MixPresets.entries.length===1)
+  const count=await p.evaluate(()=>{
+   const picks={gradients:null,filters:null}
+   const a=StageArt.measure(null,.5,Director.opt)
+   let n=0
+   for(const filter of StageArt.filters){
+    picks.filters=filter
+    StageArt.paint(500000+(++n)*250,.03,a,picks,Director.opt,{})
+    if(!document.querySelector('.fxPlate'))throw Error(filter)
+   }
+   return n
+  })
+  assert.equal(count,32)
   assert.deepEqual(errors,[])
   console.log('Template authoring, batch import, persistence, fullscreen and Brat variants OK')
  }catch(e){
