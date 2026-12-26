@@ -22,3 +22,36 @@
 #focusStage.stillBG:before,#focusStage.stillBG:after{animation-play-state:paused!important}
 #options .mixRow>select{flex:1}
 #options #prefBody .prefGroup .mixRow label>input[type=range]{width:62%}
+
+/* Keep one set of controls. Visual pages share a narrow inspector and the real stage. */
+.visualLinks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#lookBox .visualLinks button{margin:7px 0 0;background:#b59af919;color:#d3c2fc;font-weight:700;text-align:center}
+#lookBox .visualLinks button:hover{background:#b59af92a}
+body{--inspector:min(438px,46vw)}
+#options.visualDock[open]{
+ position:fixed;inset:12px 12px 12px auto;margin:0;width:var(--inspector);height:calc(100dvh - 24px);
+ max-height:none;grid-template-columns:minmax(0,1fr);border-radius:19px;box-shadow:0 10px 42px #0003
+}
+#options.visualDock::backdrop{background:transparent;backdrop-filter:none}
+#options.visualDock #prefRail,#options.visualDock #settingsTitle,#options #visualSection[hidden]{display:none}
+#options.visualDock .prefHead{padding:14px 16px 12px;gap:12px}
+#options.visualDock #visualSection{font:700 18px var(--heading);max-width:none;flex:1;letter-spacing:-.035em;background:#292735;color:#faf8ff}
+#options.visualDock #prefBody{padding:0 15px 18px;scrollbar-gutter:stable;overflow-wrap:anywhere}
+#options.visualDock .sceneGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#options.visualDock .sceneTools{flex-wrap:wrap;top:0}
+#options.visualDock #prefBody label{gap:7px;font-size:13px;min-height:40px;padding-block:6px}
+#options.visualDock .prefGroup{padding-inline:11px}
+#options.visualDock input[type=range]{min-width:0;width:37%}
+#options.visualDock .mixRow input[type=range]{width:21%}
+#options.visualDock .artPreview{height:84px}
+@media(min-width:760px){
+ body.focus:has(#lookBox:popover-open) #focusStage{right:calc(368px + 5vw)}
+ body.focus:has(#options.visualDock[open]) #focusStage{right:calc(var(--inspector) + 18px)}
+ body.focus:has(#lookBox:popover-open,#options.visualDock[open]) #focusStage{grid-template-columns:minmax(0,1fr)}
+ body.focus:has(#lookBox:popover-open,#options.visualDock[open]) #focusStage #verse{max-width:90%}
+}
+@media(max-width:759px){
+ body{--inspector:min(410px,94vw)}
+ #options.visualDock[open],#lookBox:popover-open{inset:auto 3vw 8px auto;max-height:53dvh}
+ body.focus:has(#lookBox:popover-open,#options.visualDock[open]) #focusStage{bottom:54dvh}
+}

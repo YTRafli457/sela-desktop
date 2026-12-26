@@ -135,6 +135,7 @@ const Experience=(()=>{
   $('greetTitle').textContent=t('Welcome to SELA Lyrics.','Selamat datang di SELA Lyrics.')
   $('tagline').textContent=t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.')
   $('waitMusic').textContent=t('Waiting for your music…','Menunggu musik diputar…')
+  $('quickVisual').textContent=t('Effects & motion','Efek & gerak')
   $('styleSettings').title=t('Settings','Pengaturan')
   $('styleSettings').setAttribute('aria-label',$('styleSettings').title)
   $('closeOptions').setAttribute('aria-label',t('Close','Tutup'))
@@ -207,6 +208,7 @@ const Experience=(()=>{
    if(wait)position()
    $('welcome').inert=!wait
    body.classList.toggle('greeting',wait)
+   if(!wait)window.FocusView?.wake()
   }
   if(inBreak!==ad){
    ad=inBreak;$('breakView').hidden=!ad
@@ -305,12 +307,14 @@ const Experience=(()=>{
   for(const k of ['pure','vocal'])$(k).onchange=e=>{p[k]=e.target.checked;refresh()}
   $('volume').oninput=e=>{audioEl.volume=+e.target.value}
   for(const [id,k] of [['styleSettings','general'],['preferences','general'],['displays','screens'],['about','about']])$(id).onclick=()=>{show(k);$('options').showModal()}
+  $('quickVisual').onclick=()=>{show('fx');$('options').showModal()}
   $('closeOptions').onclick=()=>$('options').close()
   if(out){body.classList.add('output');return}
   ready()
  }
  const item=(parent,tag,text,cls='')=>{const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el}
  function show(page){
+  if(tab!==page)$('prefBody').scrollTop=0
   tab=page
   const panel=$('prefBody')
   let root=panel
@@ -352,7 +356,7 @@ const Experience=(()=>{
    }).id='startupMode'
    option(t('Animate the logo','Animasi logo'),'living')
    option('Pure Immersive · F11','pure')
-   hint(t('Pure hides controls during playback. Q opens Quick Settings. Esc exits fullscreen.','Pure menyembunyikan kontrol saat memutar. Tekan Q untuk pengaturan cepat atau Esc untuk keluar.'))
+   hint(t('Pure hides controls after 2 seconds. Move the mouse to show them. Q opens Quick Settings.','Pure menyembunyikan kontrol setelah 2 detik. Gerakkan mouse untuk menampilkannya. Q membuka pengaturan cepat.'))
    heading(t('Ad breaks','Jeda iklan'))
    option(t('Show Pulse during known breaks','Tampilkan Pulse saat jeda dikenali'),'pulse')
    field(t('Animation','Animasi'),'select',p.breakStyle,v=>{p.breakStyle=v;refresh()},{pulse:'Pulse',wave:'Wave',orbit:'Orbit',ambient:'Ambient',minimal:'Minimal'})

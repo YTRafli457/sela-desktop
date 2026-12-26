@@ -9,6 +9,7 @@ module.exports=async browser=>{
  await p.addInitScript(()=>{
   window.calls=[]
   window.__TAURI__={window:{},core:{invoke:async(cmd,args)=>{
+   if(cmd==='current_media')return window.sessionMock||null
    if(cmd==='immersive'){calls.push(args.enabled);return}
    if(cmd==='media_sources'||cmd==='screens')return []
    return null
@@ -25,6 +26,29 @@ module.exports=async browser=>{
   await p.waitForSelector('#startupMode')
   await p.selectOption('#startupMode','windowed')
   await p.locator('#closeOptions').click()
+  // Startup -> Windows detects Spotify -> idle -> pointer wake, without Escape.
+  await p.evaluate(()=>{
+   Experience.prefs.pure=true;Experience.refresh()
+   window.sessionMock={app:'Spotify',title:'Fixture',artist:'Test',duration:60,position:2,playing:true}
+  })
+  await p.mouse.move(220,320)
+  await p.waitForSelector('body.zen.pure:not(.greeting,.waiting)')
+  await p.waitForSelector('body.zen:not(.peek)')
+  await p.waitForSelector('#notice:visible')
+  await p.mouse.move(250,330)
+  await p.waitForSelector('body.zen.peek')
+  assert.notEqual(await p.evaluate(()=>getComputedStyle(document.body).cursor),'none')
+  await p.click('#lookMenu')
+  await p.click('#quickVisual')
+  for(const id of ['fx','mix','filters','presets','limits','backgrounds','type','art']){
+   await p.selectOption('#visualSection',id)
+   await p.waitForSelector('#prefBody[data-section='+id+']')
+   assert(await p.evaluate(()=>document.getElementById('focusStage').getBoundingClientRect().right<=document.querySelector('#options').getBoundingClientRect().left))
+  }
+  await p.waitForTimeout(2200)
+  await p.click('#closeOptions')
+  assert.deepEqual(await p.evaluate(()=>calls),[true])
+  await p.evaluate(()=>{window.sessionMock=null;Experience.prefs.pure=false;Experience.refresh()})
   await p.keyboard.press('q')
   await p.waitForSelector('#lookBox')
   await p.keyboard.press('Escape')

@@ -89,7 +89,7 @@ window.FocusView=(()=>{
  function fit(){
   // Measure the entire phrase, including unrevealed words, so lines never reflow on a new syllable.
   const mode=stage.dataset.effect
-  const w=innerWidth,h=innerHeight
+  const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight
   const room=zen?.79:h<490?.45:w<=810?.46:.61
   let size=Math.min(h*(mode==='solo'?.37:mode==='echo'?.135:.159),w*(mode==='solo'?.23:mode==='paper'?.064:mode==='echo'?.119:.087))
   if(mode==='bratPaper')size=Math.min(w*.132,h*.145)
@@ -130,7 +130,11 @@ window.FocusView=(()=>{
   active=-2;hot=null;copies.replaceChildren();phrase.replaceChildren()
   const status=lyricKind!=='lyrics'
   $('notice').textContent=status?(rows[0]?.[1]||''):''
-  if(!row){if(!status&&!zen&&rows.length&&i<0)$('notice').textContent='···';return}
+  if(!row){
+   if(!status&&rows.length&&i<0)$('notice').textContent='···'
+   if(zen&&!$('notice').textContent)$('notice').textContent=$('song').textContent
+   return
+  }
   if(which.startsWith('brat')){
    if(calm)phrase.textContent=row[1]
    fit();return
@@ -245,9 +249,11 @@ window.FocusView=(()=>{
  }
  function peek(show=true){
   clearTimeout(timer)
-  if(Experience.pure&&!body.classList.contains('greeting'))show=false
   body.classList.toggle('peek',show&&zen)
-  if(show&&zen)timer=setTimeout(()=>peek(!!document.querySelector(':popover-open,dialog[open]')),2000)
+  if(show&&zen)timer=setTimeout(()=>{
+   const busy=document.querySelector(':popover-open,dialog[open],header:hover,footer:hover,header :focus-visible,footer :focus-visible')
+   peek(!!busy)
+  },Experience.pure?2000:3500)
  }
  const native=!!(invoke&&window.__TAURI__?.window&&!Experience.out)
  let switching=false,resizeTimer,started=false
@@ -299,7 +305,9 @@ window.FocusView=(()=>{
   },true)
   sheet.addEventListener('beforetoggle',e=>{if(e.newState==='open')$('moreInfo').textContent=$('badge').textContent})
  }
- for(const type of ['pointermove','pointerdown','focusin','mousemove','pointerenter'])document.addEventListener(type,()=>{if(zen)peek()})
+ for(const type of ['pointermove','pointerdown','focusin','mousemove','pointerenter','wheel'])document.addEventListener(type,()=>{if(zen)peek()})
+ // Refit without reselecting effects or restarting the current lyric.
+ new ResizeObserver(()=>{if(enabled&&phrase.childNodes.length)fit()}).observe(stage)
  document.addEventListener('fullscreenchange',()=>{if(!invoke&&zen&&!document.fullscreenElement)fullscreen(false)})
  document.fonts.ready.then(()=>{stamp='';idx=-2})
  window.addEventListener('focus',()=>{if(zen)peek()})
@@ -338,7 +346,7 @@ window.FocusView=(()=>{
   }
   started=true
  }),{once:true})
- return {show:()=>enable(true),tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},selectBackgrounds(values){
+ return {wake:()=>{if(zen)peek()},show:()=>enable(true),tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},selectBackgrounds(values){
   settings.backgrounds=Design.selectionOfBackgrounds({backgrounds:window.Director?.available("backgrounds",values)||values})
   settings.theme=Design.backgroundFor(settings.backgrounds,0)
   if(!enabled)enable(true);else sync()
