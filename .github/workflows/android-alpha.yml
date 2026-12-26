@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -19,6 +19,7 @@ jobs:
         run: |
           javac -d /tmp/clock android/src/SessionClock.java android/test/ClockTest.java
           java -ea -cp /tmp/clock studio.rafli.sela.android.ClockTest
+      - uses: android-actions/setup-android@v3
       - name: Build and verify test APK
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
