@@ -5,7 +5,7 @@ window.MixUI=(()=>{
  const row=p=>el(p,'div','','mixRow')
  const group=(p,name,open=false)=>{const d=el(p,'details');d.open=open;el(d,'summary',name);return el(d,'div','','prefGroup')}
  function field(p,label,o,key,spec,after=()=>D.save(false)){
-  const wrap=el(p,'label',label),range=Array.isArray(spec),pick=typeof spec==='object'&&!range
+  const wrap=el(p,'label',label),range=Array.isArray(spec),pick=spec!=null&&typeof spec==='object'&&!range
   const a=el(wrap,pick?'select':'input')
   a.dataset.mix=key
   if(pick)for(const [k,v] of Object.entries(spec))a.add(new Option(v,k))

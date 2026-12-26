@@ -109,6 +109,8 @@ module.exports=async browser=>{
   await p.evaluate(()=>MixUI.open('filters'))
   await p.getByText('Add filter',{exact:true}).click()
   await p.waitForSelector('.fxPlate')
+  await p.evaluate(()=>MixUI.open('limits'))
+  await p.waitForSelector('[data-mix="fps"]')
   await p.evaluate(()=>MixUI.open('presets'))
   await p.getByPlaceholder('Preset name').fill('Test saved mix')
   await p.getByText('Save current',{exact:true}).click()
