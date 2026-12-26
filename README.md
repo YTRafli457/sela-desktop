@@ -1,7 +1,7 @@
 <p align="center">
   <img src="src-tauri/icons/icon.png" width="96" height="96" alt="Logo spektrum SELA">
 </p>
-<h1 align="center">SELA Desktop 0.5.1 Beta untuk Windows 11 x64</h1>
+<h1 align="center">SELA Lyrics 0.5.1 Beta untuk Windows 11 x64</h1>
 <p align="center">
   <strong>Your music. Your lyrics. Your vibe.</strong><br>
   <em>Musikmu. Lirikmu. Suasanamu.</em>
