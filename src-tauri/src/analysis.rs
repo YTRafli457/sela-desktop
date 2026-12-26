@@ -57,7 +57,7 @@ fn analyse(data:&[f32], rate:u32) -> Levels {
     let wave=data[N-1024..].chunks_exact(4).map(|v|v.iter().sum::<f32>()*0.25).collect();
     Levels{rate,fft,wave,rms:(sq/2048.).sqrt(),bass:(bass.sqrt()*3.).min(1.),pulse:0.}
 }
-fn stream<T:cpal::SizedSample + Copy>(d:&cpal::Device, cfg:&cpal::StreamConfig, ring:Ring,
+fn stream<T:cpal::SizedSample + Copy + 'static>(d:&cpal::Device, cfg:&cpal::StreamConfig, ring:Ring,
     failed:Arc<AtomicBool>, value:fn(T)->f32) -> Result<cpal::Stream,String>{
     let ch=usize::from(cfg.channels).max(1);
     d.build_input_stream(cfg,move |bytes:&[T],_|{

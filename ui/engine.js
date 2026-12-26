@@ -219,7 +219,7 @@ const Immersive=(()=>{
   let dt=t-prior
   if(dt<0||dt>1){history={};token='';beats=0;lastColor=''}
   prior=t;serial=shown
-  const a=o.react&&mode==='local'&&!stream?SelaAudio.measure(audioEl,time):{active:false}
+  const a=o.react&&window.Templates?Templates.levels():{active:false}
   if(a.onset){beats++;lastBeat=t}
   let idx=locate(rows,t),row=rows[idx],until=rows[idx+1]?.[0]??(duration||t+5)
   let blank=!row||lyricKind!=='lyrics'||!row[1].trim()||/^(♪|♫|instrumental|\[instrumental\])$/i.test(row[1])||(!row[2]?.length&&t-row[0]>Math.max(10,row[1].split(/\s+/).length*1.35))
@@ -247,8 +247,9 @@ const Immersive=(()=>{
    if(movie.duration&&Math.abs(movie.currentTime-time%movie.duration)>.6)movie.currentTime=time%movie.duration
   }
   g.clearRect(0,0,viewW,viewH)
-  scenery(o,t,sequence,a,blank,dt)
-  if(!blank)drawText(o,t,a,active,until)
+  const visual=window.Templates?.studio(b,viewW,viewH)
+  if(!visual)scenery(o,t,sequence,a,blank,dt)
+  if(!blank&&(!visual||!Templates.only()))drawText(o,t,a,active,until)
   if(now-lastMetrics>380||changed){
    $('stats').textContent=(blank?'Tanpa lirik':row[2]?.length?'Timing LRC asli':'Timing kata estimasi')+' · '+(a.active?(a.silent?'Hening':'RMS '+a.rms.toFixed(2)+(a.bpm?' · ~'+a.bpm+' BPM':'')):'Tanpa analisis audio')
    lastMetrics=now

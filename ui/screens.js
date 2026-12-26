@@ -5,6 +5,7 @@ window.Displays=(()=>{
  const targets=new Set(),keyName='sela.displays.v1'
  let config={layout:'normal',include:true,order:0,bezel:0,screens:{}},snapshotRows=null,dirty=true,lastSettings='',suspended=false
  try{const data=JSON.parse(localStorage.getItem(keyName));if(data?.screens)config={...config,...data}}catch{}
+ let vizRev=-1
  let assignment={layout:'normal',slot:0,count:1,bezel:0}
  const save=()=>{try{localStorage.setItem(keyName,JSON.stringify(config))}catch{Experience.notice(t('Cannot save display settings.','Pengaturan layar gagal disimpan.'))}dirty=true;send()}
  function arrange(){
@@ -29,7 +30,10 @@ window.Displays=(()=>{
   const list=arrange()
   assign(list.find(s=>s.id===-1))
   if(!targets.size)return
-  const state={list,theme:FocusView.settings,mean:meanCover,title:$('song').textContent,kind:lyricKind,version:generation,settings:Experience.prefs,wordShift:Studio.config.wordShift}
+  const state={list,viz:window.Templates?.policy(),theme:FocusView.settings,mean:meanCover,title:$('song').textContent,kind:lyricKind,version:generation,settings:Experience.prefs,wordShift:Studio.config.wordShift}
+  if(window.Templates&&Templates.revision!==vizRev){
+   channel.postMessage({type:'template',value:Templates.snapshot()});vizRev=Templates.revision
+  }
   const fingerprint=JSON.stringify(state)
   if(dirty||snapshotRows!==rows||fingerprint!==lastSettings){
    channel.postMessage({type:'scene',state,rows})
@@ -42,7 +46,7 @@ window.Displays=(()=>{
  }
  if(channel)channel.onmessage=({data})=>{
   if(!out){
-   if((data.type==='hello'||data.type==='alive'&&!targets.has(data.id))&&Number.isInteger(data.id)){targets.add(data.id);dirty=true;send()}
+   if((data.type==='hello'||data.type==='alive'&&!targets.has(data.id))&&Number.isInteger(data.id)){targets.add(data.id);vizRev=-1;dirty=true;send()}
    if(data.type==='bye'){targets.delete(data.id);dirty=true;send();refreshPanel()}
    return
   }
@@ -51,10 +55,13 @@ window.Displays=(()=>{
    flag.textContent='SELA · '+String(id+1);flag.hidden=false
    clearTimeout(window.labelTimer);window.labelTimer=setTimeout(()=>flag.hidden=true,3500)
   }
+  if(data.type==='template')window.Templates?.receive(data.value)
+  if(data.type==='vizFrame')window.Templates?.receiveAudio(data.frame)
   if(data.type==='scene'){
    const s=data.state,view=s.list.find(v=>v.id===id)
    if(!view)return
    assign(view)
+   window.templateOverride=!!view.theme;window.Templates?.receivePolicy(s.viz)
    window.outputFont=view.face||''
    Object.assign(Experience.prefs,s.settings)
    Experience.labels()
@@ -177,5 +184,5 @@ window.Displays=(()=>{
    range(card,t('Offset (s)','Selisih (d)'),entry,'delay',-2,2,.05)
   })
  }
- return {line,transform,panel,get projecting(){return targets.size>0}}
+ return {line,transform,panel,sendLevels:frame=>channel?.postMessage({type:'vizFrame',frame}),get projecting(){return targets.size>0}}
 })()

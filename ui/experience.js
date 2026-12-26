@@ -9,7 +9,7 @@ const Experience=(()=>{
  const t=(en,id)=>p.lang==='id'?id:en
  const notice=msg=>{clearTimeout(toastId);$('feedback').textContent=msg;$('feedback').hidden=false;toastId=setTimeout(()=>$('feedback').hidden=true,3500)}
  const save=()=>{if(!out)try{localStorage.setItem('sela.experience.1',JSON.stringify(p))}catch{notice(t('Only saved until you close SELA.','Tersimpan sampai SELA ditutup.'))}}
- const names=['Video 1 · Original','Video 2 · Electric','Video 3 · Editorial','Video 4 · Cinematic','Video 5 · Acid','Video 6 · Aurora','Video 7 · Brutalist','Video 8 · Dreamy','Strawberry Milk','Midnight Rose','Lavender Dream','Cherry Blossom','Cotton Candy','Peach Sunset','Blush Pink','Bubble Pop','Coquette','Rose','Bold Pink','Pastel','Original','Pink','Inverted','Blue','Cream','Purple','Dynamic','Beat','Random','RGB Rave','Pink Rave','Cyberpunk','Laser Party','Neon Bass','Hardstyle','Smart Random']
+ const names=['Video 1 · Original','Video 2 · Electric','Video 3 · Editorial','Video 4 · Cinematic','Video 5 · Acid','Video 6 · Aurora','Video 7 · Brutalist','Video 8 · Dreamy','Strawberry Milk','Midnight Rose','Lavender Dream','Cherry Blossom','Cotton Candy','Peach Sunset','Blush Pink','Bubble Pop','Coquette','Rose','Bold Pink','Pastel','Original','Pink','Inverted','Blue','Cream','Purple','Dynamic','Beat','Random','Brat Paper','Brat Mono','Brat Stack','RGB Rave','Pink Rave','Cyberpunk','Laser Party','Neon Bass','Hardstyle','Smart Random']
  function families(){
   return [[t('Classic','Klasik'),Design.basics],['Video',Design.video],['Pastel',Design.themes],['Brat',Design.brat],['DJ & Rave',Design.dj],[t('Mix','Variasi'),['random']]]
  }
@@ -57,6 +57,7 @@ const Experience=(()=>{
   clear.onclick=()=>choose([])
   for(const [label,choices] of families()){
    item(panel,'h3',label,'groupName')
+   if(choices===Design.dj)item(panel,'button',t('Visualizer Templates','Template Visualizer')).onclick=()=>window.Templates.open()
    const grid=item(panel,'div','','sceneGrid')
    for(const key of choices){
     const tile=item(grid,'label','','sceneTile')
@@ -78,7 +79,7 @@ const Experience=(()=>{
  }
  function effectNames(){
   return {marker:t('Marker','Stabilo'),solo:t('Solo','Per kata'),echo:t('Echo','Gema'),paper:t('Paper','Halaman'),still:t('Still','Tenang'),
-   electric:'Electric',editorial:'Editorial',cinema:'Cinematic',acid:'Acid',aurora:'Aurora',brutal:'Brutalist',dreamy:'Dreamy'}
+   electric:'Electric',editorial:'Editorial',cinema:'Cinematic',acid:'Acid',aurora:'Aurora',brutal:'Brutalist',dreamy:'Dreamy',bratPaper:'Brat Paper',bratMono:'Brat Mono',bratStack:'Brat Stack'}
  }
  function selectionLabels(count){
   $('allEffects').textContent=count===Design.looks.length?t('Clear','Kosongkan'):t('Select all','Pilih semua')
@@ -124,6 +125,7 @@ const Experience=(()=>{
  }
  function refresh(){save();window.FocusView?.refresh();labels()}
  function labels(){
+  $('templatesButton').textContent=t('Visualizer Templates','Template Visualizer')
   const id=p.lang==='id'
   document.documentElement.lang=id?'id':'en'
   body.classList.toggle('staticLogo',!p.living)
@@ -263,7 +265,7 @@ const Experience=(()=>{
   const beat=lastScene?.family==='dj'||stage.dataset.theme==='bratBeat'
   const bars=$('spectrumBars')
   if(!beat){bars.hidden=true;stage.style.removeProperty('--power');return}
-  const a=mode==='local'&&!stream&&Studio.config.react?SelaAudio.measure(audioEl,time):{active:false}
+  const a=window.Templates?.levels()||{active:false}
   const live=a.active&&running&&!a.silent
   const level=calm||!live?0:Math.min(1,(a.bass*p.bass*.55+a.pulse*p.sensitivity*.75)*p.intensity)
   stage.style.setProperty('--power',level.toFixed(3))
@@ -387,10 +389,11 @@ const Experience=(()=>{
    heading('Smart Random')
    for(const [k,v] of Object.entries({palette:t('Palette','Palet'),font:'Font',motion:t('Scene','Adegan'),effect:t('Lyric effect','Efek lirik')}))option(v,k)
    heading('Brat')
+   hint(t('Paper, Mono and Stack use their own type in Auto mix. Pick an effect to override it.','Paper, Mono dan Stack punya gaya teks sendiri di mode otomatis. Pilih efek untuk menggantinya.'))
    option('Blur','bratBlur',[0,3,.1])
    heading('DJ & Rave')
    option(t('Audio spectrum','Spektrum audio'),'spectrum')
-   hint(t('Local files use audio analysis. Windows sessions use ambient motion.','File lokal memakai analisis audio. Sesi Windows memakai gerak ambient.'))
+   item(root,'button',t('Visualizer Templates','Template Visualizer')).onclick=()=>window.Templates.open()
    option('Bass','bass',[0,2,.05]);option(t('Beat sensitivity','Sensitivitas beat'),'sensitivity',[0,2,.05])
    option(t('Soft beat accent · respects Studio safety','Aksen beat lembut · mengikuti mode aman Studio'),'flash')
   }else if(tab==='screens'){

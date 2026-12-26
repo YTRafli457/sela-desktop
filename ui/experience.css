@@ -220,3 +220,10 @@ body.focus.zen.pure #notice{display:none}
 body.focus.zen.greeting #welcome{display:grid}
 body.focus.zen:is(.greeting,.onBreak)>header{display:flex!important;visibility:visible;opacity:1}
 body.focus.zen:is(.greeting,.onBreak){cursor:auto}
+
+/* Narrow live typesetting. Keep custom faces and the user's size multiplier. */
+#focusStage[data-effect^=brat] #verse{scale:1;letter-spacing:-.025em;word-spacing:normal;text-align:left;line-height:1.02;filter:blur(var(--bratBlur,.6px));text-wrap:wrap;overflow-wrap:anywhere;transform:scaleX(.78);text-transform:lowercase}
+#focusStage[data-effect^=brat][data-face=Default] #phrase{font-family:Arial,sans-serif;font-weight:400}
+#focusStage[data-effect=bratPaper] #verse{width:min(74vw,57vh);text-align:justify;text-transform:none;filter:blur(calc(var(--bratBlur,.6px) * 2.4))}
+#focusStage[data-effect=bratMono] #verse{width:min(78vw,55vh);text-align:center;text-wrap:balance;letter-spacing:-.014em}
+#focusStage[data-effect=bratStack] #verse{width:min(59vw,43vh);text-align:justify}

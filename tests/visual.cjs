@@ -45,7 +45,7 @@ assert.equal(T.pick([1,0],'pick-zero',[1]),0)
 console.log('OK: timed rests and weighted selection of effect zero')
 global.SelaTiming=T
 const D=require('../ui/design.js')
-assert.equal(D.scenes.length,36)
+assert.equal(D.scenes.length,39)
 for(const [name,[bg,ink,mark,on]] of Object.entries(D.colors)){
  assert(ratio(bg,ink)>4.5,name+' text')
  assert(ratio(mark,on)>4.5,name+' highlight')
@@ -65,13 +65,13 @@ for(const count of [2,3,4]){
  assert.equal(Array.from({length:count},(_,n)=>D.projectRow(r,n,count)[1]).join(' '),r[1])
 }
 assert.deepEqual(D.scene('random',7,{palette:true,motion:true},'seed'),D.scene('random',7,{palette:true,motion:true},'seed'))
-console.log('OK: 36 immersive choices, palettes, vocal timing, source preservation and splits')
+console.log('OK: 39 immersive choices, palettes, vocal timing, source preservation and splits')
 
 // Every possible subset is allowed. Only an empty selection delegates to Auto.
 assert.deepEqual(D.selection({look:'mix'}),[])
 assert.deepEqual(D.selection({look:'still'}),['still'])
 assert.deepEqual(D.selection({effects:['echo','still','echo',false,'bad']}),['echo','still'])
-assert.equal(D.looks.length,12)
+assert.equal(D.looks.length,15)
 for(let mask=1;mask<2**D.looks.length;mask++){
  const chosen=D.looks.filter((_,n)=>mask&(1<<n))
  assert.deepEqual(D.selection({effects:chosen}),chosen)
@@ -81,11 +81,11 @@ for(let mask=1;mask<2**D.looks.length;mask++){
   assert.equal(D.effectFor(chosen,i,true).motion,'plain')
  }
 }
-console.log('OK: 4095 effect combinations, legacy settings, deterministic rotation and reduced motion')
+console.log('OK: 32767 effect combinations, legacy settings, deterministic rotation and reduced motion')
 
-assert.equal(D.backgrounds.length,41)
+assert.equal(D.backgrounds.length,44)
 assert.deepEqual(D.selectionOfBackgrounds({theme:'rain'}),['rain'])
 assert.deepEqual(D.selectionOfBackgrounds({backgrounds:['light','acid','acid','invalid','dark']}),['light','acid','dark'])
 assert.equal(D.backgroundFor([],24),'aura')
-for(let i=0;i<123;i++)assert.equal(D.backgroundFor(D.backgrounds,i),D.backgrounds[i%41])
-console.log('OK: 41 backgrounds, legacy migration, invalid input and independent rotation')
+for(let i=0;i<123;i++)assert.equal(D.backgroundFor(D.backgrounds,i),D.backgrounds[i%44])
+console.log('OK: 44 backgrounds, legacy migration, invalid input and independent rotation')

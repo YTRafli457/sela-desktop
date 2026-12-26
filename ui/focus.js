@@ -55,6 +55,10 @@ window.FocusView=(()=>{
   themeKey=id;stage.dataset.theme=theme
   const root=document.documentElement.style
   const scene=Experience.appearance(theme,i,$('song').textContent,settings.theme)
+  if(theme==='bratMono'&&!settings.reduce&&!reduced.matches&&!Studio.config.safe&&!Studio.config.reduce){
+   const period=Studio.config.noFlash?12:6
+   if(Math.floor((rows[i]?.[0]||0)/period)%2)scene.tone='monoDark'
+  }
   let colors=Design.colors[scene.tone]||FocusPalette.palette(scene.tone,meanCover,i)
   ;['--paper','--ink','--mark','--on-mark'].forEach((v,j)=>root.setProperty(v,colors[j]))
   root.setProperty('--average',meanCover?'rgb('+meanCover.join(',')+')':'#a28dff')
@@ -86,6 +90,9 @@ window.FocusView=(()=>{
   const w=innerWidth,h=innerHeight
   const room=zen?.79:h<490?.45:w<=810?.46:.61
   let size=Math.min(h*(mode==='solo'?.37:mode==='echo'?.135:.159),w*(mode==='solo'?.23:mode==='paper'?.064:mode==='echo'?.119:.087))
+  if(mode==='bratPaper')size=Math.min(w*.132,h*.145)
+  if(mode==='bratMono')size=Math.min(w*.06,h*.072)
+  if(mode==='bratStack')size=Math.min(w*.119,h*.127)
   const box=$('verse')
   size*=Experience.scene?.size||1
   for(let n=0;n<40;n++){
@@ -105,7 +112,9 @@ window.FocusView=(()=>{
  function renderRow(row,i,until){
   row=Experience.rowFor(row,i)
   seq=row?words(row,until):[]
-  const style=Design.effectFor(settings.effects,i,calm,Experience.scene.effect)
+  const preset=stage.dataset.theme
+  const effects=!settings.effects.length&&Design.looks.includes(preset)&&preset.startsWith('brat')?[preset]:settings.effects
+  const style=Design.effectFor(effects,i,calm,Experience.scene.effect)
   which=style.mode
   stage.dataset.look=style.name
   stage.dataset.typeMotion=style.motion
@@ -121,6 +130,10 @@ window.FocusView=(()=>{
   const status=lyricKind!=='lyrics'
   $('notice').textContent=status?(rows[0]?.[1]||''):''
   if(!row){if(!status&&!zen&&rows.length&&i<0)$('notice').textContent='···';return}
+  if(which.startsWith('brat')){
+   if(calm)phrase.textContent=row[1]
+   fit();return
+  }
   if(which==='still')phrase.textContent=row[1]
   if(which==='solo'||which==='echo')return
   if(which==='paper'){
@@ -142,6 +155,18 @@ window.FocusView=(()=>{
   if(hot)hot.removeAttribute('style')
   active=k
   if(which==='still'||!seq.length)return
+  if(which.startsWith('brat')){
+   if(!calm){
+    const text=seq.slice(0,k+1).map(pair=>pair[1]).join('').trim()
+    phrase.textContent=text
+    fit()
+    if(which==='bratStack'&&Experience.prefs.intensity&&!Studio.config.noCamera){
+     entrance?.cancel()
+     entrance=phrase.animate({transform:['translateY(.035em)','none']},{duration:130/Experience.prefs.speed})
+    }
+   }
+   return
+  }
   if(which==='marker'||which==='paper'){
    Array.from(phrase.children).forEach((s,j)=>s.className=j===k?'hot':which==='marker'&&!calm&&j>k?'future':'')
    hot=phrase.children[k]
@@ -281,7 +306,7 @@ window.FocusView=(()=>{
  },true)
  enable(true)
  if(invoke&&window.__TAURI__?.window&&!Experience.out&&Experience.prefs.bootFull)fullscreen(true)
- return {tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},selectBackgrounds(values){
+ return {show:()=>enable(true),tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},selectBackgrounds(values){
   settings.backgrounds=Design.selectionOfBackgrounds({backgrounds:values})
   settings.theme=Design.backgroundFor(settings.backgrounds,0)
   if(!enabled)enable(true);else sync()

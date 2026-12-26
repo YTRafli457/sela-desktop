@@ -10,6 +10,8 @@ const Design=(()=>{
   cherry:['#ffd4d9','#500a24','#a40b38','#ffffff'],lavender:['#e5ddff','#342258','#48258e','#f8f5ff'],
   blush:['#f9cbba','#5f1836','#8c2041','#fff9ea'],rose:['#280f25','#ffd4eb','#ffa5ce','#350d29'],
   candy:['#ff63bc','#310022','#260b20','#ffb4fd'],peach:['#ffe5ca','#502313','#a33c1f','#fffaff'],
+  bratPaper:['#ffffff','#080808','#080808','#ffffff'],bratMono:['#ffffff','#070707','#070707','#ffffff'],
+  bratStack:['#f7f7f7','#080808','#080808','#ffffff'],monoDark:['#050505','#fafafa','#ffffff','#070707'],
   brat:['#bcff24','#101306','#141808','#e4ff97'],bratPink:['#ff83d2','#180714','#260615','#ffd2e8'],
   bratBlue:['#9dccff','#0e142a','#171231','#c6ddff'],bratBlack:['#13150f','#c0ff29','#dfff66','#151907'],
   bratCream:['#fff0d3','#12100d','#262417','#fff7dd'],bratPurple:['#c69aff','#130f29','#170c2d','#e4baff'],
@@ -18,7 +20,7 @@ const Design=(()=>{
  }
  const video=['ref','electric','editorial','cinema','acid','aurora','brutal','dreamy']
  const themes=['strawberry','rose','lavender','cherry','candy','peach','blush','bubble','coquette','petal','pop','lilac']
- const brat=['brat','bratPink','bratBlack','bratBlue','bratCream','bratPurple','bratDynamic','bratBeat','bratRandom']
+ const brat=['brat','bratPink','bratBlack','bratBlue','bratCream','bratPurple','bratDynamic','bratBeat','bratRandom','bratPaper','bratMono','bratStack']
  const dj=['rave','neon','cyber','laser','bass','hard']
  const scenes=[...video,...themes,...brat,...dj,'random']
  const basics=['aura','album','dark','light','rain']
@@ -32,7 +34,7 @@ const Design=(()=>{
  }
  // Cue numbers (not a timer) keep a custom rotation in sync on seek and on remote screens.
  const styles={marker:'marker',solo:'solo',echo:'echo',paper:'paper',still:'still',
-  electric:'solo',editorial:'marker',cinema:'still',acid:'solo',aurora:'marker',brutal:'marker',dreamy:'marker'}
+  electric:'solo',editorial:'marker',cinema:'still',acid:'solo',aurora:'marker',brutal:'marker',dreamy:'marker',bratPaper:'bratPaper',bratMono:'bratMono',bratStack:'bratStack'}
  const looks=Object.keys(styles)
  function selection(prefs){
   const values=Array.isArray(prefs?.effects)?prefs.effects:[prefs?.look]
