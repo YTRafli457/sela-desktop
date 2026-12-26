@@ -133,7 +133,7 @@ body.greeting #livingMark{transform:translate(var(--mx),var(--my)) scale(var(--m
 #lookBox .sceneRow,#playerLabel{justify-content:space-between}
 .sheet select,#options select{background:#2b2939;color:#f9f7ff;min-width:0;max-width:65%;border-radius:10px;padding:7px 10px;font-size:14px}
 #feedback{position:fixed;bottom:20%;left:50%;translate:-50%;padding:12px 20px;border-radius:14px;background:#171620;color:white;z-index:40}
-body.output header,body.output footer,body.output #notice,body.output #welcome,.focus.zen.pure>header,.focus.zen.pure>footer,.pure.zen #feedback{display:none!important}
+body.output header,body.output footer,body.output #notice,body.output #welcome,.focus.zen.pure:not(.greeting,.onBreak)>header,.focus.zen.pure>footer,.pure.zen #feedback{display:none!important}
 .output,.pure.zen{cursor:none}
 [hidden]{display:none!important}
 @media(max-height:430px){#greeting{top:43%}#prompt{margin:1vh auto}#tagline{margin:1vh auto}.ribbon,.halo{bottom:-79%}}
@@ -218,8 +218,13 @@ body.focus.zen.pure #notice{display:none}
 
 /* The welcome and break share the header mark, also at native fullscreen startup. */
 body.focus.zen.greeting #welcome{display:grid}
-body.focus.zen:is(.greeting,.onBreak)>header{display:flex!important;visibility:visible;opacity:1}
+body.focus.zen:is(.greeting,.onBreak)>header{display:flex!important;visibility:visible;opacity:1;pointer-events:auto}
 body.focus.zen:is(.greeting,.onBreak){cursor:auto}
+body.focus.zen:is(.greeting,.onBreak)>header,body.focus.zen.peek>header{pointer-events:auto}
+body.zen:has(dialog[open],:popover-open),body.zen dialog,body.zen .sheet{cursor:auto}
+#welcome,#livingMark,#breakView,#feedback{pointer-events:none}
+.greeting #skipIntro{pointer-events:auto}
+body.focus.zen:not(.pure):has(dialog[open],:popover-open)>header{visibility:visible;opacity:1;pointer-events:auto}
 
 /* Narrow live typesetting. Keep custom faces and the user's size multiplier. */
 #focusStage[data-effect^=brat] #verse{scale:1;letter-spacing:-.025em;word-spacing:normal;text-align:left;line-height:1.02;filter:blur(var(--bratBlur,.6px));text-wrap:wrap;overflow-wrap:anywhere;transform:scaleX(.78);text-transform:lowercase}

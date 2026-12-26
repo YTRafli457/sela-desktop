@@ -45,13 +45,13 @@ const Preferences=(()=>{
   }
  }
  function about(root,t,item){
-  const repo='https://github.com/YTRafli457/sela-desktop'
+  const repo='https://github.com/YTRafli457/SELA-Lyrics'
   const hero=item(root,'div','','aboutHero')
   const logo=item(hero,'img','')
   logo.src='mark.svg';logo.alt=''
   item(hero,'strong','SELA')
   item(hero,'div',t('Your music. Your lyrics. Your vibe.','Musikmu. Lirikmu. Suasanamu.'),'aboutTag')
-  item(hero,'small','0.5.2 Beta · V1  /  Windows x64')
+  item(hero,'small','0.5.3 Beta 1  /  Windows x64')
   const rows=item(root,'div','','infoRows')
   function row(key,label,value,url){
    const el=item(rows,url?'a':'div','','infoRow')

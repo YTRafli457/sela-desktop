@@ -1,9 +1,10 @@
 const Experience=(()=>{
  const body=document.body,out=Number.isInteger(window.__SELA_OUTPUT)
- const defaults={lang:'en',bootFull:true,autoUpdate:false,channel:'beta',skip:'',welcome:true,living:true,pulse:true,breakStyle:'pulse',bratBlur:.6,spectrum:true,remind:0,adText:'',pure:false,vocal:true,echoSize:1,echoBlur:0,echoAlpha:.19,echoGap:1.1,echoMotion:true,echoColor:'',fonts:{},intensity:.75,speed:1,sensitivity:1,bass:1,palette:true,font:false,motion:true,effect:true,flash:false}
+ const defaults={lang:'en',startup:'fullscreen',autoUpdate:false,channel:'beta',skip:'',welcome:true,living:true,pulse:true,breakStyle:'pulse',bratBlur:.6,spectrum:true,remind:0,adText:'',pure:false,vocal:true,echoSize:1,echoBlur:0,echoAlpha:.19,echoGap:1.1,echoMotion:true,echoColor:'',fonts:{},intensity:.75,speed:1,sensitivity:1,bass:1,palette:true,font:false,motion:true,effect:true,flash:false}
  let p=structuredClone(defaults),activeTheme='aura',lastScene,echoAt=Infinity,tab='general',lastGreeting=false,ad=false,lastMode='',toastId,first=true,bootTimer
  try{
   const saved=JSON.parse(localStorage.getItem('sela.experience.1'))
+  if(saved?.bootFull===false)p.startup='windowed'
   for(const [key,value] of Object.entries(saved||{}))if(Object.hasOwn(defaults,key)&&typeof defaults[key]===typeof value&&value!==null)p[key]=value
  }catch{}
  const t=(en,id)=>p.lang==='id'?id:en
@@ -343,10 +344,13 @@ const Experience=(()=>{
    field(t('Language','Bahasa'),'select',p.lang,v=>{p.lang=v;refresh();show(tab)},{en:'English',id:'Indonesia'})
    heading(t('Welcome & display','Sambutan dan tampilan'),true)
    option(t('Opening animation','Animasi pembuka'),'welcome')
-   option(t('Start in fullscreen','Buka dalam layar penuh'),'bootFull')
+   field(t('Startup window mode','Mode jendela saat dibuka'),'select',p.startup,v=>{p.startup=v;save()},{
+    remember:t('Remember last window state','Ingat kondisi terakhir'),windowed:t('Windowed','Jendela'),
+    maximized:t('Maximized','Maksimal'),fullscreen:t('Fullscreen','Layar penuh')
+   }).id='startupMode'
    option(t('Animate the logo','Animasi logo'),'living')
    option('Pure Immersive · F11','pure')
-   hint(t('Pure hides all controls, even when you move the mouse. Press Esc to exit.','Pure menyembunyikan kontrol meski mouse bergerak. Tekan Esc untuk keluar.'))
+   hint(t('Pure hides controls during playback. Q opens Quick Settings. Esc exits fullscreen.','Pure menyembunyikan kontrol saat memutar. Tekan Q untuk pengaturan cepat atau Esc untuk keluar.'))
    heading(t('Ad breaks','Jeda iklan'))
    option(t('Show Pulse during known breaks','Tampilkan Pulse saat jeda dikenali'),'pulse')
    field(t('Animation','Animasi'),'select',p.breakStyle,v=>{p.breakStyle=v;refresh()},{pulse:'Pulse',wave:'Wave',orbit:'Orbit',ambient:'Ambient',minimal:'Minimal'})
@@ -400,7 +404,7 @@ const Experience=(()=>{
    window.Displays?.panel(root)
   }else if(tab==='updates'){
    heading(t('Software updates','Pembaruan aplikasi'),true)
-   hint('SELA Preview · 0.5.2 Beta · V1')
+   hint('SELA Preview · 0.5.3 Beta 1')
    field(t('Release channel','Kanal rilis'),'select',p.channel,v=>{p.channel=v;save()},{beta:'Beta',stable:'Stable'})
    option(t('Check GitHub at startup','Periksa GitHub saat dibuka'),'autoUpdate')
    const check=item(root,'button',t('Check for updates','Periksa pembaruan'))
@@ -420,7 +424,7 @@ const Experience=(()=>{
  }
  async function updates(status){
   try{
-   const response=await fetch('https://api.github.com/repos/YTRafli457/sela-desktop/releases?per_page=25',{signal:AbortSignal.timeout(9000)})
+   const response=await fetch('https://api.github.com/repos/YTRafli457/SELA-Lyrics/releases?per_page=25',{signal:AbortSignal.timeout(9000)})
    if(!response.ok)throw Error()
    const candidates=(await response.json()).filter(x=>!x.draft&&(p.channel==='beta'||!x.prerelease&&!x.tag_name.includes('-'))&&/^v?\d+\.\d+\.\d+(-[\w.-]+)?$/.test(x.tag_name)&&x.assets?.some(a=>a.state==='uploaded'&&a.name.endsWith('.exe')))
    const version=x=>x.replace(/^v/,'').split('-')[0].split('.').map(Number)
@@ -428,14 +432,14 @@ const Experience=(()=>{
    const latest=candidates.sort((a,b)=>compare(version(b.tag_name),version(a.tag_name)))[0]
    if(!latest){if(status)status.textContent=t('No published installer on this channel.','Belum ada installer di kanal ini.');return}
    const tag=latest.tag_name
-   const newer=compare(version(tag),[0,5,2])>0||compare(version(tag),[0,5,2])===0&&!tag.includes('-')&&!latest.prerelease
+   const newer=compare(version(tag),[0,5,3])>0||compare(version(tag),[0,5,3])===0&&!tag.includes('-')&&!latest.prerelease
    if(status){
     status.replaceChildren()
     const info=item(status,'span',t('Latest public release','Rilis publik terbaru')+' · '+tag)
     if(newer){
      item(status,'p',(latest.body||'').slice(0,400))
      const a=item(status,'a','GitHub Releases ↗')
-     a.href='https://github.com/YTRafli457/sela-desktop/releases/tag/'+tag;a.target='_blank';a.rel='noreferrer'
+     a.href='https://github.com/YTRafli457/SELA-Lyrics/releases/tag/'+tag;a.target='_blank';a.rel='noreferrer'
      window.SelaUpdates?.offer(status,latest,item)
      item(status,'button',t('Remind tomorrow','Ingatkan besok')).onclick=()=>{p.remind=Date.now()+864e5;save();status.textContent=t('Reminder set.','Pengingat tersimpan.')}
      item(status,'button',t('Skip this release','Lewati versi ini')).onclick=()=>{p.skip=tag;save();status.textContent=t('Skipped','Dilewati')+' · '+tag}

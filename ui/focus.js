@@ -242,18 +242,32 @@ window.FocusView=(()=>{
  }
  function peek(show=true){
   clearTimeout(timer)
-  if(Experience.pure)show=false
+  if(Experience.pure&&!body.classList.contains('greeting'))show=false
   body.classList.toggle('peek',show&&zen)
   if(show&&zen)timer=setTimeout(()=>peek(!!document.querySelector(':popover-open,dialog[open]')),2000)
  }
- async function fullscreen(flag){
-  if(!flag&&!zen)return
+ const native=!!(invoke&&window.__TAURI__?.window&&!Experience.out)
+ let switching=false,resizeTimer,started=false
+ const remember=state=>{if(native)try{localStorage.setItem('sela.window.v1',state)}catch{}}
+ async function recordState(){
+  if(!native||!started||switching||Immersive.active||document.hidden||document.querySelector('dialog[open]'))return
+  try{
+   const state=await invoke('window_state',{maximize:false})
+   if(!switching&&!zen&&['windowed','maximized'].includes(state))remember(state)
+  }catch{}
+ }
+ async function fullscreen(flag,start=false){
+  if(switching||flag===zen)return
+  switching=true
   try{
    if(invoke)await invoke('immersive',{enabled:flag})
    else if(flag&&!document.fullscreenElement)await document.documentElement.requestFullscreen()
    else if(!flag&&document.fullscreenElement)await document.exitFullscreen()
-  }catch{if(flag){$('notice').textContent='Layar penuh tidak tersedia.';return}}
-  zen=flag;body.classList.toggle('zen',flag);peek(false);stamp=''
+  }catch{Experience.notice(Experience.t('Fullscreen unavailable','Layar penuh tidak tersedia'));return}
+  finally{switching=false}
+  zen=flag;body.classList.toggle('zen',flag);peek(start);stamp=''
+  if(flag)remember('fullscreen')
+  else{remember('windowed');recordState()}
   $('big').title=flag?'Keluar (Esc)':'Lirik layar penuh (F11)'
   $('big').setAttribute('aria-label',$('big').title)
  }
@@ -282,10 +296,11 @@ window.FocusView=(()=>{
   },true)
   sheet.addEventListener('beforetoggle',e=>{if(e.newState==='open')$('moreInfo').textContent=$('badge').textContent})
  }
- for(const type of ['pointermove','pointerdown','focusin'])document.addEventListener(type,()=>{if(zen)peek()})
+ for(const type of ['pointermove','pointerdown','focusin','mousemove','pointerenter'])document.addEventListener(type,()=>{if(zen)peek()})
  document.addEventListener('fullscreenchange',()=>{if(!invoke&&zen&&!document.fullscreenElement)fullscreen(false)})
  document.fonts.ready.then(()=>{stamp='';idx=-2})
- window.addEventListener('resize',()=>{stamp='';rainDirty=true})
+ window.addEventListener('focus',()=>{if(zen)peek()})
+ window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(recordState,240);stamp='';rainDirty=true})
  window.addEventListener('keydown',e=>{
   if(Experience.out||Immersive.active)return
   if(!enabled)return
@@ -297,15 +312,30 @@ window.FocusView=(()=>{
   const k=e.key.toLowerCase()
   if(k==='f11'||zen&&k==='escape'){e.preventDefault();e.stopImmediatePropagation();fullscreen(!zen);return}
   if(e.target.matches('input,textarea,select')&&e.target.id!=='seek')return
-  if(zen&&Experience.pure&&k==='s'){e.stopImmediatePropagation();return}
+  if(k==='q'||k==='s'){
+   e.preventDefault();e.stopImmediatePropagation();$('lookBox').showPopover();peek()
+   $('styleSettings').focus({preventScroll:true});return
+  }
+  if(k==='tab'&&zen)peek()
   if(k==='m'||k==='r'){
    const {looks}=Design
    choose(k==='r'?[]:[looks[(looks.indexOf(stage.dataset.look)+1)%looks.length]])
-  }else if(k==='s'){e.stopImmediatePropagation();$('lookBox').showPopover();peek()}
+  }
   else if(k===' '&&(zen||!e.target.matches('button'))){e.preventDefault();$('play').click()}
  },true)
  enable(true)
- if(invoke&&window.__TAURI__?.window&&!Experience.out&&Experience.prefs.bootFull)fullscreen(true)
+ if(native)window.addEventListener('load',()=>requestAnimationFrame(async()=>{
+  let startup=Experience.prefs.startup
+  if(startup==='remember'){
+   try{startup=localStorage.getItem('sela.window.v1')||'windowed'}catch{startup='windowed'}
+  }
+  if(!zen&&!Immersive.active&&!switching){
+   if(startup==='fullscreen')await fullscreen(true,true)
+   else if(startup==='maximized')try{await invoke('window_state',{maximize:true});remember('maximized')}catch{remember('windowed')}
+   else remember('windowed')
+  }
+  started=true
+ }),{once:true})
  return {show:()=>enable(true),tick,refresh:sync,resizeLyrics:fit,get settings(){return settings},selectBackgrounds(values){
   settings.backgrounds=Design.selectionOfBackgrounds({backgrounds:values})
   settings.theme=Design.backgroundFor(settings.backgrounds,0)

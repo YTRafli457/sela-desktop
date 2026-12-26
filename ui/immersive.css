@@ -15,7 +15,7 @@
 #visualPanel .pool label{justify-content:flex-start}
 #visualPanel .pool input[type=number]{margin-left:auto}
 #visualPanel .sticky{position:sticky;top:-18px;background:#0a1615;padding:10px 0;z-index:2}
-#film{display:none}#immersive:not([hidden])~*{pointer-events:none}
+#film{display:none}#immersive:not([hidden])~*:not(dialog){pointer-events:none}
 body.inShow{overflow:hidden}
 body.inShow>header,body.inShow>main,body.inShow>nav,body.inShow>footer,body.inShow>#motionControls{display:none!important}
 #deck button{font-size:13px;padding:9px 15px}
