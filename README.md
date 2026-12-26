@@ -1,6 +1,6 @@
-# SELA Desktop 0.5.0 Beta untuk Windows 11 x64
+# SELA Desktop 0.5.1 Beta untuk Windows 11 x64
 
-[Unduh versi terbaru (0.5.0)](https://github.com/YTRafli457/sela-desktop/releases/download/v0.5.0-beta/SELA-0.5.0-Beta-Setup.exe)
+[Unduh versi terbaru (0.5.1)](https://github.com/YTRafli457/sela-desktop/releases/download/v0.5.1-beta/SELA-Preview-0.5.1-r3-x64-Setup.exe)
 
 SELA menampilkan lirik tersinkron, sampul dari sesi media Windows, dan animasi layar penuh. Aplikasi ini dibangun dengan Rust dan Tauri 2. Pengujian otomatis belum mencakup instalasi di PC fisik. Tidak perlu PowerShell, server lokal, atau login Spotify untuk membaca sesi media. Windows perlu WebView2 dan pemutar yang membagikan informasi media.
 
