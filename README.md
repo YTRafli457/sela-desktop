@@ -1,14 +1,14 @@
-# SELA Preview 0.5.1 Beta · Windows x64
+# SELA Preview 0.5.1 Beta R3 · Windows x64
 
-[Unduh versi terbaru (0.5.0)](https://github.com/YTRafli457/sela-desktop/releases/download/v0.5.0-beta/SELA-0.5.0-Beta-Setup.exe)
+[Unduh installer Windows x64](https://github.com/YTRafli457/sela-desktop/releases/download/v0.5.1-beta/SELA-Preview-0.5.1-r3-x64-Setup.exe) · [Catatan rilis dan SHA-256](https://github.com/YTRafli457/sela-desktop/releases/tag/v0.5.1-beta) · [Situs SELA](https://raflistudio.vercel.app/sela)
 
 SELA menampilkan lirik tersinkron, sampul dari sesi media Windows, dan animasi layar penuh. Aplikasi ini dibangun dengan Rust dan Tauri 2. Pengujian otomatis belum mencakup instalasi di PC fisik. Tidak perlu PowerShell, server lokal, atau login Spotify untuk membaca sesi media. Windows perlu WebView2 dan pemutar yang membagikan informasi media.
 
 [Code signing policy](SIGNING.md) · Pemeriksaan SHA-256, status tanda tangan installer dan privasi.
 
-## Pengembangan 0.5.1 Beta
+## Memulai dengan 0.5.1 Beta R3
 
-Tautan di atas membuka rilis publik 0.5.0. Preview 0.5.1 memakai identitas paket terpisah agar pengujian tidak menggantikan rilis publik. Pengaturan 0.5.0 tidak otomatis disalin ke Preview. Simpan ekspor preset bila diperlukan.
+Unduh EXE, periksa [SHA-256](SIGNING.md), lalu ikuti petunjuk pemasangan. Installer beta belum ditandatangani secara digital. Buka **SELA Preview** dari Start. Aplikasi ini terpasang terpisah dari [SELA 0.5.0](https://github.com/YTRafli457/sela-desktop/releases/tag/v0.5.0-beta). Pengaturan 0.5.0 tidak otomatis disalin ke Preview. Simpan ekspor preset bila diperlukan.
 
 Saat SELA dibuka, aplikasi mencoba membaca sesi media aktif di Windows. Jika belum ada lagu, layar menampilkan petunjuk untuk mulai memutar musik. Buka **Musik** untuk berhenti mengikuti Windows atau mengatur perilaku saat startup. Gunakan Music → Player untuk memilih sesi lain jika ada. English menjadi bahasa awal. Menu tiga titik → Settings → General → Language menyediakan Bahasa Indonesia.
 
@@ -52,7 +52,7 @@ Analisis Web Audio memakai audio lokal. Tempo adalah perkiraan. Sesi Windows men
 
 ## Verifikasi
 
-Jalankan node tests/sync.cjs dan node tests/visual.cjs. Untuk uji antarmuka pasang Playwright dan Edge lalu jalankan node tests/browser.cjs. Uji tersebut mencakup pergantian mode, kontrol dan keluar dari layar penuh dalam browser. Periksa sendiri WebView2, dua monitor dengan DPI berbeda, stabilitas selama satu album dan sinkronisasi pemutar nyata sebelum rilis publik.
+Jalankan node tests/sync.cjs dan node tests/visual.cjs. Untuk uji antarmuka pasang Playwright dan Edge lalu jalankan node tests/browser.cjs. Uji tersebut mencakup pergantian mode, kontrol dan keluar dari layar penuh dalam browser. Periksa sendiri WebView2, dua monitor dengan DPI berbeda, stabilitas selama satu album dan sinkronisasi pemutar nyata sebelum memakai versi beta ini untuk acara.
 
 ## Kontribusi
 
@@ -62,7 +62,7 @@ Fork proyek ini dan buat branch untuk perubahanmu. Sertakan langkah reproduksi u
 
 Copyright (C) 2026 YTRafli457. SELA Desktop didistribusikan berdasarkan [GNU General Public License versi 3](LICENSE) (GPL-3.0-only), tanpa jaminan. Dependensi dan konten dari layanan eksternal tetap mengikuti lisensi masing-masing.
 
-## Pengaturan Preview R3
+## Pengaturan R3
 
 - Saat menyapa, SELA membuka dua mata dan melambaikan tangan. Sesudah lambaian, mata berubah menjadi spektrum. Ikon jeda mengikuti status pemutar dan kembali ke spektrum saat lagu dilanjutkan.
 - Di **Pengaturan → Layar**, centang monitor yang diinginkan pada desktop Windows yang memakai Extend. Buka pengaturan tiap layar aktif untuk menyesuaikan urutan, waktu, font, latar dan efek. Tekan Esc pada layar keluaran untuk menutupnya.
@@ -90,10 +90,10 @@ Buka Tema → Studio visual. Pilih Orbit, Bloom, Laguna atau Mono untuk mengubah
 ## Catatan versi Preview 0.5.1
 
 - Style membuka Video 1–8, dua belas tema pastel dan merah muda, sembilan varian Brat, enam DJ & Rave, serta Smart Random. Font awal tetap Space Grotesk dan DM Sans. Pilihan tambahan termasuk Arial Black menggunakan font terpasang dan kembali ke font cadangan bila tidak tersedia.
-- F11 dengan Pure Immersive menyembunyikan kontrol selama layar penuh. Esc mengembalikannya. Settings → Type menyimpan tipografi per mode. Effects mengatur empat baris Vocal Echo untuk bagian dalam kurung, spektrum audio lokal dan variasi acak. Penentuan vokal adalah perkiraan. Nonaktifkan Vocal Echo untuk melihat teks asli.
+- F11 dengan Pure Immersive menyembunyikan kontrol selama layar penuh. Esc mengembalikannya. Settings → Typography menyimpan tipografi per mode. Lyric effects mengatur empat baris Vocal Echo untuk bagian dalam kurung, spektrum audio lokal dan variasi acak. Penentuan vokal adalah perkiraan. Nonaktifkan Vocal Echo untuk melihat teks asli.
 - Saat menunggu sesi, logo spektrum menyapa pengguna. Matikan animasi di General. Deteksi iklan hanya memakai petunjuk metadata yang terbatas dan dapat salah. Pulse, Wave, Orbit, Ambient dan Minimal merupakan tampilan visual. SELA tidak melewati iklan.
 - Tampilan DJ memakai audio file lokal melalui Web Audio. Untuk sesi Windows dan layar tambahan, gerak latar bersifat ambient. Mode aman dan opsi kenyamanan Studio membatasi gerak.
-- Untuk layar kabel, atur Windows ke Extend lalu pilih menu tiga titik → Displays → Open pada monitor tambahan. Gunakan Identify, atur urutan dan selisih waktu. Normal menampilkan baris sama, Split membagi kata, Sequential membagi baris, Surround Echo memisahkan vokal, Extended meregangkan kanvas. Tutup layar tambahan sebelum melepaskan kabel. Uji ulang saat susunan monitor atau skala DPI berubah. Penerima Wi-Fi belum tersedia.
+- Untuk layar kabel, atur Windows ke Extend lalu pilih menu tiga titik → Displays. Centang monitor tambahan. Gunakan Identify, atur urutan dan selisih waktu. Normal menampilkan baris sama, Split membagi kata, Sequential membagi baris, Surround Echo memisahkan vokal, Extended meregangkan kanvas. Tutup layar tambahan sebelum melepaskan kabel. Uji ulang saat susunan monitor atau skala DPI berubah. Penerima Wi-Fi belum tersedia.
 - About menautkan situs, sumber, lisensi, pelaporan dan Trakteer Rafli Studio. Pemeriksaan rilis opsional menghubungi API GitHub. Tidak ada unggahan audio untuk pemeriksaan tersebut.
 
 ### Pembaruan bertanda tangan
@@ -102,4 +102,4 @@ Build standar cabang ini hanya memeriksa daftar rilis. Untuk distribusi terverif
 
 ### Batas pengujian
 
-Tes tampilan menggunakan Edge dengan data sintetis. Kompilasi di runner Windows tidak memverifikasi perilaku di Windows 10 22H2 atau Windows 11 pada perangkat pengguna. Periksa penginstalan, perubahan hak akses, WebView2, sinkronisasi pemutar nyata, layar fisik dan penggunaan RAM dalam sesi panjang sebelum rilis. Tampilan lama masih memiliki beberapa teks yang belum diterjemahkan. Pengguna bertanggung jawab atas izin untuk pemutaran dan tampilan lirik di tempat umum.
+Tes tampilan menggunakan Edge dengan data sintetis. Kompilasi di runner Windows tidak memverifikasi perilaku di Windows 10 22H2 atau Windows 11 pada perangkat pengguna. Periksa penginstalan, perubahan hak akses, WebView2, sinkronisasi pemutar nyata, layar fisik dan penggunaan RAM dalam sesi panjang sebelum mengandalkannya untuk pertunjukan. Tampilan lama masih memiliki beberapa teks yang belum diterjemahkan. Pengguna bertanggung jawab atas izin untuk pemutaran dan tampilan lirik di tempat umum.

@@ -2,20 +2,20 @@
 
 SELA • Rafli Studio • Windows x64
 
-**Status saat ini** — SELA Preview 0.5.1 Beta dari [build 51818434724](https://github.com/YTRafli457/sela-desktop/actions/runs/51818434724) masih tanpa tanda tangan Authenticode. Belum ada layanan penandatanganan yang aktif untuk build ini. Berkas yang telah diunduh tidak berubah saat proses build diperbarui.
+**Status saat ini** — SELA Preview 0.5.1 Beta R3 dari [build 51867652557](https://github.com/YTRafli457/sela-desktop/actions/runs/51867652557) masih tanpa tanda tangan Authenticode. Belum ada layanan penandatanganan yang aktif untuk build ini. Berkas yang telah diunduh tidak berubah saat proses build diperbarui.
 
 ## Memeriksa installer Preview
 
-Ukuran file acuan 3.089.659 byte. SHA-256 di bawah hanya untuk installer NSIS dari build tersebut. Jangan memakainya untuk installer 0.5.0, MSI, atau hasil build ulang.
+Ukuran file acuan 3.204.003 byte. SHA-256 di bawah hanya untuk installer NSIS dari build tersebut. Jangan memakainya untuk installer versi sebelumnya, MSI, atau hasil build ulang.
 
 ```text
-8f97219d77c3d707ac679996dc6c3c1f6f3df13c9dd503a110d7fe3b9a1218d9
+984aa0f5c8a4d5d22befd771117a5e06efb3568f5a5cba7da9076ffbb9977938
 ```
 
 Jika berkas sudah ada di PC, buka PowerShell di folder unduhan dan periksa tanpa menjalankan EXE.
 
 ```powershell
-$file = '.\SELA-Preview-0.5.1-Beta-x64-Setup.exe'
+$file = '.\SELA-Preview-0.5.1-r3-x64-Setup.exe'
 Get-FileHash -LiteralPath $file -Algorithm SHA256
 Get-AuthenticodeSignature -LiteralPath $file | Format-List Status, SignerCertificate, TimeStamperCertificate
 ```
