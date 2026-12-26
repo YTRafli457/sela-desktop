@@ -39,6 +39,8 @@ module.exports=async browser=>{
   await p.waitForSelector('body.zen.peek')
   assert.notEqual(await p.evaluate(()=>getComputedStyle(document.body).cursor),'none')
   await p.click('#lookMenu')
+  await p.evaluate(()=>render([[0,'Live preview'],[16,'Second line']],'Test'))
+  await p.waitForSelector('#phrase:visible')
   await p.click('#quickVisual')
   for(const id of ['fx','mix','filters','presets','limits','backgrounds','type','art']){
    await p.selectOption('#visualSection',id)
@@ -46,6 +48,11 @@ module.exports=async browser=>{
    assert(await p.evaluate(()=>document.getElementById('focusStage').getBoundingClientRect().right<=document.querySelector('#options').getBoundingClientRect().left))
   }
   await p.waitForTimeout(2200)
+  await p.screenshot({path:'shots/spotify-dock.png'})
+  await p.setViewportSize({width:460,height:790})
+  assert(await p.evaluate(()=>document.querySelector('#focusStage').getBoundingClientRect().bottom<=document.querySelector('#options').getBoundingClientRect().top))
+  await p.screenshot({path:'shots/narrow-dock.png'})
+  await p.setViewportSize({width:1100,height:740})
   await p.click('#closeOptions')
   assert.deepEqual(await p.evaluate(()=>calls),[true])
   await p.evaluate(()=>{window.sessionMock=null;Experience.prefs.pure=false;Experience.refresh()})

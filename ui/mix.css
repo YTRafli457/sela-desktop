@@ -55,3 +55,6 @@ body{--inspector:min(438px,46vw)}
  #options.visualDock[open],#lookBox:popover-open{inset:auto 3vw 8px auto;max-height:53dvh}
  body.focus:has(#lookBox:popover-open,#options.visualDock[open]) #focusStage{bottom:54dvh}
 }
+/* Only the modal inspector makes the underlying transport inert. */
+body.focus:has(#options.visualDock[open])>footer,
+body.focus:has(#options.visualDock[open])>header .actions{visibility:hidden;opacity:0;pointer-events:none}

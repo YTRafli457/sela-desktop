@@ -52,7 +52,8 @@ const Preferences=(()=>{
    item(button,'span',name,'railLabel')
    button.onclick=()=>{
     show(key)
-    (picker.hidden?tabs.querySelector('[aria-pressed=true]'):picker).focus({preventScroll:true})
+    const target=picker.hidden?tabs.querySelector('[aria-pressed=true]'):picker
+    target.focus({preventScroll:true})
    }
   }
  }
